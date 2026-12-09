@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <title>Ferrolho</title>
+  <defs><linearGradient id="bg" x1="8" y1="0" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <!-- bolt rod = stem of the F -->
+  <rect x="15" y="9" width="11" height="46" rx="5.5" fill="#fff"/>
+  <!-- keeper plate with a screw = top arm -->
+  <rect x="15" y="9" width="31" height="11" rx="5.5" fill="#fff"/>
+  <circle cx="40" cy="14.5" r="2.4" fill="#6d5ae8"/>
+  <!-- handle with knob = middle arm -->
+  <rect x="15" y="27" width="21" height="8" rx="4" fill="#fff"/>
+  <circle cx="40" cy="31" r="6.5" fill="#fff"/>
+  <!-- guide band around the rod -->
+  <rect x="11" y="41" width="19" height="7" rx="3" fill="#312e81" fill-opacity=".62" stroke="#fff" stroke-width="1.6"/>
+</svg>

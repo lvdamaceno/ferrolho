@@ -1,0 +1,24 @@
+# Build output (anchored so cmd/ferrolho/ is NOT ignored)
+/ferrolho
+/ferrolho.exe
+/dist/
+
+# Vaults and backups: NEVER commit these (they are your encrypted secrets)
+*.db
+*.db.bak*
+*.bak
+.ferrolho/
+
+# Secrets that may sit next to the project
+.env
+.env.*
+*.pem
+*.key
+
+# Local notes / assistant state / editors
+HANDOFF.md
+.claude/
+CLAUDE.md
+.DS_Store
+.idea/
+.vscode/

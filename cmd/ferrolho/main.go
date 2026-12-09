@@ -297,9 +297,11 @@ func cmdUI(path string, args []string) error {
 	noOpen := fs.Bool("no-open", false, "não abrir o navegador")
 	static := fs.String("static-dir", "", "(desenvolvimento) servir a interface desta pasta; basta atualizar a página")
 	idle := fs.Duration("idle", 10*time.Minute, "travar após inatividade")
+	reauth := fs.Duration("reauth", 5*time.Minute, "pedir a senha de novo para ver valores após este tempo (0 desativa)")
 	_ = fs.Parse(args)
 	s := web.New(path, *idle)
 	s.StaticDir = *static
+	s.Reauth = *reauth
 	ln, err := s.Listen(*port)
 	if err != nil {
 		return err

@@ -11,7 +11,7 @@ var fast = KDFParams{Time: 1, MemoryKiB: 64, Threads: 1}
 
 func TestRoundTripAndWrongPassword(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "v.db")
-	v, err := Create(path, "correct horse", fast)
+	v, err := Create(path, "correct horse battery staple", fast)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func TestRoundTripAndWrongPassword(t *testing.T) {
 	if _, err := Open(path, "wrong password"); err != ErrWrongPassword {
 		t.Fatalf("expected ErrWrongPassword, got %v", err)
 	}
-	v2, err := Open(path, "correct horse")
+	v2, err := Open(path, "correct horse battery staple")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestRoundTripAndWrongPassword(t *testing.T) {
 
 func TestNoPlaintextOnDiskAndPerms(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "v.db")
-	v, _ := Create(path, "correct horse", fast)
+	v, _ := Create(path, "correct horse battery staple", fast)
 	_ = v.Update(func(d *Data) error { return d.SetVar("meuprojeto", "prod", "TOKEN", "super-secret-value") })
 	raw, _ := os.ReadFile(path)
 	for _, needle := range []string{"super-secret-value", "meuprojeto", "TOKEN"} {
@@ -56,29 +56,29 @@ func TestNoPlaintextOnDiskAndPerms(t *testing.T) {
 
 func TestTamperDetected(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "v.db")
-	_, _ = Create(path, "correct horse", fast)
+	_, _ = Create(path, "correct horse battery staple", fast)
 	raw, _ := os.ReadFile(path)
 	// flip a byte inside the base64 data field
 	i := bytes.Index(raw, []byte(`"data":"`)) + 12
 	raw[i] ^= 1
 	_ = os.WriteFile(path, raw, 0o600)
-	if _, err := Open(path, "correct horse"); err == nil {
+	if _, err := Open(path, "correct horse battery staple"); err == nil {
 		t.Fatal("tampering not detected")
 	}
 }
 
 func TestChangePasswordAndHistory(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "v.db")
-	v, _ := Create(path, "correct horse", fast)
+	v, _ := Create(path, "correct horse battery staple", fast)
 	_ = v.Update(func(d *Data) error { return d.SetVar("a", "b", "K", "1") })
 	_ = v.Update(func(d *Data) error { return d.SetVar("a", "b", "K", "2") })
-	if err := v.ChangePassword("new password!", fast); err != nil {
+	if err := v.ChangePassword("another long passphrase 42!", fast); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open(path, "correct horse"); err == nil {
+	if _, err := Open(path, "correct horse battery staple"); err == nil {
 		t.Fatal("old password still works")
 	}
-	v2, err := Open(path, "new password!")
+	v2, err := Open(path, "another long passphrase 42!")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestChangePasswordAndHistory(t *testing.T) {
 
 func TestUpdateRollbackOnError(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "v.db")
-	v, _ := Create(path, "correct horse", fast)
+	v, _ := Create(path, "correct horse battery staple", fast)
 	if err := v.Update(func(d *Data) error { return d.SetVar("a", "b", "bad key!", "x") }); err == nil {
 		t.Fatal("expected invalid key error")
 	}
@@ -146,5 +146,20 @@ func TestAccentedNames(t *testing.T) {
 	}
 	if err := d.SetVar("bad/name", "prod", "K", "x"); err == nil {
 		t.Fatal("slash must stay invalid in project names")
+	}
+}
+
+func TestCheckPassword(t *testing.T) {
+	bad := []string{"short1A!", "aaaaaaaaaaaa", "123456789012", "abcdefghijkl", "password1234", "Password12345!", "alllowercaseon", "senha1234567"}
+	for _, p := range bad {
+		if CheckPassword(p) == nil {
+			t.Errorf("deveria recusar %q", p)
+		}
+	}
+	good := []string{"cavalo-nuvem-ferro-tigela-sol", "correct horse battery staple", "Xk9#mQ2$vL7!", "frase com acentuação é ótima"}
+	for _, p := range good {
+		if err := CheckPassword(p); err != nil {
+			t.Errorf("deveria aceitar %q: %v", p, err)
+		}
 	}
 }

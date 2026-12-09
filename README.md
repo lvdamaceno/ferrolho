@@ -219,6 +219,9 @@ O Ferrolho não é assinado pela Apple, então, **depois de recompilar**, o macO
 Resumo (detalhes e limites em [SECURITY.md](SECURITY.md)):
 - Senha mestra → **Argon2id** (3 passes, 256 MiB, 4 threads, salt de 32 bytes) → chave que protege uma chave de dados aleatória de 256 bits → **XChaCha20-Poly1305** cifra todo o conteúdo. Adulteração é detectada.
 - Servidor local só em `127.0.0.1`, com proteção contra CSRF, *DNS rebinding* e XSS (CSP estrita, sem recursos externos); sessão com cookie `HttpOnly` + `SameSite=Strict`; trava por inatividade; atraso crescente após senhas erradas.
+- **Senha mestra forte obrigatória:** mínimo de 12 caracteres; recusa senhas repetidas, sequências e senhas comuns. Prefira uma frase longa.
+- **Trava sozinho** quando a tela do Mac é bloqueada, o Mac entra em repouso ou fica 10 min parado.
+- **Confirmação antes de ver valores:** mesmo com o cofre aberto, mostrar, copiar ou exportar valores pede a senha mestra (ou Touch ID) de novo após 5 minutos (`ferrolho ui --reauth 2m`; `0` desativa).
 - Sem telemetria. A única conexão externa é com a API do Render, e só se você configurar uma key.
 - **Limites:** não protege contra um computador já comprometido (malware com acesso à sua sessão enquanto o cofre está aberto) nem contra uma senha mestra fraca.
 

@@ -103,8 +103,8 @@ func wipe(b []byte) {
 
 // Create makes a new vault protected by password. It fails if the file exists.
 func Create(path, password string, params KDFParams) (*Vault, error) {
-	if len(password) < 8 {
-		return nil, errors.New("a senha mestra precisa ter pelo menos 8 caracteres")
+	if err := CheckPassword(password); err != nil {
+		return nil, err
 	}
 	if Exists(path) {
 		return nil, ErrExists
@@ -252,8 +252,8 @@ func (v *Vault) Update(fn func(d *Data) error) error {
 
 // ChangePassword re-wraps the data key under a new password.
 func (v *Vault) ChangePassword(newPassword string, params KDFParams) error {
-	if len(newPassword) < 8 {
-		return errors.New("a senha mestra precisa ter pelo menos 8 caracteres")
+	if err := CheckPassword(newPassword); err != nil {
+		return err
 	}
 	v.mu.Lock()
 	defer v.mu.Unlock()

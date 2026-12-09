@@ -201,6 +201,9 @@ Ferrolho isn't signed by Apple, so **after rebuilding**, macOS may ask for your 
 Summary (details and limits in [SECURITY.md](SECURITY.md)):
 - Master password → **Argon2id** (3 passes, 256 MiB, 4 threads, 32-byte salt) → key that wraps a random 256-bit data key → **XChaCha20-Poly1305** encrypts all content. Tampering is detected.
 - Local server only on `127.0.0.1`, with CSRF, *DNS rebinding* and XSS protection (strict CSP, no external resources); `HttpOnly` + `SameSite=Strict` session cookie; idle lock; growing delay after wrong passwords.
+- **Strong master password required:** at least 12 characters; repeated, sequential and common passwords are rejected. A long passphrase is best.
+- **Locks itself** when the Mac screen locks, the Mac sleeps, or after 10 idle minutes.
+- **Re-confirmation before viewing values:** even with the vault open, showing, copying or exporting values asks for the master password (or Touch ID) again after 5 minutes (`ferrolho ui --reauth 2m`; `0` disables).
 - No telemetry. The only external connection is Render's API, and only if you configure a key.
 - **Limits:** it doesn't protect against an already-compromised computer (malware with access to your session while the vault is open) nor against a weak master password.
 

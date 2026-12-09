@@ -7,7 +7,7 @@ const I18N = {
     unlockTitle: 'Destravar cofre', unlockSub: 'Digite sua senha mestra para continuar.',
     setupTitle: 'Bem-vindo ao Ferrolho', setupSub: 'Crie uma senha mestra. Ela protege tudo e não pode ser recuperada se for esquecida. Prefira uma frase longa.',
     password: 'Senha mestra', repeat: 'Repita a senha', createVault: 'Criar cofre', unlock: 'Destravar', touch: 'Usar Touch ID', or: 'ou',
-    mismatch: 'As senhas não conferem', idle: 'Cofre travado por inatividade.', locked: 'Cofre travado',
+    mismatch: 'As senhas não conferem', reauthTitle: 'Confirme que é você', reauthSub: 'Por segurança, digite a senha mestra para ver valores.', confirm: 'Confirmar', pwWeak: ['Use pelo menos 12 caracteres (de preferência uma frase longa).', 'Misture maiúsculas, minúsculas, números e símbolos, ou use uma frase com 16+ caracteres.', 'Muito repetida ou previsível.', 'Contém uma senha muito comum.'], cancelled: 'Cancelado', idle: 'Cofre travado por inatividade.', locked: 'Cofre travado',
     search: 'Buscar…', importFromRender: 'Importar do Render', projects: 'Projetos', newProject: 'Novo projeto', newEnv: 'Novo ambiente', secretsNotes: 'Segredos e notas',
     lock: 'Travar cofre', audit: 'Auditoria', generator: 'Gerador de senhas', render: 'Render', theme: 'Alternar tema', language: 'English',
     vars: 'variáveis', secretsCount: 'segredos', newVar: 'Nova variável', newSecret: 'Novo segredo', importEnv: 'Importar .env', exportEnv: 'Exportar .env',
@@ -39,7 +39,7 @@ const I18N = {
     unlockTitle: 'Unlock vault', unlockSub: 'Enter your master password to continue.',
     setupTitle: 'Welcome to Ferrolho', setupSub: 'Create a master password. It protects everything and cannot be recovered if forgotten. A long passphrase works best.',
     password: 'Master password', repeat: 'Repeat password', createVault: 'Create vault', unlock: 'Unlock', touch: 'Use Touch ID', or: 'or',
-    mismatch: 'Passwords do not match', idle: 'Vault locked after inactivity.', locked: 'Vault locked',
+    mismatch: 'Passwords do not match', reauthTitle: 'Confirm it is you', reauthSub: 'For safety, enter the master password to view values.', confirm: 'Confirm', pwWeak: ['Use at least 12 characters (a long passphrase is best).', 'Mix upper/lower case, numbers and symbols, or use a 16+ character passphrase.', 'Too repetitive or predictable.', 'Contains a very common password.'], cancelled: 'Cancelled', idle: 'Vault locked after inactivity.', locked: 'Vault locked',
     search: 'Search…', importFromRender: 'Import from Render', projects: 'Projects', newProject: 'New project', newEnv: 'New environment', secretsNotes: 'Secrets & notes',
     lock: 'Lock vault', audit: 'Audit log', generator: 'Password generator', render: 'Render', theme: 'Toggle theme', language: 'Português',
     vars: 'variables', secretsCount: 'secrets', newVar: 'New variable', newSecret: 'New secret', importEnv: 'Import .env', exportEnv: 'Export .env',
@@ -181,7 +181,7 @@ async function api(path, method = 'GET', body) {
   const r = await fetch('/api/' + path, opt);
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && !path.startsWith('unlock')) { showAuth({ msg: t('idle') }); throw new Error(t('locked')); }
-  if (!r.ok) throw new Error(j.error || r.statusText);
+  if (!r.ok) { const e = new Error(j.error || r.statusText); e.code = j.code; throw e; }
   return j;
 }
 
@@ -253,7 +253,31 @@ const S = {
 };
 const els = {};
 const vkey = (ctx, key) => ctx.project + '\u0000' + (ctx.env || '') + '\u0000' + key;
-const reveal = (ctx, key) => api('reveal?' + new URLSearchParams({ project: ctx.project, env: ctx.env || '', key }));
+function askReauth() {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const pw = h('input', { class: 'input', type: 'password', autocomplete: 'off', placeholder: t('password'), 'aria-label': t('password') });
+    const err = h('div', { class: 'err' });
+    const fin = (ok, close) => { if (done) return; done = true; close(); ok ? resolve() : reject(new Error(t('cancelled'))); };
+    let closeFn = null;
+    const go = async (body) => {
+      err.textContent = '';
+      try { await api('reauth', 'POST', body); pw.value = ''; fin(true, closeFn); } catch (e) { err.textContent = e.message; }
+    };
+    pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') go({ password: pw.value }); });
+    closeFn = modal({ title: t('reauthTitle'), center: true,
+      body: h('div', {}, h('p', { class: 'help' }, t('reauthSub')), h('label', { class: 'field' }, h('span', {}, t('password')), pw), err),
+      actions: (close) => [
+        S.touchid ? btn(t('touch'), { ic: 'fingerprint', onclick: () => go({ touchid: true }) }) : null,
+        btn(t('cancel'), { onclick: () => fin(false, close) }),
+        btn(t('confirm'), { cls: 'primary', onclick: () => go({ password: pw.value }) }),
+      ] });
+  });
+}
+async function withReauth(fn) {
+  try { return await fn(); } catch (e) { if (e.code !== 'reauth') throw e; await askReauth(); return fn(); }
+}
+const reveal = (ctx, key) => withReauth(() => api('reveal?' + new URLSearchParams({ project: ctx.project, env: ctx.env || '', key })));
 const curProject = () => S.tree.find((p) => p.name === (S.sel && S.sel.project));
 const curEnv = () => { const p = curProject(); return p && S.sel && S.sel.env ? p.envs.find((e) => e.name === S.sel.env) : null; };
 
@@ -264,6 +288,19 @@ function select(sel, detailKey = null) {
 }
 
 // ---------------------------------------------------------------- auth screen
+function weakReason(pw) { // mirrors vault.CheckPassword; returns index into t('pwWeak') or -1
+  const r = [...pw];
+  if (r.length < 12) return 0;
+  if (new Set(r).size < 6) return 2;
+  const seq = (st) => r.every((c, i) => i === 0 || c.codePointAt(0) - r[i - 1].codePointAt(0) === st);
+  if (seq(0) || seq(1) || seq(-1)) return 2;
+  const low = pw.toLowerCase(), letters = low.replace(/[^\p{L}]/gu, '');
+  for (const w of ['password', 'senha', 'qwerty', 'qwertyuiop', 'asdfgh', 'letmein', 'welcome', 'admin', 'iloveyou', 'master', 'abc123', '123456', '654321', '111111', '000000', 'ferrolho', 'changeme', 'trustno1', 'dragon', 'football', 'monkey', 'bemvindo', 'mudar123'])
+    if (low === w || letters === w || (low.includes(w) && r.length < 20)) return 3;
+  const classes = [/\p{Ll}/u, /\p{Lu}/u, /\p{Nd}/u, /[^\p{L}\p{Nd}]/u].filter((re) => re.test(pw)).length;
+  if (classes < 3 && r.length < 16) return 1;
+  return -1;
+}
 function strength(pw) {
   let s = 0;
   if (pw.length >= 8) s++;
@@ -299,13 +336,15 @@ function showAuth({ msg, setup, touch } = {}) {
   pw.addEventListener('input', () => {
     if (!setup) return;
     const s = strength(pw.value);
-    meter.className = 'meter s' + s;
-    meterLabel.textContent = s ? t('strength')[s - 1] : '';
+    const wr = weakReason(pw.value);
+    meter.className = 'meter s' + (wr >= 0 ? Math.min(s, 1) : Math.max(s, 3));
+    meterLabel.textContent = pw.value ? (wr >= 0 ? t('pwWeak')[wr] : t('strength')[3]) : '';
   });
   const go = async () => {
     err.textContent = '';
     try {
       if (setup && pw.value !== pw2.value) throw new Error(t('mismatch'));
+      if (setup && weakReason(pw.value) >= 0) throw new Error(t('pwWeak')[weakReason(pw.value)]);
       await api(setup ? 'setup' : 'unlock', 'POST', { password: pw.value });
       pw.value = pw2.value = '';
       enterMain();
@@ -332,6 +371,7 @@ function showAuth({ msg, setup, touch } = {}) {
 
 async function boot() {
   const s = await api('state');
+  S.touchid = !!s.touchid;
   if (s.unlocked) return enterMain();
   showAuth({ setup: !s.exists, touch: s.touchid });
 }
@@ -657,7 +697,7 @@ function importEnv(project, env) {
 
 async function exportEnv(project, env) {
   try {
-    const r = await api('export?' + new URLSearchParams({ project, env }));
+    const r = await withReauth(() => api('export?' + new URLSearchParams({ project, env })));
     const ta = h('textarea', { class: 'textarea', readonly: true, style: 'min-height:260px' }); ta.value = r.text;
     modal({ title: t('exportTitle') + ' · ' + project + '/' + env, body: ta, actions: (close) => [btn(t('copy'), { ic: 'copy', onclick: () => copyText(r.text) }), btn(t('close'), { cls: 'primary', onclick: close })] });
   } catch (e) { toast(e.message, true); }

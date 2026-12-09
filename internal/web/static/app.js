@@ -12,7 +12,7 @@ const I18N = {
     lock: 'Travar cofre', audit: 'Auditoria', generator: 'Gerador de senhas', render: 'Render', theme: 'Alternar tema', language: 'English',
     vars: 'variáveis', secretsCount: 'segredos', newVar: 'Nova variável', newSecret: 'Novo segredo', importEnv: 'Importar .env', exportEnv: 'Exportar .env',
     filter: 'Filtrar…', name: 'Nome', value: 'Valor', updated: 'Atualizada', save: 'Salvar', cancel: 'Cancelar', close: 'Fechar', del: 'Excluir',
-    edit: 'Editar', copy: 'Copiar', copied: 'Copiado — a área de transferência limpa em 30s', saved: 'Salvo', show: 'Mostrar', hide: 'Ocultar',
+    edit: 'Editar', copy: 'Copiar', copied: 'Copiado', clearsIn: ' — limpa em {s}s', saved: 'Salvo', show: 'Mostrar', hide: 'Ocultar',
     history: 'Histórico', restore: 'Restaurar', versions: 'versões', current: 'atual', details: 'Detalhes', revealHint: 'Mostre o valor para ver o histórico de versões.',
     emptyVars: 'Nada aqui ainda', emptyVarsHelp: 'Adicione um item ou importe de um arquivo .env.', noMatch: 'Nada encontrado',
     welcomeTitle: 'Seu cofre está vazio', welcomeText: 'Conecte sua conta do Render para trazer as variáveis de todos os serviços de uma vez, ou crie um projeto manualmente.',
@@ -23,6 +23,17 @@ const I18N = {
     renderLinked: 'Render', renderNone: 'Não ligado ao Render', link: 'Ligar a serviço', pull: 'Atualizar do Render', push: 'Enviar ao Render', diff: 'Ver diferenças',
     noDiff: 'Sem diferenças — tudo igual ao Render.', diffAdded: 'Novas', diffChanged: 'Alteradas', diffRemoved: 'Serão removidas do Render',
     pushWarn: 'Isto SUBSTITUI todas as variáveis do serviço no Render pelas do cofre. As marcadas em vermelho serão removidas.', pushTarget: 'Destino',
+    shareTitle: 'Enviar e receber segredos', shareHelp: 'Troque segredos sem expô-los no WhatsApp: quem envia criptografa para o SEU endereço e só o seu Ferrolho consegue abrir.',
+    shMy: 'Meu endereço de recebimento', shMyHint: 'Pode mandar este endereço por qualquer canal: ele só serve para trancar, nunca para abrir. Confirme a impressão digital por voz.', shFp: 'Impressão digital',
+    shRecv: 'Receber um segredo', shRecvHint: 'Cole o conteúdo do arquivo .ferrolho ou escolha o arquivo.', shPaste: 'Cole aqui o texto -----BEGIN FERROLHO SECRET-----…', shFile: 'Escolher arquivo', shProject: 'Guardar no projeto', shName: 'Nome (opcional)', shReceive: 'Receber e guardar', shSaved: 'Segredo guardado como', shNote: 'Observação do remetente:',
+    shSend: 'Enviar um segredo', shSendHint: 'Cole o endereço de quem vai receber, digite o segredo e envie o resultado (arquivo ou texto) por qualquer canal.', shTo: 'Endereço do destinatário (ferrolho1…)', shSecretName: 'Nome do segredo', shValue: 'Segredo', shNoteOpt: 'Observação (opcional)', shSeal: 'Criptografar', shResult: 'Resultado criptografado (pode enviar por WhatsApp)', shDownload: 'Baixar arquivo', shRecipient: 'Destinatário', shEmpty: 'Preencha o projeto e o conteúdo.',
+    connectors: 'Conectores', connHelp: 'Escolha quais plataformas de hospedagem o Ferrolho pode acessar. Conectores desligados nunca fazem conexão. Cada um usa um token que fica só no seu cofre criptografado.', connOn: 'Ativado', connOff: 'Desativado', connConfig: 'Configurar', connReadOnly: 'só envia (a plataforma não devolve valores)', connAccounts: 'Contas / tokens', connAddAccount: 'Adicionar token', connLabelPh: 'Rótulo (ex.: Pessoal, Empresa)', connTokenPh: 'Token de acesso', connCreateToken: 'Criar token na plataforma', connServices: 'Serviços', connList: 'Listar serviços', connImportAll: 'Importar todos', connNoAccounts: 'Nenhum token ainda.', connNoServices: 'Nenhum serviço encontrado.', connLinkPick: 'Ligar a qual plataforma?', connLinked: 'Ligado a', connPushNote: 'O envio só adiciona e altera variáveis; nada é apagado no destino.', connRemoteOnly: 'Só no destino (não serão apagadas)', connNoCompare: 'Esta plataforma não devolve valores, então não dá para comparar. Serão enviadas todas as variáveis deste ambiente.', connImported: 'Importado', connNone: 'Nenhum conector ativo. Ative um em Conectores.',
+    settings: 'Configurações', pullHost: 'Atualizar da hospedagem', pushHost: 'Enviar à hospedagem', importShort: 'Importar', importNone: 'Nenhum conector ativo com conta. Ative um e adicione o token.', importEverythingHelp: 'Importa os serviços de todos os conectores ativos abaixo, como projetos e ambientes. Nada é alterado nas hospedagens.', importWriteOnly: 'Só enviam, não dá para importar: {names}.', importing: 'Importando de {name}…', importedTotal: '{n} de {t} serviços importados.', cliGuide: 'Guia', cliGuideShort: 'Guia', guideCli: 'Linha de comando (CLI)', guideUi: 'Interface (com imagens)', cliSearch: 'Buscar no guia…', guideZoom: 'Abrir em tamanho real', uiGuideFoot: 'Um passeio completo pela interface, com imagens.', cliGuideFoot: 'Dica: ferrolho help lista todos os comandos.', home: 'Início', shareShort: 'Enviar', auditShort: 'Auditoria', generatorShort: 'Gerador', lockShort: 'Travar', noWorkspace: 'Sem workspace', homeSub: '{n} projetos', cardEnvs: '{n} ambientes', cardEnvs1: '{n} ambiente', cardVars1: '{n} variável', cardSecrets1: '{n} segredo', cardVars: '{n} variáveis', cardSecrets: '{n} segredos', cardLinked: '{n} conectado(s)', quitApp: 'Sair do Ferrolho', quitAsk: 'Fechar o Ferrolho? O cofre será travado.', quitDone: 'Ferrolho encerrado. Você pode fechar esta aba.', appearance: 'Aparência', dark: 'escuro', light: 'claro', never: 'nunca', clipboard: 'Limpar a área de transferência após', vaults: 'Cofres', switchVault: 'Cofre ativo', newVault: 'Criar cofre', vaultName: 'Nome do novo cofre', security: 'Segurança', keyfile: 'Arquivo-chave', keyfileHelp: 'Um segundo fator: além da senha, o cofre só abre com este arquivo. Guarde cópias em lugar separado.', keyfileEnable: 'Ativar', keyfileDisable: 'Desativar', keyfileChoose: 'Escolher arquivo-chave', keyfileCurrent: 'Arquivo-chave atual', keyfileGenerate: 'Gerar e baixar um novo', keyfileNeed: 'Escolha ou gere um arquivo-chave.', keyfileOnHelp: 'Confirme a senha mestra e escolha (ou gere) o arquivo-chave. Sem ele e sem a chave de recuperação, o cofre NÃO abre.', keyfileOffHelp: 'Confirme a senha mestra e o arquivo-chave atual para deixar de exigi-lo.', keyfileUse: 'Arquivo-chave', keyfileRequire: 'Exigir arquivo-chave (segundo fator)', recovery: 'Chave de recuperação', recoveryHelp: 'Uma chave longa, para imprimir e guardar fora do computador. Se você perder a senha ou o arquivo-chave, ela reabre o cofre. Pode ser dividida entre pessoas de confiança.', recoveryCreate: 'Criar', recoveryRenew: 'Gerar nova', recoveryRemove: 'Revogar', recoveryRemoveAsk: 'A chave atual deixará de funcionar.', recoveryWarn: 'Vamos gerar uma chave de recuperação. Ela aparece UMA vez: imprima ou anote e guarde em lugar seguro. Quem tiver esta chave abre o cofre sem a senha.', recoveryGenerate: 'Gerar chave', recoveryOnce: 'Esta chave não será mostrada de novo.', print: 'Baixar para imprimir', recoverySplit: 'Dividir entre pessoas', recoverySplitHelp: 'Divide a chave em partes: qualquer K delas recuperam o cofre; menos que K não revelam nada.', recoveryN: 'Total de partes', recoveryK: 'Partes necessárias', recoverySplitDo: 'Gerar partes', recoveryUse: 'Esqueci a senha ou o arquivo-chave', recoveryUseHelp: 'Informe a chave de recuperação (ou cole as partes) e defina uma nova senha forte.', recoveryKey: 'Chave de recuperação', recoverySharesAlt: 'ou as partes (uma por linha)', recoverySharesPh: 'FRP1-3-…', newPasswordPh: 'Nova senha mestra', tools: 'Ferramentas', health: 'Saúde do cofre', backups: 'Backups', trash: 'Lixeira', importFrom: 'Importar de outro gerenciador', confirm: 'Confirmar',
+    backupsHelp: 'Cópias criptografadas do cofre, com rotação automática. Pasta:', backupAuto: 'Fazer backups automáticos', backupKeep: 'Quantos guardar', backupEvery: 'Intervalo mínimo (horas)', backupNow: 'Fazer backup agora', backupList: 'Backups existentes', backupNone: 'Nenhum backup ainda.', backupVerify: 'Verificar', backupVerifyHelp: 'Abre o backup com a senha para provar que está íntegro (nada é alterado).', backupOk: 'Backup íntegro: abre normalmente ({n} projetos).',
+    trashHelp: 'Itens apagados ficam aqui por 30 dias e podem ser restaurados.', trashNone: 'A lixeira está vazia.', trashPurge: 'Apagar definitivamente', trashEmpty: 'Esvaziar lixeira', trashEmptyAsk: 'Apagar tudo da lixeira definitivamente?',
+    healthSummary: '{n} itens analisados. Nenhum valor é exibido aqui.', healthOk: 'Nenhum problema encontrado.', healthWeak: 'Senhas fracas', healthReused: 'Mesma senha em vários itens', healthOld: 'Sem troca há muito tempo', healthExpiring: 'Expirando ou expirados', healthBreach: 'Verificar vazamentos', healthBreachHelp: 'Consulta o serviço Have I Been Pwned. Só os 5 primeiros caracteres do hash de cada senha saem do seu computador; as senhas nunca são enviadas. Só roda quando você clica.', healthBreachRun: 'Verificar agora', healthBreachDone: '{n} senhas verificadas; {f} apareceram em vazamentos.', healthBreachFound: 'Senhas vazadas (troque!)',
+    importFromHelp: 'Importe uma exportação do Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass ou KeePass (CSV). Apague o arquivo depois: ele contém senhas em texto puro.', importAuto: 'Detectar automaticamente', importFormat: 'Formato', importPaste: 'Cole o conteúdo do arquivo aqui ou escolha o arquivo', importProject: 'Projeto para itens sem pasta', importRun: 'Importar', importResult: '{f} itens: {a} importados, {s} ignorados (duplicados).',
+    kinds: { generic: 'Genérico', login: 'Login', card: 'Cartão', identity: 'Identidade', ssh: 'Chave SSH', license: 'Licença', note: 'Nota segura' }, kindLabel: 'Tipo', tags: 'Etiquetas', tagsPh: 'ex.: banco, trabalho', favorite: 'Favorito', fields: 'Campos', fieldName: 'Nome', fieldValue: 'Valor', hiddenField: 'Campo oculto', addField: 'Adicionar campo', totpPh: 'Chave TOTP (base32) ou otpauth://', totpTitle: 'Código de 2 etapas', rotateDays: 'Lembrar de trocar a cada (dias, 0 = nunca)', expires: 'Expira em', attachments: 'Anexos', addFile: 'Anexar arquivo (até 1 MiB)', editDetails: 'Detalhes', dueTitle: 'Trocar / expirando',
     renderTitle: 'Conexão com o Render', renderHelp: 'No Render, cada API key vale para UM workspace. Se você usa vários, crie uma key por workspace e adicione todas aqui. Ficam guardadas só dentro do cofre criptografado.',
     renderPerms: 'Ao criar a key, escolha o workspace e marque: Services → Read; Environment variables and secret files → Read & write; Projects and environments → Read (para agrupar como no Render). Ou use "All".',
     openRender: 'Abrir página de API keys do Render', renderPermsTitle: 'Permissões necessárias na key', renderPermsOr: 'Ao criar a key no Render, escolha o workspace e marque estas permissões (ou use "All").', keysTitle: 'Keys cadastradas', addKeyTitle: 'Adicionar uma key', servicesTitle: 'Serviços', keyLabel: 'Rótulo (ex.: nome do workspace)', addKey: 'Adicionar key', testKeys: 'Testar e listar serviços',
@@ -44,7 +55,7 @@ const I18N = {
     lock: 'Lock vault', audit: 'Audit log', generator: 'Password generator', render: 'Render', theme: 'Toggle theme', language: 'Português',
     vars: 'variables', secretsCount: 'secrets', newVar: 'New variable', newSecret: 'New secret', importEnv: 'Import .env', exportEnv: 'Export .env',
     filter: 'Filter…', name: 'Name', value: 'Value', updated: 'Updated', save: 'Save', cancel: 'Cancel', close: 'Close', del: 'Delete',
-    edit: 'Edit', copy: 'Copy', copied: 'Copied — clipboard clears in 30s', saved: 'Saved', show: 'Show', hide: 'Hide',
+    edit: 'Edit', copy: 'Copy', copied: 'Copied', clearsIn: ' — clears in {s}s', saved: 'Saved', show: 'Show', hide: 'Hide',
     history: 'History', restore: 'Restore', versions: 'versions', current: 'current', details: 'Details', revealHint: 'Show the value to see the version history.',
     emptyVars: 'Nothing here yet', emptyVarsHelp: 'Add an item or import from a .env file.', noMatch: 'Nothing found',
     welcomeTitle: 'Your vault is empty', welcomeText: 'Connect your Render account to pull the variables of all your services at once, or create a project manually.',
@@ -55,6 +66,17 @@ const I18N = {
     renderLinked: 'Render', renderNone: 'Not linked to Render', link: 'Link to service', pull: 'Update from Render', push: 'Push to Render', diff: 'View differences',
     noDiff: 'No differences — identical to Render.', diffAdded: 'New', diffChanged: 'Changed', diffRemoved: 'Will be removed from Render',
     pushWarn: 'This REPLACES all variables of the service on Render with the vault ones. Red ones will be removed.', pushTarget: 'Target',
+    shareTitle: 'Send & receive secrets', shareHelp: 'Exchange secrets without exposing them on WhatsApp: the sender encrypts to YOUR address and only your Ferrolho can open it.',
+    shMy: 'My receiving address', shMyHint: 'You can send this address over any channel: it can only lock, never unlock. Confirm the fingerprint by voice.', shFp: 'Fingerprint',
+    shRecv: 'Receive a secret', shRecvHint: 'Paste the contents of the .ferrolho file or choose the file.', shPaste: 'Paste the -----BEGIN FERROLHO SECRET-----… text here', shFile: 'Choose file', shProject: 'Save in project', shName: 'Name (optional)', shReceive: 'Receive and save', shSaved: 'Secret saved as', shNote: 'Sender note:',
+    shSend: 'Send a secret', shSendHint: 'Paste the recipient address, type the secret and send the result (file or text) over any channel.', shTo: 'Recipient address (ferrolho1…)', shSecretName: 'Secret name', shValue: 'Secret', shNoteOpt: 'Note (optional)', shSeal: 'Encrypt', shResult: 'Encrypted result (safe to send over WhatsApp)', shDownload: 'Download file', shRecipient: 'Recipient', shEmpty: 'Fill in the project and the content.',
+    connectors: 'Connectors', connHelp: 'Choose which hosting platforms Ferrolho may access. Disabled connectors never connect. Each one uses a token stored only inside your encrypted vault.', connOn: 'Enabled', connOff: 'Disabled', connConfig: 'Configure', connReadOnly: 'send-only (the platform never returns values)', connAccounts: 'Accounts / tokens', connAddAccount: 'Add token', connLabelPh: 'Label (e.g. Personal, Company)', connTokenPh: 'Access token', connCreateToken: 'Create token on the platform', connServices: 'Services', connList: 'List services', connImportAll: 'Import all', connNoAccounts: 'No tokens yet.', connNoServices: 'No services found.', connLinkPick: 'Link to which platform?', connLinked: 'Linked to', connPushNote: 'Push only adds and updates variables; nothing is deleted at the destination.', connRemoteOnly: 'Only at the destination (will not be deleted)', connNoCompare: 'This platform never returns values, so we cannot compare. All variables of this environment will be sent.', connImported: 'Imported', connNone: 'No connector enabled. Enable one under Connectors.',
+    settings: 'Settings', pullHost: 'Update from host', pushHost: 'Push to host', importShort: 'Import', importNone: 'No active connector with an account. Enable one and add its token.', importEverythingHelp: 'Imports the services of every active connector below as projects and environments. Nothing is changed on the hosts.', importWriteOnly: 'Send-only, cannot import: {names}.', importing: 'Importing from {name}…', importedTotal: '{n} of {t} services imported.', cliGuide: 'Guide', cliGuideShort: 'Guide', guideCli: 'Command line (CLI)', guideUi: 'Interface (with pictures)', cliSearch: 'Search the guide…', guideZoom: 'Open full size', uiGuideFoot: 'A complete tour of the interface, with pictures.', cliGuideFoot: 'Tip: ferrolho help lists every command.', home: 'Home', shareShort: 'Share', auditShort: 'Audit', generatorShort: 'Generator', lockShort: 'Lock', noWorkspace: 'No workspace', homeSub: '{n} projects', cardEnvs: '{n} environments', cardEnvs1: '{n} environment', cardVars1: '{n} variable', cardSecrets1: '{n} secret', cardVars: '{n} variables', cardSecrets: '{n} secrets', cardLinked: '{n} connected', quitApp: 'Quit Ferrolho', quitAsk: 'Close Ferrolho? The vault will be locked.', quitDone: 'Ferrolho has quit. You can close this tab.', appearance: 'Appearance', dark: 'dark', light: 'light', never: 'never', clipboard: 'Clear clipboard after', vaults: 'Vaults', switchVault: 'Active vault', newVault: 'Create vault', vaultName: 'New vault name', security: 'Security', keyfile: 'Key file', keyfileHelp: 'A second factor: besides the password, the vault only opens with this file. Keep copies somewhere separate.', keyfileEnable: 'Enable', keyfileDisable: 'Disable', keyfileChoose: 'Choose key file', keyfileCurrent: 'Current key file', keyfileGenerate: 'Generate and download a new one', keyfileNeed: 'Choose or generate a key file.', keyfileOnHelp: 'Confirm the master password and choose (or generate) the key file. Without it and without the recovery key, the vault will NOT open.', keyfileOffHelp: 'Confirm the master password and the current key file to stop requiring it.', keyfileUse: 'Key file', keyfileRequire: 'Require a key file (second factor)', recovery: 'Recovery key', recoveryHelp: 'A long key to print and keep away from the computer. If you lose the password or key file, it reopens the vault. It can be split among trusted people.', recoveryCreate: 'Create', recoveryRenew: 'Generate new', recoveryRemove: 'Revoke', recoveryRemoveAsk: 'The current key will stop working.', recoveryWarn: 'We will generate a recovery key. It is shown ONCE: print or write it down and store it safely. Anyone with this key can open the vault without the password.', recoveryGenerate: 'Generate key', recoveryOnce: 'This key will not be shown again.', print: 'Download to print', recoverySplit: 'Split among people', recoverySplitHelp: 'Splits the key into shares: any K of them recover the vault; fewer than K reveal nothing.', recoveryN: 'Total shares', recoveryK: 'Shares needed', recoverySplitDo: 'Generate shares', recoveryUse: 'I forgot the password or key file', recoveryUseHelp: 'Enter the recovery key (or paste the shares) and set a new strong password.', recoveryKey: 'Recovery key', recoverySharesAlt: 'or the shares (one per line)', recoverySharesPh: 'FRP1-3-…', newPasswordPh: 'New master password', tools: 'Tools', health: 'Vault health', backups: 'Backups', trash: 'Trash', importFrom: 'Import from another manager', confirm: 'Confirm',
+    backupsHelp: 'Encrypted copies of the vault with automatic rotation. Folder:', backupAuto: 'Make automatic backups', backupKeep: 'How many to keep', backupEvery: 'Minimum interval (hours)', backupNow: 'Back up now', backupList: 'Existing backups', backupNone: 'No backups yet.', backupVerify: 'Verify', backupVerifyHelp: 'Opens the backup with the password to prove it is intact (nothing is changed).', backupOk: 'Backup is intact: opens normally ({n} projects).',
+    trashHelp: 'Deleted items stay here for 30 days and can be restored.', trashNone: 'The trash is empty.', trashPurge: 'Delete permanently', trashEmpty: 'Empty trash', trashEmptyAsk: 'Permanently delete everything in the trash?',
+    healthSummary: '{n} items analysed. No values are shown here.', healthOk: 'No problems found.', healthWeak: 'Weak passwords', healthReused: 'Same password on several items', healthOld: 'Not changed for a long time', healthExpiring: 'Expiring or expired', healthBreach: 'Check for breaches', healthBreachHelp: 'Queries Have I Been Pwned. Only the first 5 characters of each password hash leave your computer; passwords are never sent. Runs only when you click.', healthBreachRun: 'Check now', healthBreachDone: '{n} passwords checked; {f} appeared in breaches.', healthBreachFound: 'Breached passwords (change them!)',
+    importFromHelp: 'Import an export from Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass or KeePass (CSV). Delete the file afterwards: it holds plain-text passwords.', importAuto: 'Detect automatically', importFormat: 'Format', importPaste: 'Paste the file contents here or choose the file', importProject: 'Project for items without a folder', importRun: 'Import', importResult: '{f} items: {a} imported, {s} skipped (duplicates).',
+    kinds: { generic: 'Generic', login: 'Login', card: 'Card', identity: 'Identity', ssh: 'SSH key', license: 'License', note: 'Secure note' }, kindLabel: 'Type', tags: 'Tags', tagsPh: 'e.g. bank, work', favorite: 'Favorite', fields: 'Fields', fieldName: 'Name', fieldValue: 'Value', hiddenField: 'Hidden field', addField: 'Add field', totpPh: 'TOTP key (base32) or otpauth://', totpTitle: '2-step code', rotateDays: 'Remind to change every (days, 0 = never)', expires: 'Expires on', attachments: 'Attachments', addFile: 'Attach file (up to 1 MiB)', editDetails: 'Details', dueTitle: 'Change / expiring',
     renderTitle: 'Render connection', renderHelp: 'On Render, each API key is scoped to ONE workspace. If you use several, create one key per workspace and add them all here. They are stored only inside the encrypted vault.',
     renderPerms: 'When creating the key, pick the workspace and grant: Services → Read; Environment variables and secret files → Read & write; Projects and environments → Read (to group like Render). Or use "All".',
     openRender: 'Open Render API keys page', renderPermsTitle: 'Permissions needed on the key', renderPermsOr: 'When creating the key on Render, pick the workspace and grant these permissions (or use "All").', keysTitle: 'Stored keys', addKeyTitle: 'Add a key', servicesTitle: 'Services', keyLabel: 'Label (e.g. workspace name)', addKey: 'Add key', testKeys: 'Test & list services',
@@ -114,6 +136,10 @@ const ICONS = {
   layers: 'M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5',
   check: 'M20 6L9 17l-5-5',
   building: 'M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 9h2a2 2 0 012 2v10M3 21h18M8 7h4M8 11h4M8 15h4',
+  terminal: 'M4 17l6-6-6-6M12 19h8',
+  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+  star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+  share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13',
   external: 'M18 13v6H5V6h6M15 3h6v6M10 14L21 3',
   globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
   fingerprint: 'M12 11a2 2 0 00-2 2c0 3-1 5-2 7M12 7a6 6 0 00-6 6c0 2 0 3-.5 5M12 3a10 10 0 00-10 10M17 20c.5-2 1-4 1-7a6 6 0 00-9-5.2M22 13c0 3-.5 5-1 7M12 15c0 3-.5 5-1.5 7',
@@ -188,9 +214,10 @@ async function api(path, method = 'GET', body) {
 let clipTimer = null;
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); } catch (_) { toast('Clipboard indisponível', true); return; }
-  toast(t('copied'));
+  const secs = +LS.get('clip', '30');
+  toast(t('copied') + (secs ? t('clearsIn', { s: secs }) : ''));
   clearTimeout(clipTimer);
-  clipTimer = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 30000);
+  if (secs) clipTimer = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), secs * 1000);
 }
 
 // ---------------------------------------------------------------- modal / menu / confirm
@@ -258,15 +285,16 @@ function askReauth() {
     let done = false;
     const pw = h('input', { class: 'input', type: 'password', autocomplete: 'off', placeholder: t('password'), 'aria-label': t('password') });
     const err = h('div', { class: 'err' });
+    const rkf = keyFilePicker();
     const fin = (ok, close) => { if (done) return; done = true; close(); ok ? resolve() : reject(new Error(t('cancelled'))); };
     let closeFn = null;
     const go = async (body) => {
       err.textContent = '';
-      try { await api('reauth', 'POST', body); pw.value = ''; fin(true, closeFn); } catch (e) { err.textContent = e.message; }
+      try { await api('reauth', 'POST', { ...body, keyfile: rkf.b64 || undefined }); pw.value = ''; fin(true, closeFn); } catch (e) { err.textContent = e.message; }
     };
     pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') go({ password: pw.value }); });
     closeFn = modal({ title: t('reauthTitle'), center: true,
-      body: h('div', {}, h('p', { class: 'help' }, t('reauthSub')), h('label', { class: 'field' }, h('span', {}, t('password')), pw), err),
+      body: h('div', {}, h('p', { class: 'help' }, t('reauthSub')), h('label', { class: 'field' }, h('span', {}, t('password')), pw), S.keyfile ? rkf.el : null, err),
       actions: (close) => [
         S.touchid ? btn(t('touch'), { ic: 'fingerprint', onclick: () => go({ touchid: true }) }) : null,
         btn(t('cancel'), { onclick: () => fin(false, close) }),
@@ -282,7 +310,7 @@ const curProject = () => S.tree.find((p) => p.name === (S.sel && S.sel.project))
 const curEnv = () => { const p = curProject(); return p && S.sel && S.sel.env ? p.envs.find((e) => e.name === S.sel.env) : null; };
 
 function select(sel, detailKey = null) {
-  S.sel = sel; S.filter = ''; S.detail = detailKey; S.vals.clear();
+  S.sel = sel; S.page = null; S.filter = ''; S.detail = detailKey; S.vals.clear();
   if (sel) { S.open.add(sel.project); const pr = S.tree.find((x) => x.name === sel.project); if (pr && pr.group) S.openGroups.add(pr.group); }
   renderSidebar(); renderContent(); renderDetail();
 }
@@ -310,29 +338,37 @@ function strength(pw) {
   return pw ? Math.max(1, Math.min(4, s)) : 0;
 }
 
-// Brand mark: an "F" drawn as a barrel bolt (rod, keeper plate, handle, guide) — same artwork as favicon.svg.
+// Brand mark: the Ferrolho tower with a keyhole — same artwork as favicon.svg (the rounded gradient square comes from .logo-mark).
 function boltMark() {
   const s = document.createElementNS(SVGNS, 'svg');
-  s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('viewBox', '0 0 128 128'); s.setAttribute('aria-hidden', 'true');
   s.style.width = '100%'; s.style.height = '100%';
-  const add = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); s.append(e); };
-  add('rect', { x: 15, y: 9, width: 11, height: 46, rx: 5.5, fill: '#fff' });
-  add('rect', { x: 15, y: 9, width: 31, height: 11, rx: 5.5, fill: '#fff' });
-  add('circle', { cx: 40, cy: 14.5, r: 2.4, fill: '#6d5ae8' });
-  add('rect', { x: 15, y: 27, width: 21, height: 8, rx: 4, fill: '#fff' });
-  add('circle', { cx: 40, cy: 31, r: 6.5, fill: '#fff' });
-  add('rect', { x: 11, y: 41, width: 19, height: 7, rx: 3, fill: '#312e81', 'fill-opacity': '.62', stroke: '#fff', 'stroke-width': 1.6 });
+  const add = (d, fill, opacity) => { const e = document.createElementNS(SVGNS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', fill); if (opacity) e.setAttribute('opacity', opacity); s.append(e); };
+  add('M32 30 Q32 28 35 27 L46 23 Q48 22 48 25 V33 L56 30 V22 L64 19 L72 22 V30 L80 33 V25 Q80 22 83 24 L93 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 Q64 82 32 96 L40 55 L34 47 Q32 44 32 41 Z', '#fff');
+  add('M92 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 L87 92 L80 51 L92 42Z', '#6d5ae8', '.48');
+  add('M37 49 L64 40 L91 49 L88 54 L64 46 L40 54Z', '#312e81');
+  add('M64 57 A8 8 0 0 1 68.5 71.6 L71.5 83 Q72 85 70 85 H58 Q56 85 56.5 83 L59.5 71.6 A8 8 0 0 1 64 57Z', '#312e81');
+  add('M32 96 Q64 82 96 96 L107 106 Q64 89 21 106Z', '#312e81');
+  add('M19 106 Q64 78 109 106 Q64 90 19 106Z', '#6d5ae8');
   return s;
 }
 function logo() { return h('div', { class: 'logo' }, h('div', { class: 'logo-mark' }, boltMark()), 'Ferrolho'); }
 
-function showAuth({ msg, setup, touch } = {}) {
+async function showAuth(o = {}) {
   S.unlocked = false; S.vals.clear(); S.detail = null; closeAllModals();
+  if (S.totpTimer) { clearInterval(S.totpTimer); S.totpTimer = null; }
+  const st = o.state || await api('state').catch(() => ({}));
+  const setup = o.setup !== undefined ? o.setup : !st.exists;
+  const touch = o.touch !== undefined ? o.touch : st.touchid;
+  const msg = o.msg;
+  S.keyfile = !!st.keyfile; S.touchid = !!st.touchid; S.app = !!st.app;
   const pw = h('input', { class: 'input', type: 'password', autocomplete: 'off', placeholder: t('password'), 'aria-label': t('password') });
   const pw2 = h('input', { class: 'input', type: 'password', autocomplete: 'off', placeholder: t('repeat') });
   const err = h('div', { class: 'err' }, msg || '');
   const meter = h('div', { class: 'meter' }, h('i'), h('i'), h('i'), h('i'));
   const meterLabel = h('div', { class: 'faint', style: 'font-size:12px;margin-top:4px;min-height:18px' });
+  const kf = keyFilePicker(t('keyfileChoose'));
+  const wantKf = h('input', { type: 'checkbox' });
   pw.addEventListener('input', () => {
     if (!setup) return;
     const s = strength(pw.value);
@@ -345,7 +381,13 @@ function showAuth({ msg, setup, touch } = {}) {
     try {
       if (setup && pw.value !== pw2.value) throw new Error(t('mismatch'));
       if (setup && weakReason(pw.value) >= 0) throw new Error(t('pwWeak')[weakReason(pw.value)]);
-      await api(setup ? 'setup' : 'unlock', 'POST', { password: pw.value });
+      let keyfile;
+      if (setup && wantKf.checked) {
+        if (!kf.b64) { const k = crypto.getRandomValues(new Uint8Array(64)); saveBlob(k, 'ferrolho.keyfile'); kf.b64 = b64(k); }
+      }
+      if (!setup && S.keyfile) { if (!kf.b64) throw new Error(t('keyfileNeed')); }
+      keyfile = kf.b64 || undefined;
+      await api(setup ? 'setup' : 'unlock', 'POST', { password: pw.value, keyfile });
       pw.value = pw2.value = '';
       enterMain();
     } catch (e) { err.textContent = e.message; }
@@ -354,26 +396,34 @@ function showAuth({ msg, setup, touch } = {}) {
   pw.addEventListener('keydown', onEnter); pw2.addEventListener('keydown', onEnter);
   const tryTouch = async () => {
     err.textContent = '';
-    try { await api('unlock-touchid', 'POST', {}); enterMain(); } catch (e) { err.textContent = e.message; }
+    try {
+      if (S.keyfile && !kf.b64) throw new Error(t('keyfileNeed'));
+      await api('unlock-touchid', 'POST', { keyfile: kf.b64 || undefined }); enterMain();
+    } catch (e) { err.textContent = e.message; }
   };
+  const vsel = (st.vaults && st.vaults.length > 1) ? h('select', { class: 'input vsel', 'aria-label': t('switchVault') }, st.vaults.map((n) => h('option', { value: n }, n))) : null;
+  if (vsel) { vsel.value = st.vault; vsel.addEventListener('change', async () => { await api('vaults/select', 'POST', { name: vsel.value }); showAuth({ msg: ' ' }); }); }
   $app.replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'auth-card' },
     logo(),
     h('h1', {}, setup ? t('setupTitle') : t('unlockTitle')),
     h('p', { class: 'sub' }, setup ? t('setupSub') : t('unlockSub')),
+    vsel,
     h('label', { class: 'field' }, h('span', {}, t('password')), pw),
-    setup ? [meter, meterLabel, h('label', { class: 'field' }, h('span', {}, t('repeat')), pw2)] : null,
+    setup ? [meter, meterLabel, h('label', { class: 'field' }, h('span', {}, t('repeat')), pw2), h('label', { class: 'chk-line' }, wantKf, h('span', {}, t('keyfileRequire')))] : null,
+    !setup && st.keyfile ? h('div', { class: 'field' }, h('span', {}, t('keyfileUse')), kf.el) : null,
     err,
     h('div', { style: 'margin-top:14px' }, btn(setup ? t('createVault') : t('unlock'), { cls: 'primary block', onclick: go })),
-    touch && !setup ? [h('div', { class: 'divider' }, t('or')), btn(t('touch'), { cls: 'block', ic: 'fingerprint', onclick: tryTouch })] : null)));
+    touch && !setup ? [h('div', { class: 'divider' }, t('or')), btn(t('touch'), { cls: 'block', ic: 'fingerprint', onclick: tryTouch })] : null,
+    !setup ? h('div', { style: 'margin-top:12px;text-align:center' }, btn(t('recoveryUse'), { cls: 'ghost sm', onclick: () => openRecoveryUnlock(enterMain) })) : null)));
   pw.focus();
-  if (touch && !setup && !msg) tryTouch();
+  if (touch && !setup && !st.keyfile && !msg) tryTouch();
 }
 
 async function boot() {
   const s = await api('state');
-  S.touchid = !!s.touchid;
+  S.touchid = !!s.touchid; S.keyfile = !!s.keyfile; S.app = !!s.app;
   if (s.unlocked) return enterMain();
-  showAuth({ setup: !s.exists, touch: s.touchid });
+  showAuth({ state: s });
 }
 
 // ---------------------------------------------------------------- shell
@@ -392,95 +442,93 @@ async function refresh() {
 
 function buildShell() {
   els.search = h('input', { class: 'input', placeholder: t('search'), 'aria-label': t('search') });
-  els.search.addEventListener('input', () => { S.side = els.search.value.trim().toLowerCase(); renderSidebar(); });
-  els.tree = h('nav', { class: 'tree' });
+  els.search.addEventListener('input', () => {
+    S.side = els.search.value.trim().toLowerCase();
+    if (S.sel || S.page) { S.sel = null; S.page = null; S.detail = null; renderDetail(); }
+    renderContent();
+  });
   els.content = h('main', { class: 'content' });
   els.detail = h('aside', { class: 'detail' });
-  const themeBtn = iconBtn('sun', t('theme'), () => { LS.set('theme', ({ auto: 'dark', dark: 'light', light: 'auto' })[LS.get('theme', 'auto')]); applyTheme(); });
+  els.body = h('div', { class: 'body' }, els.content);
+  const nav = (label, ic, fn, title) => btn(label, { cls: 'ghost sm nav-btn', ic, onclick: fn, title: title || label });
+  const home = h('a', { class: 'brand', href: '#', title: t('home'), onclick: (e) => { e.preventDefault(); els.search.value = ''; S.side = ''; select(null); } }, logo());
   els.layout = h('div', { class: 'layout' },
-    h('aside', { class: 'sidebar' },
-      h('div', { class: 'side-top' }, logo(),
-        h('div', { class: 'search' }, icon('search'), els.search, h('kbd', {}, '⌘K'))),
-      els.tree,
-      h('div', { class: 'side-foot' },
-        btn(t('render'), { cls: 'ghost sm', ic: 'cloud', onclick: openRenderSettings }),
-        h('span', { class: 'grow' }),
-        iconBtn('list', t('audit'), openAudit),
-        iconBtn('sparkle', t('generator'), openGenerator),
-        themeBtn,
-        iconBtn('globe', t('language'), () => { LS.set('lang', lang === 'pt' ? 'en' : 'pt'); location.reload(); }),
-        iconBtn('lock', t('lock'), async () => { await api('lock', 'POST', {}).catch(() => {}); const s = await api('state'); showAuth({ touch: s.touchid, msg: ' ' }); }))),
-    els.content);
+    h('header', { class: 'topbar' }, home,
+      h('div', { class: 'search top-search' }, icon('search'), els.search, h('kbd', {}, '⌘K')),
+      h('span', { class: 'grow' }),
+      h('nav', { class: 'top-nav' },
+        nav(t('connectors'), 'cloud', openConnectors),
+        nav(t('shareShort'), 'share', openShare, t('shareTitle')),
+        nav(t('auditShort'), 'list', openAudit, t('audit')),
+        nav(t('generatorShort'), 'sparkle', openGenerator, t('generator')),
+        nav(t('cliGuideShort'), 'terminal', openCliGuide, t('cliGuide')),
+        nav(t('settings'), 'gear', openSettings),
+        nav(t('lockShort'), 'lock', async () => { await api('lock', 'POST', {}).catch(() => {}); showAuth({ msg: ' ' }); }, t('lock')))),
+    els.body);
   $app.replaceChildren(els.layout);
 }
 
 // ---------------------------------------------------------------- sidebar
-function renderSidebar() {
-  if (!els.tree) return;
-  const q = S.side;
-  const out = [h('div', { class: 'tree-label' }, h('span', {}, t('projects')), h('span', { class: 'row-flex' }, iconBtn('download', t('importFromRender'), importFromRender), iconBtn('plus', t('newProject'), newProject)))];
-
-  // Parent folders: the Render workspace (Project.group). Projects without a group stay at the root.
-  const groups = new Map();
-  for (const p of S.tree) { const g = p.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
-  const order = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
-
-  const drawProject = (p, lvl) => {
-    const pm = !q || p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q);
-    const envs = p.envs.filter((e) => pm || e.name.toLowerCase().includes(q));
-    if (q && !pm && !envs.length) return false;
-    const open = S.open.has(p.name) || !!q;
-    const cls = lvl ? ' lvl1' : '';
-    out.push(h('div', { class: 'group-head' + cls + (open ? ' open' : ''), onclick: () => { if (S.open.has(p.name)) S.open.delete(p.name); else S.open.add(p.name); renderSidebar(); } },
-      h('span', { class: 'chev' }, icon('chevR', 14)), icon('folder'),
-      h('span', { class: 'name', title: p.name }, p.name),
-      h('span', { class: 'slot add' }, iconBtn('plus', t('newEnv'), (e) => { e.stopPropagation(); newEnv(p.name); })),
-      h('span', { class: 'count' }, p.envs.length)));
-    if (!open) return true;
-    for (const e of envs) {
-      out.push(h('div', { class: 'nav' + cls + (S.sel && S.sel.project === p.name && S.sel.env === e.name ? ' active' : ''), onclick: () => select({ project: p.name, env: e.name }) },
-        icon('layers'), h('span', { class: 'name', title: e.name }, e.name),
-        h('span', { class: 'slot ok', title: e.render_service_id ? t('renderLinked') : null }, e.render_service_id ? h('span', { class: 'dot' }) : null),
-        h('span', { class: 'count' }, e.vars.length)));
-    }
-    if (pm) {
-      out.push(h('div', { class: 'nav' + cls + (S.sel && S.sel.project === p.name && S.sel.secrets ? ' active' : ''), onclick: () => select({ project: p.name, secrets: true }) },
-        icon('key'), h('span', { class: 'name' }, t('secretsNotes')), h('span', { class: 'slot' }), h('span', { class: 'count' }, p.secrets.length)));
-    }
-    return true;
-  };
-
-  for (const g of order) {
-    const list = groups.get(g);
-    if (!g) { list.forEach((p) => drawProject(p, 0)); continue; }
-    const gm = !q || g.toLowerCase().includes(q);
-    const open = S.openGroups.has(g) || !!q;
-    const mark = out.length;
-    out.push(h('div', { class: 'group-head top' + (open ? ' open' : ''), onclick: () => { if (S.openGroups.has(g)) S.openGroups.delete(g); else S.openGroups.add(g); renderSidebar(); } },
-      h('span', { class: 'chev' }, icon('chevR', 14)), icon('building'),
-      h('span', { class: 'name', title: g }, g),
-      h('span', { class: 'slot' }), h('span', { class: 'count' }, list.length)));
-    if (!open) continue;
-    let shown = 0;
-    for (const p of list) if (drawProject(p, 1)) shown++;
-    if (q && !gm && !shown) out.length = mark; // nothing matched inside this workspace
-  }
-  els.tree.replaceChildren(...out);
-}
+function renderSidebar() {} // the sidebar was replaced by the home grid + top bar
 
 // ---------------------------------------------------------------- content
 function renderContent() {
   if (!els.content) return;
   S.redrawRows = null;
+  if (S.page === 'guide') return els.content.replaceChildren(guideView());
   if (!S.tree.length) return els.content.replaceChildren(welcome());
-  if (!S.sel) return els.content.replaceChildren(h('div', { class: 'welcome' },
-    h('div', { class: 'big' }, icon('layers')), h('h2', {}, t('pick')), h('p', {}, t('pickHelp'))));
+  if (!S.sel) return els.content.replaceChildren(homeView());
   const p = curProject();
-  if (!p) return;
-  if (S.sel.secrets) return els.content.replaceChildren(listView({ ctx: { project: p.name, env: '' }, title: t('secretsNotes'), items: p.secrets, kind: 'secret', env: null }));
-  const e = curEnv();
-  if (!e) return;
-  els.content.replaceChildren(listView({ ctx: { project: p.name, env: e.name }, title: e.name, items: e.vars, kind: 'var', env: e }));
+  if (!p) return els.content.replaceChildren(homeView());
+  let page;
+  if (S.sel.secrets) page = listView({ ctx: { project: p.name, env: '' }, title: t('secretsNotes'), items: p.secrets, kind: 'secret', env: null });
+  else {
+    const e = curEnv();
+    if (!e) return els.content.replaceChildren(homeView());
+    page = listView({ ctx: { project: p.name, env: e.name }, title: e.name, items: e.vars, kind: 'var', env: e });
+  }
+  // breadcrumbs + project title + tabs (environments and secrets)
+  const crumbs = page.querySelector('.crumbs');
+  crumbs.replaceChildren(...[
+    h('a', { href: '#', class: 'crumb', onclick: (ev) => { ev.preventDefault(); select(null); } }, icon('layers', 13), t('projects')),
+    p.group ? h('span', { class: 'sep' }, '›') : null, p.group ? h('span', {}, p.group) : null,
+    h('span', { class: 'sep' }, '›'), h('b', {}, p.name)].filter(Boolean));
+  const tabs = h('div', { class: 'tabs', role: 'tablist' },
+    p.envs.map((e) => h('button', { class: 'tab' + (S.sel.env === e.name ? ' on' : ''), role: 'tab', onclick: () => select({ project: p.name, env: e.name }) },
+      icon('layers', 14), e.name, h('span', { class: 'n' }, e.vars.length))),
+    h('button', { class: 'tab' + (S.sel.secrets ? ' on' : ''), role: 'tab', onclick: () => select({ project: p.name, secrets: true }) },
+      icon('key', 14), t('secretsNotes'), h('span', { class: 'n' }, p.secrets.length)),
+    h('button', { class: 'tab add', title: t('newEnv'), onclick: () => newEnv(p.name) }, icon('plus', 14), t('newEnv')));
+  page.querySelector('.page-head').before(tabs);
+  els.content.replaceChildren(page);
+}
+
+// Home: projects as cards, grouped by workspace (Project.group).
+function homeView() {
+  const q = S.side;
+  const match = (p) => !q || p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q) || p.envs.some((e) => e.name.toLowerCase().includes(q));
+  const groups = new Map();
+  for (const p of S.tree.filter(match)) { const g = p.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+  const order = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
+  const card = (p) => {
+    const nVars = p.envs.reduce((n, e) => n + e.vars.length, 0);
+    const linked = p.envs.filter((e) => e.render_service_id || e.link).length;
+    return h('button', { class: 'pcard', onclick: () => select(p.envs.length ? { project: p.name, env: p.envs[0].name } : { project: p.name, secrets: true }) },
+      h('span', { class: 'pc-ic' }, icon('folder', 20)),
+      h('span', { class: 'pc-name', title: p.name }, p.name),
+      h('span', { class: 'pc-meta' }, t(p.envs.length === 1 ? 'cardEnvs1' : 'cardEnvs', { n: p.envs.length }) + ' · ' + t(nVars === 1 ? 'cardVars1' : 'cardVars', { n: nVars }) + ' · ' + t(p.secrets.length === 1 ? 'cardSecrets1' : 'cardSecrets', { n: p.secrets.length })),
+      linked ? h('span', { class: 'chip ok pc-chip' }, h('span', { class: 'dot' }), t('cardLinked', { n: linked })) : null);
+  };
+  const newCard = h('button', { class: 'pcard new', onclick: newProject }, h('span', { class: 'pc-ic' }, icon('plus', 20)), h('span', { class: 'pc-name' }, t('newProject')));
+  const sections = order.map((g) => h('section', { class: 'pgroup' },
+    h('h3', { class: 'pgroup-title' }, g ? icon('building', 15) : icon('folder', 15), g || t('noWorkspace'), h('span', { class: 'n' }, groups.get(g).length)),
+    h('div', { class: 'cards' }, groups.get(g).map(card))));
+  return h('div', { class: 'page home' },
+    h('div', { class: 'page-head' },
+      h('div', { class: 'title' }, h('h1', {}, t('projects')), h('div', { class: 'meta' }, h('span', { class: 'muted' }, t('homeSub', { n: S.tree.length })))),
+      h('div', { class: 'actions' }, btn(t('importShort'), { ic: 'download', onclick: importEverything }), btn(t('newProject'), { cls: 'primary', ic: 'plus', onclick: newProject }))),
+    sections.length ? sections : h('div', { class: 'empty' }, h('h3', {}, t('noMatch'))),
+    !q ? h('div', { class: 'cards add-row' }, newCard) : null);
 }
 
 function welcome() {
@@ -498,7 +546,8 @@ function listView({ ctx, title, items, kind, env }) {
   const filterInput = h('input', { class: 'input', placeholder: t('filter'), 'aria-label': t('filter'), value: S.filter });
   const drawRows = () => {
     const f = S.filter.toLowerCase();
-    const list = items.filter((it) => !f || it.key.toLowerCase().includes(f));
+    const list = items.filter((it) => !f || it.key.toLowerCase().includes(f) || (it.tags || []).some((x) => x.includes(f)) || (it.kind || '').includes(f))
+      .sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
     if (!items.length) {
       rows.replaceChildren(h('div', { class: 'empty' }, h('h3', {}, t('emptyVars')), h('p', {}, t('emptyVarsHelp')),
         btn(isVar ? t('newVar') : t('newSecret'), { cls: 'primary', ic: 'plus', onclick: () => editItem(ctx, kind) })));
@@ -512,13 +561,15 @@ function listView({ ctx, title, items, kind, env }) {
 
   const meta = h('div', { class: 'meta' }, h('span', { class: 'muted' }, items.length + ' ' + (isVar ? t('vars') : t('secretsCount'))));
   if (isVar) {
-    meta.append(env.render_service_id
-      ? h('span', { class: 'chip ok' }, h('span', { class: 'dot' }), t('renderLinked') + (env.render_workspace ? ' · ' + env.render_workspace : ''))
-      : h('span', { class: 'chip' }, icon('cloud', 13), t('renderNone')));
+    meta.append(env.link
+      ? h('span', { class: 'chip ok' }, h('span', { class: 'dot' }), cname(env.link.connector) + (env.link.workspace ? ' · ' + env.link.workspace : '') + ' · ' + env.link.name)
+      : env.render_service_id
+        ? h('span', { class: 'chip ok' }, h('span', { class: 'dot' }), t('renderLinked') + (env.render_workspace ? ' · ' + env.render_workspace : ''))
+        : h('span', { class: 'chip' }, icon('cloud', 13), t('renderNone')));
   }
   const more = btn('', { cls: 'icon', ic: 'dots', title: t('actions') });
   more.addEventListener('click', () => menu(more, [
-    isVar ? { icon: 'cloud', label: t('link'), onclick: () => linkService(ctx.project, ctx.env) } : null,
+    isVar ? { icon: 'cloud', label: t('link'), onclick: () => pickConnector(ctx.project, ctx.env) } : null,
     isVar ? { icon: 'download', label: t('importEnv'), onclick: () => importEnv(ctx.project, ctx.env) } : null,
     isVar ? { icon: 'upload', label: t('exportEnv'), onclick: () => exportEnv(ctx.project, ctx.env) } : null,
     { icon: 'trash', label: t('del') + ' ' + (isVar ? ctx.env : ctx.project), danger: true,
@@ -530,12 +581,12 @@ function listView({ ctx, title, items, kind, env }) {
         } catch (e) { toast(e.message, true); }
       } },
   ]));
-  const renderActions = isVar && env.render_service_id
+  const renderActions = isVar && (env.render_service_id || env.link)
     ? h('div', { class: 'actions' },
       btn(t('diff'), { ic: 'refresh', onclick: () => renderDiff(ctx.project, ctx.env) }),
-      btn(t('pull'), { ic: 'download', onclick: () => renderPull(ctx.project, ctx.env) }),
-      btn(t('push'), { ic: 'upload', onclick: () => renderPush(ctx.project, ctx.env) }))
-    : (isVar ? h('div', { class: 'actions' }, btn(t('link'), { ic: 'cloud', onclick: () => linkService(ctx.project, ctx.env) })) : null);
+      btn(env.link ? t('pullHost') : t('pull'), { ic: 'download', onclick: () => renderPull(ctx.project, ctx.env) }),
+      btn(env.link ? t('pushHost') : t('push'), { ic: 'upload', onclick: () => renderPush(ctx.project, ctx.env) }))
+    : (isVar ? h('div', { class: 'actions' }, btn(t('link'), { ic: 'cloud', onclick: () => pickConnector(ctx.project, ctx.env) })) : null);
 
   return h('div', { class: 'page' },
     h('div', { class: 'crumbs' }, icon('folder', 13), ctx.project),
@@ -572,7 +623,7 @@ function itemRow(it, ctx, kind) {
     try { copyText(S.vals.has(k) ? S.vals.get(k) : (await reveal(ctx, it.key)).value); } catch (er) { toast(er.message, true); }
   });
   return h('div', { class: 'tr body' + (S.detail === it.key ? ' sel' : ''), onclick: () => { S.detail = it.key; renderDetail(); if (S.redrawRows) S.redrawRows(); } },
-    h('span', { class: 'cell-key', title: it.key }, it.key), val,
+    h('span', { class: 'cell-key', title: it.key }, it.favorite ? h('span', { class: 'star' }, icon('star', 12)) : null, it.key, it.kind ? h('span', { class: 'chip kind' }, kindLabel(it.kind)) : null, (it.tags || []).map((x) => h('span', { class: 'chip tag' }, x)), it.due ? h('span', { class: 'chip warn', title: t('dueTitle') }, '!') : null), val,
     h('span', { class: 'cell-time', title: fullDate(it.updated_at) }, ago(it.updated_at)),
     h('span', { class: 'cell-act' }, eyeBtn, copyBtn));
 }
@@ -581,22 +632,24 @@ function itemRow(it, ctx, kind) {
 function renderDetail() {
   if (!els.layout) return;
   const open = !!S.detail && !!S.sel;
-  els.layout.classList.toggle('has-detail', open);
+  els.body.classList.toggle('has-detail', open);
   if (!open) { els.detail.remove(); return; }
-  if (!els.detail.isConnected) els.layout.append(els.detail);
+  if (!els.detail.isConnected) els.body.append(els.detail);
   const p = curProject();
   const env = curEnv();
   const items = S.sel.secrets ? (p ? p.secrets : []) : (env ? env.vars : []);
   const it = items.find((x) => x.key === S.detail);
-  if (!it) { S.detail = null; els.layout.classList.remove('has-detail'); els.detail.remove(); return; }
+  if (!it) { S.detail = null; els.body.classList.remove('has-detail'); els.detail.remove(); return; }
   const kind = S.sel.secrets ? 'secret' : 'var';
   const ctx = { project: S.sel.project, env: S.sel.env || '' };
   const k = vkey(ctx, it.key);
   const box = h('div', { class: 'valbox masked' }, '••••••••••••');
   const histBox = h('div', {}, h('p', { class: 'help' }, t('revealHint')));
   const eye = btn('', { ic: 'eye' });
+  const extraBox = h('div', {});
   let data = null;
   const paint = () => {
+    extraBox.replaceChildren(S.vals.has(k) && data ? extrasBlock(ctx, it, data) : (S.totpTimer && (clearInterval(S.totpTimer), null), h('p', { class: 'help' }, t('revealHint'))));
     const shown = !!data && S.vals.has(k);
     box.className = 'valbox' + (shown ? '' : ' masked');
     box.textContent = shown ? data.value : '••••••••••••';
@@ -634,8 +687,13 @@ function renderDetail() {
             } catch (e) { toast(e.message, true); }
           }, 'danger'))),
       h('div', { class: 'sect' }, h('h4', {}, t('details')),
+        h('div', { class: 'kv' }, h('span', {}, t('kindLabel')), h('b', {}, kindLabel(it.kind)), h('span', { class: 'grow' }),
+          iconBtn('star', t('favorite'), async () => { try { const d2 = await reveal(ctx, it.key); await api('meta', 'POST', { project: ctx.project, env: ctx.env, key: it.key, meta: { kind: d2.kind || '', fields: d2.fields || [], tags: d2.tags || [], favorite: !d2.favorite, totp: d2.totp || '', rotate_days: d2.rotate_days || 0, expires_at: d2.expires_at || null } }); await refresh(); } catch (e) { toast(e.message, true); } }, it.favorite ? 'fav-on' : ''),
+          btn(t('editDetails'), { cls: 'sm', ic: 'edit', onclick: () => editMeta(ctx, it) })),
+        it.tags && it.tags.length ? h('div', { class: 'kv' }, h('span', {}, t('tags')), h('span', { class: 'tags' }, it.tags.map((x) => h('span', { class: 'chip' }, x)))) : null,
         h('div', { class: 'kv' }, h('span', {}, t('updated')), h('b', {}, fullDate(it.updated_at))),
         h('div', { class: 'kv' }, h('span', {}, t('versions')), h('b', {}, it.versions))),
+      extraBox,
       h('div', { class: 'sect' }, h('h4', {}, t('history')), histBox)));
   if (S.vals.has(k)) reveal(ctx, it.key).then((d) => { data = d; paint(); }).catch(() => {}); // re-fetch history when value already visible
 }
@@ -654,9 +712,11 @@ async function editItem(ctx, kind, key) {
   const name = h('input', { class: 'input mono', value: key || '', disabled: !!key, placeholder: kind === 'var' ? 'DATABASE_URL' : 'deploy-key' });
   const val = h('textarea', { class: 'textarea', spellcheck: 'false' }); val.value = initial;
   const err = h('div', { class: 'err' });
+  const kindSel = h('select', { class: 'input' }, KINDS.map((k) => h('option', { value: k }, kindLabel(k))));
   modal({
     title: key ? t('edit') + ' · ' + key : (kind === 'var' ? t('newVar') : t('newSecret')),
     body: h('div', {}, h('label', { class: 'field' }, h('span', {}, t('name')), name),
+      (!key && kind === 'secret') ? h('label', { class: 'field' }, h('span', {}, t('kindLabel')), kindSel) : null,
       h('label', { class: 'field' }, h('span', {}, t('value')), val),
       kind === 'secret' ? h('p', { class: 'help' }, t('multiline')) : null, err),
     actions: (close) => [
@@ -664,7 +724,9 @@ async function editItem(ctx, kind, key) {
       h('span', { class: 'grow' }),
       btn(t('cancel'), { onclick: close }),
       btn(t('save'), { cls: 'primary', onclick: async () => {
-        try { const nm = name.value.trim(); await saveItem(ctx, kind, nm, val.value); close(); S.detail = nm; renderDetail(); if (S.redrawRows) S.redrawRows(); toast(t('saved')); }
+        try { const nm = name.value.trim(); await saveItem(ctx, kind, nm, val.value);
+          if (!key && kind === 'secret' && kindSel.value) { await api('meta', 'POST', { project: ctx.project, env: ctx.env, key: nm, meta: { kind: kindSel.value, fields: (KIND_TPL[kindSel.value] || []).map(([n, sc]) => ({ name: n, value: '', secret: !!sc })), tags: [], favorite: false, totp: '', rotate_days: 0, expires_at: null } }); await refresh(); }
+          close(); S.detail = nm; renderDetail(); if (S.redrawRows) S.redrawRows(); toast(t('saved')); }
         catch (e) { err.textContent = e.message; }
       } })],
   });
@@ -768,6 +830,160 @@ function openPalette() {
 }
 
 // ---------------------------------------------------------------- Render
+let CONNS = [];
+const cname = (id) => (id === 'render' ? 'Render' : (CONNS.find((c) => c.id === id) || { name: id }).name);
+
+async function openConnectors() {
+  let list;
+  try { list = await api('connectors'); CONNS = list; } catch (e) { toast(e.message, true); return; }
+  let close;
+  const card = (c) => {
+    const on = h('button', { class: 'btn sm ' + (c.enabled ? 'primary' : ''), type: 'button' }, c.enabled ? t('connOn') : t('connOff'));
+    on.addEventListener('click', async () => {
+      try { await api('connectors/enable', 'POST', { id: c.id, enabled: !c.enabled }); close(); openConnectors(); } catch (e) { toast(e.message, true); }
+    });
+    const cfg = btn(t('connConfig'), { cls: 'sm', onclick: () => (c.builtin ? openRenderSettings() : openConnector(c)) });
+    return h('div', { class: 'conn-card' },
+      h('div', { class: 'conn-main' }, h('div', { class: 'conn-name' }, icon('cloud'), c.name, c.caps.read ? null : h('span', { class: 'chip' }, t('connReadOnly'))),
+        h('div', { class: 'faint' }, c.description),
+        h('div', { class: 'faint' }, c.accounts.length ? c.accounts.join(' · ') : t('connNoAccounts'))),
+      h('div', { class: 'conn-act' }, on, cfg));
+  };
+  close = modal({ title: t('connectors'), wide: true, center: true,
+    body: h('div', {}, h('p', { class: 'help' }, t('connHelp')), h('div', { class: 'conn-list' }, list.map(card))),
+    actions: (c) => [btn(t('close'), { onclick: c })] });
+}
+
+async function openConnector(info) {
+  const section = (title, ...kids) => h('section', { class: 'section' }, title ? h('h4', { class: 'section-title' }, title) : null, kids);
+  const body = h('div', {});
+  const report = h('div', { class: 'report' });
+  const err = h('div', { class: 'err' });
+  const draw = async () => {
+    const fresh = (await api('connectors')).find((c) => c.id === info.id) || info;
+    const label = h('input', { class: 'input', placeholder: t('connLabelPh'), 'aria-label': t('connLabelPh') });
+    const token = h('input', { class: 'input', type: 'password', autocomplete: 'off', placeholder: t('connTokenPh'), 'aria-label': t('connTokenPh') });
+    const add = async () => {
+      err.textContent = '';
+      try { await api('connectors/account', 'POST', { id: info.id, label: label.value, token: token.value }); token.value = ''; draw(); toast(t('saved')); } catch (e) { err.textContent = e.message; }
+    };
+    token.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+    const accounts = fresh.accounts.length
+      ? h('div', { class: 'list' }, fresh.accounts.map((a) => h('div', { class: 'svc' }, icon('key'), h('span', { class: 'nm grow' }, a),
+        iconBtn('trash', t('del'), async () => { try { await api('connectors/account', 'DELETE', { id: info.id, label: a }); draw(); } catch (e) { toast(e.message, true); } }))))
+      : h('p', { class: 'help' }, t('connNoAccounts'));
+    const list = async () => {
+      report.replaceChildren(h('p', { class: 'help' }, '…'));
+      try {
+        const r = await api('connectors/services?id=' + encodeURIComponent(info.id));
+        const groups = new Map();
+        r.services.forEach((x) => { const k = x.workspace || x.account; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+        report.replaceChildren(
+          ...r.errors.map((e) => h('div', { class: 'callout warn' }, e)),
+          r.services.length ? h('div', { class: 'list' }, [...groups].map(([ws, items]) => [h('div', { class: 'group-title' }, ws),
+            items.map((x) => h('div', { class: 'svc' }, icon('cloud'), h('span', { class: 'nm grow' }, x.name), h('span', { class: 'faint' }, x.type || '')))])) : h('p', { class: 'help' }, t('connNoServices')));
+      } catch (e) { report.replaceChildren(h('div', { class: 'callout danger' }, e.message)); }
+    };
+    const importAll = async () => {
+      report.replaceChildren(h('p', { class: 'help' }, '…'));
+      try {
+        const r = await api('connectors/import-all', 'POST', { id: info.id });
+        await refresh();
+        report.replaceChildren(...r.errors.map((e) => h('div', { class: 'callout warn' }, e)),
+          h('div', { class: 'callout info' }, t('connImported') + ': ' + r.results.filter((x) => !x.error).length + '/' + r.results.length),
+          h('div', { class: 'list' }, r.results.map((x) => h('div', { class: 'svc' }, icon(x.error ? 'x' : 'check'), h('span', { class: 'nm grow' }, x.project), h('span', { class: x.error ? 'err' : 'faint' }, x.error || x.count + ' ' + t('vars'))))));
+      } catch (e) { report.replaceChildren(h('div', { class: 'callout danger' }, e.message)); }
+    };
+    body.replaceChildren(
+      h('p', { class: 'help' }, info.description), info.caps.read ? null : h('div', { class: 'callout warn' }, t('connReadOnly')),
+      section(t('connCreateToken'), h('p', { class: 'help' }, info.token_help), btn(info.name, { ic: 'external', onclick: () => window.open(info.token_url, '_blank', 'noopener') })),
+      section(t('connAccounts'), accounts),
+      section(t('connAddAccount'), h('div', { class: 'form-grid' }, label, token, btn(t('connAddAccount'), { cls: 'primary', ic: 'plus', onclick: add })), err),
+      fresh.accounts.length ? section(t('connServices'), h('div', { class: 'row-flex wrap' }, info.caps.read ? btn(t('connImportAll'), { cls: 'primary', ic: 'download', onclick: importAll }) : null, btn(t('connList'), { ic: 'refresh', onclick: list })), report) : null);
+  };
+  modal({ title: info.name, wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
+  await draw();
+}
+
+async function pickConnector(project, env) {
+  let list;
+  try { list = await api('connectors'); CONNS = list; } catch (e) { toast(e.message, true); return; }
+  const on = list.filter((c) => c.enabled && (c.builtin || c.accounts.length));
+  if (!on.length) { toast(t('connNone'), true); return; }
+  if (on.length === 1) return on[0].builtin ? linkService(project, env) : linkConnectorService(on[0], project, env);
+  const close = modal({ title: t('connLinkPick'), center: true,
+    body: h('div', { class: 'list' }, on.map((c) => h('div', { class: 'svc pick', onclick: () => { close(); c.builtin ? linkService(project, env) : linkConnectorService(c, project, env); } }, icon('cloud'), h('span', { class: 'nm grow' }, c.name)))),
+    actions: (c) => [btn(t('cancel'), { onclick: c })] });
+}
+
+async function linkConnectorService(c, project, env) {
+  let r;
+  try { r = await api('connectors/services?id=' + encodeURIComponent(c.id)); } catch (e) { toast(e.message, true); return; }
+  const groups = new Map();
+  r.services.forEach((x) => { const k = x.workspace || x.account; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const close = modal({ title: t('link') + ' · ' + c.name + ' · ' + project + '/' + env, wide: true,
+    body: h('div', { class: 'list' }, r.services.length ? [...groups].map(([ws, items]) => [h('div', { class: 'group-title' }, ws),
+      items.map((x) => h('div', { class: 'svc pick', onclick: async () => {
+        try { await api('connectors/link', 'POST', { project, env, id: c.id, service_id: x.id, account: x.account, name: x.name, workspace: x.workspace }); close(); await refresh(); toast(t('linked')); } catch (e) { toast(e.message, true); }
+      } }, icon('cloud'), h('span', { class: 'nm grow' }, x.name), h('span', { class: 'faint' }, x.type || '')))]) : h('p', { class: 'help' }, t('connNoServices'))),
+    actions: (cl) => [btn(t('cancel'), { onclick: cl })] });
+}
+
+async function openShare() {
+  const section = (title, ...kids) => h('section', { class: 'section' }, h('h4', { class: 'section-title' }, title), kids);
+  const a = await api('share/address').catch((e) => { toast(e.message, true); return null; });
+  if (!a) return;
+  const addrBox = h('input', { class: 'input mono', readonly: true, value: a.address });
+  addrBox.value = a.address;
+  // receive
+  const paste = h('textarea', { class: 'textarea', placeholder: t('shPaste'), style: 'min-height:90px' });
+  const file = h('input', { type: 'file', accept: '.ferrolho,.txt', style: 'display:none' });
+  file.addEventListener('change', () => { const f = file.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { paste.value = String(fr.result); }; fr.readAsText(f); });
+  const proj = h('input', { class: 'input', placeholder: t('shProject'), list: 'sh-projects' });
+  const projList = h('datalist', { id: 'sh-projects' }, S.tree.map((p) => h('option', { value: p.name })));
+  const rname = h('input', { class: 'input', placeholder: t('shName') });
+  const rerr = h('div', { class: 'err' }), rok = h('div', { class: 'help' });
+  const doReceive = async () => {
+    rerr.textContent = ''; rok.textContent = '';
+    if (!proj.value.trim() || !paste.value.trim()) { rerr.textContent = t('shEmpty'); return; }
+    try {
+      const r = await api('share/receive', 'POST', { text: paste.value, project: proj.value.trim(), name: rname.value.trim() });
+      rok.textContent = t('shSaved') + ' “' + r.name + '”.' + (r.note ? ' ' + t('shNote') + ' ' + r.note : '');
+      paste.value = ''; await refresh();
+    } catch (e) { rerr.textContent = e.message; }
+  };
+  // send
+  const to = h('input', { class: 'input mono', placeholder: t('shTo') });
+  const sname = h('input', { class: 'input', placeholder: t('shSecretName') });
+  const sval = h('textarea', { class: 'textarea', placeholder: t('shValue'), style: 'min-height:70px' });
+  const snote = h('input', { class: 'input', placeholder: t('shNoteOpt') });
+  const serr = h('div', { class: 'err' });
+  const out = h('div', {});
+  const doSeal = async () => {
+    serr.textContent = ''; out.replaceChildren();
+    try {
+      const r = await api('share/send', 'POST', { to: to.value.trim(), name: sname.value.trim(), value: sval.value, note: snote.value.trim() });
+      const ta = h('textarea', { class: 'textarea mono', readonly: true, style: 'min-height:120px' }); ta.value = r.text;
+      const dl = () => { const u = URL.createObjectURL(new Blob([r.text], { type: 'text/plain' })); const l = h('a', { href: u, download: 'segredo.ferrolho' }); document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+      out.replaceChildren(h('p', { class: 'help' }, t('shRecipient') + ': ' + r.fingerprint + ' · ' + t('shResult')), ta,
+        h('div', { class: 'row-flex', style: 'margin-top:8px' }, btn(t('copy'), { ic: 'copy', onclick: () => copyText(r.text) }), btn(t('shDownload'), { ic: 'download', onclick: dl })));
+      sval.value = '';
+    } catch (e) { serr.textContent = e.message; }
+  };
+  modal({ title: t('shareTitle'), wide: true, center: true,
+    body: h('div', {},
+      h('p', { class: 'help' }, t('shareHelp')),
+      section(t('shMy'), h('p', { class: 'help' }, t('shMyHint')), addrBox,
+        h('div', { class: 'row-flex', style: 'margin-top:8px' }, btn(t('copy'), { ic: 'copy', onclick: () => copyText(a.address) }), h('span', { class: 'faint' }, t('shFp') + ': ' + a.fingerprint))),
+      section(t('shRecv'), h('p', { class: 'help' }, t('shRecvHint')), paste, file,
+        h('div', { class: 'form-grid', style: 'margin-top:8px' }, proj, rname, btn(t('shFile'), { ic: 'download', onclick: () => file.click() })), projList, rerr, rok,
+        h('div', { style: 'margin-top:8px' }, btn(t('shReceive'), { cls: 'primary', onclick: doReceive }))),
+      section(t('shSend'), h('p', { class: 'help' }, t('shSendHint')), to,
+        h('div', { style: 'margin-top:8px' }, sname), h('div', { style: 'margin-top:8px' }, sval), h('div', { style: 'margin-top:8px' }, snote), serr,
+        h('div', { style: 'margin-top:8px' }, btn(t('shSeal'), { cls: 'primary', onclick: doSeal })), out)),
+    actions: (close) => [btn(t('close'), { onclick: close })] });
+}
+
 async function openRenderSettings() {
   let st;
   try { st = await api('render/key'); } catch (e) { toast(e.message, true); return; }
@@ -846,6 +1062,41 @@ async function importFromRender() {
   } catch (e) { toast(e.message, true); }
 }
 
+// Imports from every ACTIVE connector (Render + the hosting connectors that have an account and can be read).
+async function importEverything() {
+  let list;
+  try { list = await api('connectors'); } catch (e) { toast(e.message, true); return; }
+  const active = list.filter((c) => c.enabled && c.accounts.length && (c.builtin || (c.caps && c.caps.read)));
+  const writeOnly = list.filter((c) => c.enabled && c.accounts.length && !c.builtin && !(c.caps && c.caps.read));
+  if (!active.length) { toast(t('importNone'), true); openConnectors(); return; }
+  const out = h('div', {});
+  const err = h('div', { class: 'err' });
+  modal({ title: t('importShort'), wide: true, center: true,
+    body: h('div', {}, h('p', { class: 'help' }, t('importEverythingHelp')),
+      h('div', { class: 'list' }, active.map((c) => h('div', { class: 'svc' }, icon('cloud'), h('span', { class: 'nm grow' }, c.name || cname(c.id)), h('span', { class: 'faint' }, c.accounts.join(', '))))),
+      writeOnly.length ? h('p', { class: 'help' }, t('importWriteOnly', { names: writeOnly.map((c) => c.name || cname(c.id)).join(', ') })) : null, err, out),
+    actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('importShort'), { cls: 'primary', ic: 'download', onclick: async (ev) => {
+      const b = ev.currentTarget; b.disabled = true; err.textContent = '';
+      const rows = [], warns = [];
+      for (const c of active) {
+        out.replaceChildren(h('p', { class: 'help' }, t('importing', { name: c.name || cname(c.id) })));
+        try {
+          const r = c.builtin ? await api('render/import-all', 'POST', {}) : await api('connectors/import-all', 'POST', { id: c.id });
+          (r.errors || []).forEach((e) => warns.push((c.name || cname(c.id)) + ': ' + e));
+          (r.results || []).forEach((x) => rows.push({ from: c.name || cname(c.id), ...x }));
+        } catch (e) { warns.push((c.name || cname(c.id)) + ': ' + e.message); }
+      }
+      await refresh();
+      const ok = rows.filter((x) => !x.error).length;
+      out.replaceChildren(
+        h('div', { class: ok ? 'callout info' : 'callout warn' }, t('importedTotal', { n: ok, t: rows.length })),
+        warns.map((w) => h('div', { class: 'callout warn' }, '⚠ ' + w)),
+        h('div', { class: 'list' }, rows.map((x) => h('div', { class: 'svc' }, icon(x.error ? 'x' : 'check'), h('span', { class: 'nm grow' }, x.project || x.service), h('span', { class: 'faint' }, x.from),
+          h('span', { class: x.error ? 'err' : 'faint', style: 'margin:0' }, x.error ? x.error : x.count + ' ' + t('varsImported'))))));
+      b.remove();
+    } })] });
+}
+
 function importAll(n, warnings = []) {
   const err = h('div', { class: 'err' });
   modal({ title: t('importAll'), body: h('div', {}, warnings.map((w) => h('div', { class: 'callout warn' }, '⚠ ' + w)), h('p', { class: 'help' }, t('importAllHelp', { n })), err),
@@ -895,34 +1146,383 @@ async function linkService(project, env) {
     actions: (c) => [btn(t('cancel'), { onclick: c })] });
 }
 
-function diffBody(d) {
+function diffBody(d, generic) {
   if (!d.added.length && !d.changed.length && !d.removed.length) return h('div', { class: 'callout info' }, t('noDiff'));
   const sec = (title, cls, sign, arr) => arr.length ? h('div', { class: 'sect' }, h('h4', {}, title + ' (' + arr.length + ')'), arr.map((k) => h('div', { class: 'diff-row ' + cls }, h('span', {}, sign), k))) : null;
-  return h('div', {}, sec(t('diffAdded'), 'add', '+', d.added), sec(t('diffChanged'), 'chg', '~', d.changed), sec(t('diffRemoved'), 'rem', '−', d.removed));
+  return h('div', {}, sec(t('diffAdded'), 'add', '+', d.added), sec(t('diffChanged'), 'chg', '~', d.changed), sec(generic ? t('connRemoteOnly') : t('diffRemoved'), 'rem', '−', d.removed));
 }
 
+const envOf = (project, env) => { const p = S.tree.find((x) => x.name === project); return p ? p.envs.find((e) => e.name === env) : null; };
+const baseOf = (project, env) => { const e = envOf(project, env); return e && e.link ? 'connectors' : 'render'; };
 async function renderDiff(project, env) {
   try {
-    const d = await api('render/diff?' + new URLSearchParams({ project, env }));
+    const d = await api(baseOf(project, env) + '/diff?' + new URLSearchParams({ project, env }));
     modal({ title: t('diff'), body: diffBody(d), actions: (c) => [btn(t('close'), { onclick: c })] });
   } catch (e) { toast(e.message, true); }
 }
 
 async function renderPull(project, env) {
-  try { await api('render/pull', 'POST', { project, env }); await refresh(); toast(t('pulled')); } catch (e) { toast(e.message, true); }
+  try { await api(baseOf(project, env) + '/pull', 'POST', { project, env }); await refresh(); toast(t('pulled')); } catch (e) { toast(e.message, true); }
 }
 
 async function renderPush(project, env) {
   try {
-    const d = await api('render/diff?' + new URLSearchParams({ project, env }));
-    const info = curEnv();
+    const base = baseOf(project, env);
+    const info = envOf(project, env);
+    let d = { added: [], changed: [], removed: [] }, canCompare = true;
+    try { d = await api(base + '/diff?' + new URLSearchParams({ project, env })); } catch (e) { if (base === 'render') throw e; canCompare = false; }
+    const generic = base === 'connectors';
+    const target = generic ? cname(info.link.connector) + ' · ' + (info.link.workspace ? info.link.workspace + ' · ' : '') + info.link.name : (info && info.render_workspace ? info.render_workspace + ' · ' : '') + (info ? info.render_service_id : '');
     modal({ title: t('push'), wide: true,
-      body: h('div', {}, h('div', { class: 'row-flex' }, h('b', {}, t('pushTarget') + ':'), h('span', { class: 'chip ok' }, h('span', { class: 'dot' }), (info && info.render_workspace ? info.render_workspace + ' · ' : '') + (info ? info.render_service_id : ''))),
-        h('div', { class: 'callout ' + (d.removed.length ? 'danger' : 'warn') }, t('pushWarn')), diffBody(d)),
+      body: h('div', {}, h('div', { class: 'row-flex' }, h('b', {}, t('pushTarget') + ':'), h('span', { class: 'chip ok' }, h('span', { class: 'dot' }), target)),
+        h('div', { class: 'callout ' + (!generic && d.removed.length ? 'danger' : 'warn') }, generic ? t('connPushNote') : t('pushWarn')),
+        canCompare ? diffBody(d, generic) : h('div', { class: 'callout info' }, t('connNoCompare'))),
       actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('push'), { cls: 'primary', ic: 'upload', onclick: async () => {
-        try { await api('render/push', 'POST', { project, env, confirm: true }); close(); toast(t('pushed')); } catch (e) { toast(e.message, true); }
+        try { await api(base + '/push', 'POST', { project, env, confirm: true }); close(); toast(t('pushed')); } catch (e) { toast(e.message, true); }
       } })] });
   } catch (e) { toast(e.message, true); }
+}
+
+// ---------------------------------------------------------------- helpers: base64 + key files
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const readFile = (file, asText) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('leitura falhou')); asText ? fr.readAsText(file) : fr.readAsArrayBuffer(file); });
+function saveBlob(data, name, type = 'application/octet-stream') {
+  const u = URL.createObjectURL(new Blob([data], { type }));
+  const a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+}
+// A file input that remembers the chosen key file (as base64) in `.b64`.
+function keyFilePicker(label) {
+  const box = { b64: '' };
+  const input = h('input', { type: 'file', style: 'display:none' });
+  const name = h('span', { class: 'faint' }, '');
+  input.addEventListener('change', async () => { const f = input.files[0]; if (!f) return; box.b64 = b64(await readFile(f)); name.textContent = f.name; });
+  box.el = h('div', { class: 'row-flex' }, btn(label || t('keyfileChoose'), { ic: 'key', onclick: () => input.click() }), name, input);
+  return box;
+}
+
+// ---------------------------------------------------------------- item kinds
+const KINDS = ['', 'login', 'card', 'identity', 'ssh', 'license', 'note'];
+const KIND_TPL = {
+  login: [['usuário', 0], ['URL', 0]], card: [['titular', 0], ['validade', 0], ['código (CVV)', 1]],
+  identity: [['nome completo', 0], ['e-mail', 0], ['telefone', 0], ['documento', 1]],
+  ssh: [['chave pública', 0], ['passphrase', 1]], license: [['produto', 0], ['e-mail da licença', 0]], note: [],
+};
+const kindLabel = (k) => t('kinds')[k || 'generic'];
+
+async function editMeta(ctx, it) {
+  let d;
+  try { d = await reveal(ctx, it.key); } catch (e) { toast(e.message, true); return; }
+  const kindSel = h('select', { class: 'input' }, KINDS.map((k) => h('option', { value: k }, kindLabel(k))));
+  kindSel.value = d.kind || '';
+  let fields = (d.fields || []).map((f) => ({ ...f }));
+  const fieldBox = h('div', { class: 'fields-edit' });
+  const drawFields = () => {
+    fieldBox.replaceChildren(...fields.map((f, i) => {
+      const n = h('input', { class: 'input', placeholder: t('fieldName'), value: f.name }); n.addEventListener('input', () => { f.name = n.value; });
+      const v = h('input', { class: 'input', type: f.secret ? 'password' : 'text', placeholder: t('fieldValue'), value: f.value }); v.addEventListener('input', () => { f.value = v.value; });
+      const sec = h('input', { type: 'checkbox', title: t('hiddenField') }); sec.checked = !!f.secret;
+      sec.addEventListener('change', () => { f.secret = sec.checked; v.type = f.secret ? 'password' : 'text'; });
+      return h('div', { class: 'field-row' }, n, v, h('label', { class: 'chk', title: t('hiddenField') }, sec, icon('eyeOff', 14)), iconBtn('x', t('del'), () => { fields.splice(i, 1); drawFields(); }));
+    }), btn(t('addField'), { ic: 'plus', cls: 'sm', onclick: () => { fields.push({ name: '', value: '', secret: false }); drawFields(); } }));
+  };
+  drawFields();
+  kindSel.addEventListener('change', () => {
+    if (!fields.length || fields.every((f) => !f.value)) fields = (KIND_TPL[kindSel.value] || []).map(([name, secret]) => ({ name, value: '', secret: !!secret }));
+    drawFields();
+  });
+  const tags = h('input', { class: 'input', placeholder: t('tagsPh'), value: (d.tags || []).join(', ') });
+  const fav = h('input', { type: 'checkbox' }); fav.checked = !!d.favorite;
+  const totp = h('input', { class: 'input mono', type: 'password', placeholder: t('totpPh'), value: d.totp || '', autocomplete: 'off' });
+  const rot = h('input', { class: 'input', type: 'number', min: 0, max: 3650, placeholder: '0', value: d.rotate_days || 0 });
+  const exp = h('input', { class: 'input', type: 'date', value: d.expires_at ? d.expires_at.slice(0, 10) : '' });
+  const err = h('div', { class: 'err' });
+  modal({ title: t('editDetails') + ' · ' + it.key, wide: true, center: true,
+    body: h('div', {},
+      h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('kindLabel')), kindSel), h('label', { class: 'field' }, h('span', {}, t('tags')), tags)),
+      h('label', { class: 'chk-line' }, fav, h('span', {}, t('favorite'))),
+      h('div', { class: 'sect' }, h('h4', {}, t('fields')), fieldBox),
+      h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, 'TOTP'), totp), h('label', { class: 'field' }, h('span', {}, t('rotateDays')), rot)),
+      h('label', { class: 'field' }, h('span', {}, t('expires')), exp), err),
+    actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: async () => {
+      try {
+        await api('meta', 'POST', { project: ctx.project, env: ctx.env, key: it.key, meta: { kind: kindSel.value, fields: fields.filter((f) => f.name.trim()), tags: tags.value.split(','), favorite: fav.checked, totp: totp.value.trim(), rotate_days: +rot.value || 0, expires_at: exp.value ? new Date(exp.value + 'T12:00:00Z').toISOString() : null } });
+        close(); await refresh(); toast(t('saved'));
+      } catch (e) { err.textContent = e.message; }
+    } })] });
+}
+
+// Extra info shown in the detail panel once the value was revealed.
+function extrasBlock(ctx, it, data) {
+  const out = h('div', {});
+  if (S.totpTimer) { clearInterval(S.totpTimer); S.totpTimer = null; }
+  if (data.fields && data.fields.length) {
+    out.append(h('div', { class: 'sect' }, h('h4', {}, t('fields')), data.fields.map((f) => {
+      const v = h('span', { class: 'v mono' }, f.secret ? '••••••••' : f.value); let on = !f.secret;
+      return h('div', { class: 'kv' }, h('span', {}, f.name), v, f.secret ? iconBtn('eye', t('show'), () => { on = !on; v.textContent = on ? f.value : '••••••••'; }) : null, iconBtn('copy', t('copy'), () => copyText(f.value)));
+    })));
+  }
+  if (data.totp) {
+    const code = h('span', { class: 'totp-code mono' }, '······'), left = h('span', { class: 'faint' }, '');
+    let remain = 0;
+    const load = async () => { try { const r = await withReauth(() => api('totp?' + new URLSearchParams({ project: ctx.project, env: ctx.env, key: it.key }))); code.textContent = r.code.replace(/(\d{3})(\d+)/, '$1 $2'); code.dataset.raw = r.code; remain = r.remaining; } catch (e) { code.textContent = '—'; left.textContent = e.message; } };
+    load();
+    S.totpTimer = setInterval(() => { if (!code.isConnected) { clearInterval(S.totpTimer); return; } if (--remain <= 0) load(); else left.textContent = remain + 's'; }, 1000);
+    out.append(h('div', { class: 'sect' }, h('h4', {}, t('totpTitle')), h('div', { class: 'kv' }, code, left, iconBtn('copy', t('copy'), () => copyText(code.dataset.raw || '')))));
+  }
+  const files = h('div', {});
+  const drawFiles = (list) => {
+    files.replaceChildren(...(list || []).map((a) => h('div', { class: 'kv' }, icon('download', 14), h('span', { class: 'grow' }, a.name),
+      iconBtn('download', t('shDownload'), async () => { try { const r = await withReauth(() => api('attachment?' + new URLSearchParams({ project: ctx.project, env: ctx.env, key: it.key, name: a.name }))); saveBlob(unb64(r.data), a.name); } catch (e) { toast(e.message, true); } }),
+      iconBtn('trash', t('del'), async () => { try { await api('attachment', 'DELETE', { project: ctx.project, env: ctx.env, key: it.key, name: a.name }); const d2 = await reveal(ctx, it.key); drawFiles(d2.attachments); refresh(); } catch (e) { toast(e.message, true); } }))));
+  };
+  drawFiles(data.attachments);
+  const pick = h('input', { type: 'file', style: 'display:none' });
+  pick.addEventListener('change', async () => {
+    const f = pick.files[0]; if (!f) return;
+    try { await api('attachment', 'POST', { project: ctx.project, env: ctx.env, key: it.key, name: f.name, data: b64(await readFile(f)) }); const d2 = await reveal(ctx, it.key); drawFiles(d2.attachments); refresh(); toast(t('saved')); } catch (e) { toast(e.message, true); }
+  });
+  out.append(h('div', { class: 'sect' }, h('h4', {}, t('attachments')), files, pick, btn(t('addFile'), { ic: 'plus', cls: 'sm', onclick: () => pick.click() })));
+  return out;
+}
+
+// ---------------------------------------------------------------- settings / security / backups / trash / health / import
+const sec = (title, ...kids) => h('section', { class: 'section' }, title ? h('h4', { class: 'section-title' }, title) : null, kids);
+
+async function openSettings() {
+  const st = await api('state');
+  const body = h('div', {});
+  let closeFn;
+  const draw = async () => {
+    const sc = await api('security');
+    const themeBtn = btn(t('theme') + ': ' + ({ auto: 'auto', dark: t('dark'), light: t('light') })[LS.get('theme', 'auto')], { ic: 'sun', onclick: () => { LS.set('theme', ({ auto: 'dark', dark: 'light', light: 'auto' })[LS.get('theme', 'auto')]); applyTheme(); draw(); } });
+    const langBtn = btn(t('language'), { ic: 'globe', onclick: () => { LS.set('lang', lang === 'pt' ? 'en' : 'pt'); location.reload(); } });
+    const clip = h('select', { class: 'input' }, [['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', t('never')]].map(([v, l]) => h('option', { value: v }, l)));
+    clip.value = LS.get('clip', '30'); clip.addEventListener('change', () => { LS.set('clip', clip.value); toast(t('saved')); });
+    const vsel = h('select', { class: 'input' }, st.vaults.map((n) => h('option', { value: n }, n))); vsel.value = st.vault;
+    vsel.addEventListener('change', async () => { await api('vaults/select', 'POST', { name: vsel.value }); closeFn(); const s2 = await api('state'); S.keyfile = !!s2.keyfile; showAuth({ setup: !s2.exists, touch: s2.touchid, keyfile: s2.keyfile, state: s2, msg: ' ' }); });
+    const newName = h('input', { class: 'input', placeholder: t('vaultName') });
+    const newVault = btn(t('newVault'), { ic: 'plus', onclick: async () => {
+      try { await api('vaults/select', 'POST', { name: newName.value.trim() }); closeFn(); const s2 = await api('state'); showAuth({ setup: !s2.exists, touch: s2.touchid, keyfile: s2.keyfile, state: s2, msg: ' ' }); } catch (e) { toast(e.message, true); }
+    } });
+    body.replaceChildren(
+      sec(t('appearance'), h('div', { class: 'row-flex wrap' }, themeBtn, langBtn), h('label', { class: 'field', style: 'margin-top:10px' }, h('span', {}, t('clipboard')), clip)),
+      sec(t('vaults'), h('label', { class: 'field' }, h('span', {}, t('switchVault')), vsel), h('div', { class: 'form-grid', style: 'grid-template-columns:1fr auto;margin-top:10px' }, newName, newVault)),
+      sec(t('security'),
+        h('div', { class: 'kv' }, h('span', {}, t('keyfile')), h('b', {}, sc.keyfile ? t('connOn') : t('connOff')), h('span', { class: 'grow' }), btn(sc.keyfile ? t('keyfileDisable') : t('keyfileEnable'), { cls: 'sm', onclick: () => keyFileDialog(sc.keyfile, draw) })),
+        h('p', { class: 'help' }, t('keyfileHelp')),
+        h('div', { class: 'kv' }, h('span', {}, t('recovery')), h('b', {}, sc.recovery ? t('connOn') : t('connOff')), h('span', { class: 'grow' }),
+          btn(sc.recovery ? t('recoveryRenew') : t('recoveryCreate'), { cls: 'sm', onclick: () => recoveryDialog(draw) }),
+          sc.recovery ? btn(t('recoveryRemove'), { cls: 'sm', onclick: async () => { if (await ask(t('confirmTitle'), t('recoveryRemoveAsk'), { ok: t('recoveryRemove') })) { await api('security', 'POST', { action: 'recovery-remove' }); draw(); } } }) : null),
+        h('p', { class: 'help' }, t('recoveryHelp'))),
+      sec(t('tools'), h('div', { class: 'row-flex wrap' },
+        btn(t('health'), { ic: 'check', onclick: () => { closeFn(); openHealth(); } }),
+        btn(t('backups'), { ic: 'download', onclick: () => { closeFn(); openBackups(); } }),
+        btn(t('trash'), { ic: 'trash', onclick: () => { closeFn(); openTrash(); } }),
+        btn(t('importFrom'), { ic: 'upload', onclick: () => { closeFn(); openImportFrom(); } }),
+        S.app ? btn(t('quitApp'), { ic: 'x', cls: 'danger', onclick: async () => { if (await ask(t('confirmTitle'), t('quitAsk'), { ok: t('quitApp') })) { await api('quit', 'POST', {}).catch(() => {}); document.body.replaceChildren(h('p', { class: 'help', style: 'padding:40px;text-align:center' }, t('quitDone'))); } } }) : null)));
+  };
+  closeFn = modal({ title: t('settings'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
+  await draw();
+}
+
+function keyFileDialog(enabled, done) {
+  const pw = h('input', { class: 'input', type: 'password', placeholder: t('password'), autocomplete: 'off' });
+  const cur = keyFilePicker(t('keyfileCurrent')), nw = keyFilePicker(t('keyfileChoose'));
+  const err = h('div', { class: 'err' });
+  const close = modal({ title: enabled ? t('keyfileDisable') : t('keyfileEnable'), center: true,
+    body: h('div', {}, h('p', { class: 'help' }, enabled ? t('keyfileOffHelp') : t('keyfileOnHelp')),
+      h('label', { class: 'field' }, h('span', {}, t('password')), pw),
+      enabled ? cur.el : null,
+      enabled ? null : h('div', {}, nw.el, h('div', { style: 'margin-top:8px' }, btn(t('keyfileGenerate'), { ic: 'sparkle', onclick: () => { const k = crypto.getRandomValues(new Uint8Array(64)); saveBlob(k, 'ferrolho.keyfile'); nw.b64 = b64(k); nw.el.querySelector('span').textContent = 'ferrolho.keyfile'; } }))), err),
+    actions: (c) => [btn(t('cancel'), { onclick: c }), btn(t('confirm'), { cls: 'primary', onclick: async () => {
+      try {
+        if (!enabled && !nw.b64) throw new Error(t('keyfileNeed'));
+        await withReauth(() => api('security', 'POST', { action: enabled ? 'keyfile-off' : 'keyfile-set', password: pw.value, keyfile: nw.b64 || undefined, current: cur.b64 || undefined }));
+        c(); done(); toast(t('saved'));
+      } catch (e) { err.textContent = e.message; }
+    } })] });
+  return close;
+}
+
+function recoveryDialog(done) {
+  const out = h('div', {});
+  const close = modal({ title: t('recoveryCreate'), wide: true, center: true, body: out, actions: (c) => [btn(t('close'), { onclick: () => { c(); done(); } })] });
+  out.replaceChildren(h('p', { class: 'help' }, t('recoveryWarn')), btn(t('recoveryGenerate'), { cls: 'primary', ic: 'sparkle', onclick: async () => {
+    try {
+      const r = await withReauth(() => api('security', 'POST', { action: 'recovery-create' }));
+      const nIn = h('input', { class: 'input', type: 'number', min: 2, max: 20, value: 5 }), kIn = h('input', { class: 'input', type: 'number', min: 2, max: 20, value: 3 });
+      const shares = h('div', {});
+      out.replaceChildren(h('div', { class: 'callout warn' }, t('recoveryOnce')), h('div', { class: 'recovery-key mono' }, r.key),
+        h('div', { class: 'row-flex' }, btn(t('copy'), { ic: 'copy', onclick: () => copyText(r.key) }), btn(t('print'), { ic: 'download', onclick: () => saveBlob('FERROLHO — CHAVE DE RECUPERAÇÃO\n\n' + r.key + '\n\nGuarde em lugar seguro, longe do computador.\n', 'ferrolho-recuperacao.txt', 'text/plain') })),
+        h('div', { class: 'sect' }, h('h4', {}, t('recoverySplit')), h('p', { class: 'help' }, t('recoverySplitHelp')),
+          h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('recoveryN')), nIn), h('label', { class: 'field' }, h('span', {}, t('recoveryK')), kIn)),
+          btn(t('recoverySplitDo'), { onclick: async () => {
+            try { const s2 = await api('security', 'POST', { action: 'recovery-split', key: r.key, n: +nIn.value, k: +kIn.value });
+              shares.replaceChildren(...s2.shares.map((x, i) => h('div', { class: 'kv' }, h('span', {}, '#' + (i + 1)), h('span', { class: 'v mono' }, x), iconBtn('copy', t('copy'), () => copyText(x))))); } catch (e) { toast(e.message, true); } } }), shares));
+    } catch (e) { toast(e.message, true); }
+  } }));
+  return close;
+}
+
+async function openBackups() {
+  const body = h('div', {});
+  const close = modal({ title: t('backups'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
+  const draw = async () => {
+    const r = await api('backups');
+    const keep = h('input', { class: 'input', type: 'number', min: 1, max: 365, value: r.settings.keep || 10 });
+    const every = h('input', { class: 'input', type: 'number', min: 1, max: 8760, value: r.settings.interval_hours || 24 });
+    const off = h('input', { type: 'checkbox' }); off.checked = !r.settings.disabled;
+    const res = h('div', {});
+    body.replaceChildren(h('p', { class: 'help' }, t('backupsHelp') + ' ' + r.dir),
+      h('label', { class: 'chk-line' }, off, h('span', {}, t('backupAuto'))),
+      h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('backupKeep')), keep), h('label', { class: 'field' }, h('span', {}, t('backupEvery')), every)),
+      h('div', { class: 'row-flex' }, btn(t('save'), { cls: 'primary', onclick: async () => { try { await api('backups', 'POST', { action: 'settings', disabled: !off.checked, keep: +keep.value, interval_hours: +every.value }); toast(t('saved')); } catch (e) { toast(e.message, true); } } }),
+        btn(t('backupNow'), { ic: 'download', onclick: async () => { try { await api('backups', 'POST', { action: 'now' }); toast(t('saved')); draw(); } catch (e) { toast(e.message, true); } } })),
+      h('div', { class: 'sect' }, h('h4', {}, t('backupList')), r.files.length ? r.files.map((f) => h('div', { class: 'kv' }, h('span', { class: 'mono grow' }, f.name), h('span', { class: 'faint' }, ago(f.at)),
+        btn(t('backupVerify'), { cls: 'sm', onclick: () => verifyBackup(f.name, res) }))) : h('p', { class: 'help' }, t('backupNone')), res));
+  };
+  await draw();
+  return close;
+}
+
+function verifyBackup(name, out) {
+  const pw = h('input', { class: 'input', type: 'password', placeholder: t('password'), autocomplete: 'off' });
+  const kf = keyFilePicker();
+  const err = h('div', { class: 'err' });
+  modal({ title: t('backupVerify') + ' · ' + name, center: true, body: h('div', {}, h('p', { class: 'help' }, t('backupVerifyHelp')), h('label', { class: 'field' }, h('span', {}, t('password')), pw), S.keyfile ? kf.el : null, err),
+    actions: (c) => [btn(t('cancel'), { onclick: c }), btn(t('backupVerify'), { cls: 'primary', onclick: async () => {
+      try { const r = await api('backups', 'POST', { action: 'verify', name, password: pw.value, keyfile: kf.b64 || undefined }); c(); out.replaceChildren(h('div', { class: 'callout info' }, t('backupOk', { n: r.projects }))); } catch (e) { err.textContent = e.message; }
+    } })] });
+}
+
+async function openTrash() {
+  const body = h('div', {});
+  modal({ title: t('trash'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
+  const draw = async () => {
+    const list = await api('trash');
+    body.replaceChildren(h('p', { class: 'help' }, t('trashHelp')),
+      list.length ? [h('div', { class: 'list' }, list.map((x) => h('div', { class: 'svc' }, icon('trash'), h('span', { class: 'nm grow' }, [x.project, x.env, x.name].filter(Boolean).join(' / ') + ' · ' + x.kind), h('span', { class: 'faint' }, ago(x.deleted_at)),
+        btn(t('restore'), { cls: 'sm', onclick: async () => { try { await api('trash', 'POST', { action: 'restore', id: x.ID }); await refresh(); draw(); } catch (e) { toast(e.message, true); } } }),
+        iconBtn('x', t('trashPurge'), async () => { try { await api('trash', 'POST', { action: 'purge', id: x.ID }); draw(); } catch (e) { toast(e.message, true); } })))),
+        h('div', { style: 'margin-top:10px' }, btn(t('trashEmpty'), { cls: 'danger', onclick: async () => { if (await ask(t('confirmTitle'), t('trashEmptyAsk'), { ok: t('trashEmpty') })) { await api('trash', 'POST', { action: 'empty' }); draw(); } } }))]
+        : h('p', { class: 'help' }, t('trashNone')));
+  };
+  await draw();
+}
+
+async function openHealth() {
+  const body = h('div', {});
+  modal({ title: t('health'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
+  const goto = (r) => { S.sel = r.env ? { project: r.project, env: r.env } : { project: r.project, secrets: true }; S.detail = r.name; S.open.add(r.project); closeAllModals(); renderSidebar(); renderContent(); renderDetail(); };
+  const group = (title, refs) => refs.length ? h('div', { class: 'sect' }, h('h4', {}, title + ' (' + refs.length + ')'), refs.map((r) => h('div', { class: 'svc pick', onclick: () => goto(r) }, icon('key'), h('span', { class: 'nm grow' }, [r.project, r.env, r.name].filter(Boolean).join(' / ')), r.detail ? h('span', { class: 'faint' }, r.detail) : null))) : null;
+  const res = h('div', {});
+  const draw = async () => {
+    const r = await api('health');
+    const bad = r.weak.length + r.reused.length + r.old.length + r.expiring.length;
+    body.replaceChildren(...[h('p', { class: 'help' }, t('healthSummary', { n: r.total })),
+      bad ? null : h('div', { class: 'callout info' }, t('healthOk')),
+      group(t('healthWeak'), r.weak || []), ...(r.reused || []).map((g) => group(t('healthReused'), g)), group(t('healthOld'), (r.old || []).map((x) => ({ ...x, detail: x.detail + ' d' }))), group(t('healthExpiring'), r.expiring || []),
+      h('div', { class: 'sect' }, h('h4', {}, t('healthBreach')), h('p', { class: 'help' }, t('healthBreachHelp')),
+        btn(t('healthBreachRun'), { ic: 'refresh', onclick: async () => {
+          res.replaceChildren(h('p', { class: 'help' }, '…'));
+          try { const b = await api('health/breach', 'POST', {});
+            const fd = b.found || [];
+            res.replaceChildren(...[h('div', { class: fd.length ? 'callout danger' : 'callout info' }, t('healthBreachDone', { n: b.checked, f: fd.length })), group(t('healthBreachFound'), fd.map((x) => ({ ...x, detail: x.detail + '×' })))].filter(Boolean)); } catch (e) { res.replaceChildren(h('div', { class: 'callout danger' }, e.message)); } } }), res)].filter(Boolean));
+  };
+  await draw();
+}
+
+function openImportFrom() {
+  const fmt = h('select', { class: 'input' }, [['auto', t('importAuto')], ['bitwarden-json', 'Bitwarden (JSON)'], ['csv', 'CSV (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass)']].map(([v, l]) => h('option', { value: v }, l)));
+  const text = h('textarea', { class: 'textarea', placeholder: t('importPaste'), style: 'min-height:90px' });
+  const file = h('input', { type: 'file', accept: '.json,.csv,.txt', style: 'display:none' });
+  file.addEventListener('change', async () => { const f = file.files[0]; if (f) text.value = await readFile(f, true); });
+  const proj = h('input', { class: 'input', value: 'Importados', placeholder: t('importProject') });
+  const err = h('div', { class: 'err' }), ok = h('div', { class: 'help' });
+  modal({ title: t('importFrom'), wide: true, center: true,
+    body: h('div', {}, h('p', { class: 'help' }, t('importFromHelp')), h('label', { class: 'field' }, h('span', {}, t('importFormat')), fmt), h('div', { class: 'field' }, text, file, h('div', { style: 'margin-top:10px' }, btn(t('shFile'), { ic: 'upload', onclick: () => file.click() }))),
+      h('label', { class: 'field' }, h('span', {}, t('importProject')), proj), err, ok),
+    actions: (c) => [btn(t('close'), { onclick: c }), btn(t('importRun'), { cls: 'primary', onclick: async () => {
+      err.textContent = ok.textContent = '';
+      try { const r = await api('import-manager', 'POST', { format: fmt.value, text: text.value, project: proj.value.trim() }); text.value = ''; ok.textContent = t('importResult', { f: r.found, a: r.added, s: r.skipped }); await refresh(); } catch (e) { err.textContent = e.message; }
+    } })] });
+}
+
+// Forgot the password / lost key file: unlock with the recovery key (or shares).
+function openRecoveryUnlock(onDone) {
+  const key = h('input', { class: 'input mono', placeholder: 'FRK1-XXXXXX-…', autocomplete: 'off' });
+  const shares = h('textarea', { class: 'textarea mono', placeholder: t('recoverySharesPh'), style: 'min-height:70px' });
+  const pw = h('input', { class: 'input', type: 'password', placeholder: t('newPasswordPh'), autocomplete: 'off' });
+  const err = h('div', { class: 'err' });
+  modal({ title: t('recoveryUse'), center: true,
+    body: h('div', {}, h('p', { class: 'help' }, t('recoveryUseHelp')), h('label', { class: 'field' }, h('span', {}, t('recoveryKey')), key), h('label', { class: 'field' }, h('span', {}, t('recoverySharesAlt')), shares),
+      h('label', { class: 'field' }, h('span', {}, t('newPasswordPh')), pw), err),
+    actions: (c) => [btn(t('cancel'), { onclick: c }), btn(t('confirm'), { cls: 'primary', onclick: async () => {
+      try {
+        let k = key.value.trim();
+        const parts = shares.value.split(/\s+/).filter(Boolean);
+        if (!k && parts.length) k = (await api('recovery/combine', 'POST', { shares: parts })).key;
+        await api('unlock-recovery', 'POST', { key: k, new_password: pw.value }); c(); onDone();
+      } catch (e) { err.textContent = e.message; }
+    } })] });
+}
+const CLI_GUIDE = {"pt": {"cli": [{"id": "start", "title": "Antes de começar", "items": [{"t": "p", "x": "O Ferrolho tem duas formas de uso que mexem no **mesmo cofre**: a interface (`ferrolho ui` ou o app) e a linha de comando (CLI). Tudo que você guarda numa aparece na outra."}, {"t": "p", "x": "**Abrir o terminal:** no Mac, o app *Terminal*; no Windows, o *PowerShell*; no Linux, o terminal da sua distribuição. Os comandos abaixo são digitados lá e confirmados com Enter. Se o `ferrolho` não for encontrado, rode-o pela pasta onde ele está (`./ferrolho` no Mac/Linux, `.\\ferrolho.exe` no Windows) ou veja *Usar de qualquer pasta* na instalação."}, {"t": "p", "x": "**A forma geral de um comando é:** `ferrolho COMANDO ARGUMENTOS`. Vários comandos usam um **ALVO**, que é `projeto/ambiente` (ex.: `meuapp/production`). Se você der só o projeto, o ambiente usado é `default`."}, {"t": "p", "x": "**Senha mestra:** é pedida no terminal a cada comando (ou o Touch ID, se ativado). O que você digita não aparece na tela, e isso é normal. Por segurança, não existe variável de ambiente com a senha."}, {"t": "p", "x": "**Outro cofre:** use `--vault CAMINHO` antes do comando, ou a variável `FERROLHO_VAULT`. O cofre padrão fica em `~/.ferrolho/vault.db`."}, {"t": "code", "x": "ferrolho --vault ~/trabalho.db ls"}]}, {"id": "first", "title": "Primeiros passos em 2 minutos", "items": [{"t": "p", "x": "1. Crie o cofre (só na primeira vez). Ele pede e confirma a senha mestra:"}, {"t": "code", "x": "ferrolho init"}, {"t": "p", "x": "2. Guarde sua primeira variável. Sem o valor no comando, o Ferrolho pergunta sem mostrar na tela:"}, {"t": "code", "x": "ferrolho set meuapp/production DATABASE_URL"}, {"t": "p", "x": "3. Leia de volta e liste:"}, {"t": "code", "x": "ferrolho get meuapp/production DATABASE_URL\nferrolho ls                      # projetos\nferrolho ls meuapp               # ambientes do projeto\nferrolho ls meuapp/production    # variáveis (valores ocultos)"}, {"t": "p", "x": "4. Prefere a interface? `ferrolho ui` abre no navegador (ou use o app de duplo clique)."}]}, {"id": "vars", "title": "Variáveis do dia a dia", "items": [{"t": "table", "rows": [["set ALVO CHAVE [VALOR]", "Grava ou atualiza. Sem VALOR pergunta oculto; com `-` lê da entrada padrão"], ["get ALVO CHAVE", "Imprime o valor"], ["ls [ALVO|PROJETO]", "Lista projetos, ambientes ou variáveis. `--show` mostra os valores; `--json` dá saída para scripts"], ["rm ALVO CHAVE", "Remove uma variável (vai para a lixeira)"], ["rmenv ALVO", "Remove um ambiente, ou o projeto inteiro se só PROJETO; pede confirmação"]]}, {"t": "code", "x": "ferrolho set loja/staging API_KEY            # pergunta o valor, sem mostrar\nferrolho ls loja/staging --show              # confere os valores\nferrolho rm loja/staging API_KEY"}, {"t": "tip", "x": "Evite escrever o valor direto no comando (`ferrolho set ALVO CHAVE segredo`): ele fica salvo no histórico do terminal. Omita o valor ou use `-` com a entrada padrão."}]}, {"id": "run", "title": "Usar as variáveis nos seus programas", "items": [{"t": "p", "x": "O **`run`** inicia um programa já com as variáveis do ambiente, **sem criar nenhum arquivo `.env` no disco**. É a forma mais segura de usar:"}, {"t": "code", "x": "ferrolho run meuapp/production -- npm start\nferrolho run meuapp/production -- python manage.py migrate"}, {"t": "p", "x": "Tudo depois do `--` é o comando a executar. Se você já tem um `.env`, importe-o uma vez e depois apague o arquivo:"}, {"t": "code", "x": "ferrolho import meuapp/production .env\nferrolho export meuapp/production > .env        # gera .env (cuidado: texto puro)\nferrolho export meuapp/production --json        # JSON, bom para scripts"}, {"t": "p", "x": "Em scripts, a entrada padrão evita expor o valor:"}, {"t": "code", "x": "echo \"$TOKEN\" | ferrolho set meuapp/production API_TOKEN -\nferrolho export meuapp/production --json | jq 'keys'"}, {"t": "tip", "x": "Os comandos precisam da senha mestra, então scripts totalmente automáticos (sem ninguém digitando) não são suportados de propósito: é isso que mantém o cofre seguro."}]}, {"id": "secrets", "title": "Segredos livres: tokens, chaves e notas", "items": [{"t": "p", "x": "Para o que não é \"variável de ambiente\" (chaves SSH, certificados, tokens, notas de várias linhas), use `secret`, que é por **projeto**:"}, {"t": "code", "x": "ferrolho secret set meuapp deploy-key - < ~/.ssh/id_ed25519   # lê de um arquivo\nferrolho secret get meuapp deploy-key\nferrolho secret ls meuapp\nferrolho secret rm meuapp deploy-key"}, {"t": "p", "x": "Para itens com campos (login, cartão…), anexos e código de 2 etapas, use a interface. No CLI, o código de 2 etapas sai com `ferrolho totp PROJETO NOME`."}]}, {"id": "gen", "title": "Gerar senhas e trocar a senha mestra", "items": [{"t": "code", "x": "ferrolho gen                 # senha forte de 24 caracteres\nferrolho gen 32 --no-symbols   # 32 caracteres só com letras e números\nferrolho passwd                # troca a senha mestra"}, {"t": "p", "x": "A nova senha mestra precisa ser forte (o Ferrolho recusa senhas fracas)."}]}, {"id": "hosting", "title": "Render e conectores de hospedagem", "items": [{"t": "p", "x": "Guarde o token da plataforma uma vez; ele fica **dentro do cofre**, criptografado:"}, {"t": "code", "x": "ferrolho render key \"Meu Workspace\"      # cola a API key do Render\nferrolho render import-all                 # traz todos os serviços (não altera o Render)"}, {"t": "code", "x": "ferrolho connector list                  # Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io, GitHub Actions\nferrolho connector token vercel \"Minha conta\"\nferrolho connector services vercel\nferrolho connector link meuapp/production vercel meu-site"}, {"t": "p", "x": "Depois de ligar um ambiente a um serviço, o ciclo é sempre o mesmo: **compare**, **traga** ou **envie**:"}, {"t": "code", "x": "ferrolho render diff meuapp/production     # só nomes de chaves, nunca valores\nferrolho render pull meuapp/production     # Render → cofre\nferrolho render push meuapp/production     # cofre → Render (SUBSTITUI as variáveis do serviço)\nferrolho connector push meuapp/production  # só adiciona e altera, nunca apaga"}, {"t": "tip", "x": "Sempre rode `diff` antes de `push`. No Render o `push` substitui tudo o que existe lá; nos outros conectores só adiciona e altera."}]}, {"id": "share", "title": "Enviar e receber segredos com segurança", "items": [{"t": "p", "x": "Para pedir ou mandar um segredo sem expô-lo no WhatsApp ou e-mail, ele vai **criptografado dentro de um arquivo**, que só o destinatário consegue abrir:"}, {"t": "p", "x": "**Quem vai receber** mostra o próprio endereço e o envia (o endereço é público e pode ir por WhatsApp):"}, {"t": "code", "x": "ferrolho share address        # imprime algo como ferrolho1abc…"}, {"t": "p", "x": "**Quem vai enviar** cria o arquivo para aquele endereço (nem precisa de cofre) e manda o arquivo:"}, {"t": "code", "x": "ferrolho send --to ferrolho1abc… --name SENHA_BANCO --note \"para a Ana\" --out segredo.ferrolho"}, {"t": "p", "x": "**Quem recebeu** abre o arquivo e já guarda no cofre:"}, {"t": "code", "x": "ferrolho receive segredo.ferrolho meuapp --name SENHA_BANCO"}]}, {"id": "security", "title": "Segurança extra", "items": [{"t": "table", "rows": [["keyfile new ARQ | enable ARQ | disable", "Arquivo-chave: segundo fator além da senha. Depois use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos"], ["recovery create | remove", "Chave de recuperação para imprimir e guardar fora do computador"], ["recovery split N K CHAVE", "Divide a chave em N partes; quaisquer K recuperam o cofre"], ["recover | recovery-combine PARTE…", "Recupera o acesso (com a chave ou com K partes) e define nova senha"], ["touchid on|off|status", "Destravar com Touch ID (macOS)"], ["trash list|restore ID|purge ID|empty", "Lixeira: itens apagados ficam 30 dias"], ["health", "Senhas fracas, repetidas, antigas e prestes a vencer (sem mostrar valores)"], ["audit", "Histórico de ações (nunca grava valores)"]]}, {"t": "tip", "x": "Guarde a chave de recuperação longe do computador. Sem a senha, sem o arquivo-chave e sem a chave de recuperação, ninguém consegue abrir o cofre, nem nós."}]}, {"id": "backup", "title": "Backups e importação de outros gerenciadores", "items": [{"t": "code", "x": "ferrolho backup ~/Dropbox/cofre.bak          # cópia (já criptografada) para onde quiser\nferrolho backup now                         # backup em ~/.ferrolho/backups\nferrolho backup list\nferrolho backup verify ~/Dropbox/cofre.bak  # prova que abre com a senha"}, {"t": "code", "x": "ferrolho import-from bitwarden.json --project Importados\nferrolho import-from --format csv senhas.csv"}, {"t": "tip", "x": "Depois de importar, apague o arquivo exportado: ele contém as senhas em texto puro."}]}, {"id": "trouble", "title": "Problemas comuns", "items": [{"t": "table", "rows": [["command not found: ferrolho", "O programa não está no PATH. Rode pela pasta dele (`./ferrolho`) ou copie para uma pasta do PATH"], ["senha incorreta", "Digite com calma (não aparece na tela). Muitas tentativas seguidas ativam uma espera"], ["pede arquivo-chave", "O cofre exige o segundo fator: `ferrolho --keyfile ARQ comando`"], ["cofre não encontrado", "Rode `ferrolho init`, ou aponte o cofre certo com `--vault`"], ["apaguei sem querer", "`ferrolho trash list` e `ferrolho trash restore ID` (30 dias)"]]}, {"t": "p", "x": "Para ver todos os comandos a qualquer momento: `ferrolho help`."}]}], "ui": [{"id": "u-first", "title": "Primeiro acesso: criar e abrir o cofre", "items": [{"t": "p", "x": "Ao abrir o Ferrolho pela primeira vez, você cria o cofre. A **senha mestra** protege tudo e **não pode ser recuperada** se for esquecida (a menos que você crie uma chave de recuperação, veja a seção 10). Prefira uma **frase longa**: o medidor mostra a força e o Ferrolho **recusa senhas fracas**."}, {"t": "img", "src": "setup", "alt": "Tela de criação do cofre"}, {"t": "p", "x": "Marque **Exigir arquivo-chave** se quiser um segundo fator: além da senha, o cofre só abre com um arquivo que o Ferrolho gera e baixa para você. Guarde esse arquivo em outro lugar."}, {"t": "p", "x": "Nas próximas vezes aparece a tela de entrada. Digite a senha (e escolha o arquivo-chave, se houver) ou use o **Touch ID** no Mac. Se você tiver mais de um cofre, escolha qual abrir no seletor. **Esqueci a senha** leva à recuperação por chave."}, {"t": "img", "src": "unlock", "alt": "Tela de entrada com arquivo-chave e Touch ID"}, {"t": "tip", "x": "O cofre **trava sozinho** após 10 minutos sem uso, e também quando a tela do Mac bloqueia ou o computador dorme."}]}, {"id": "u-home", "title": "Tela inicial: seus projetos em cards", "items": [{"t": "p", "x": "Cada **projeto** é um card, com a quantidade de ambientes, variáveis e segredos, e um selo verde quando há ambientes **conectados a uma hospedagem**. Os projetos que vêm do Render ou de conectores ficam agrupados por **workspace**."}, {"t": "img", "src": "home", "alt": "Tela inicial com projetos em cards"}, {"t": "p", "x": "No topo: **Novo projeto** cria um projeto vazio, e **Importar** traz os serviços de todos os conectores ativos (veja a seção 6). A barra superior, sempre visível, leva a **Conectores, Enviar, Auditoria, Gerador, Guia, Configurações** e **Travar**. A busca filtra os cards; para buscar dentro de tudo, use **⌘K**."}]}, {"id": "u-project", "title": "Dentro de um projeto", "items": [{"t": "p", "x": "Clique num card. Os **ambientes** (ou serviços) e **Segredos e notas** são **abas**; **Novo ambiente** fica à direita das abas. A trilha no topo (*Projetos › Workspace › Projeto*) volta ao início."}, {"t": "img", "src": "project", "alt": "Listagem de variáveis de um ambiente com painel de detalhes"}, {"t": "p", "x": "Cada linha mostra o **nome**, o **valor oculto** e quando foi alterado. O 👁 mostra ou oculta o valor, e o ícone de copiar copia (a área de transferência é limpa depois do tempo definido em Configurações). **Filtrar** procura pelo nome. **Nova variável** abre o editor, com o botão *Gerar* para criar um valor forte; valores de várias linhas são aceitos."}, {"t": "p", "x": "O menu **⋯** do ambiente tem: ligar a uma hospedagem, importar `.env`, exportar `.env` e excluir. Quando o ambiente está ligado a uma hospedagem, aparecem **Ver diferenças**, **Atualizar da hospedagem** e **Enviar à hospedagem**."}]}, {"id": "u-detail", "title": "Painel de detalhes e histórico", "items": [{"t": "p", "x": "Clicar numa linha abre o painel à direita: o valor (mostrar/copiar), o **tipo**, as datas e o número de versões. Depois de mostrar o valor aparece o **Histórico**, onde cada versão antiga pode ser vista, copiada ou **restaurada**. O ✏️ edita e a lixeira apaga (o item vai para a Lixeira por 30 dias)."}, {"t": "tip", "x": "Mostrar um valor sensível pode pedir a sua senha de novo, mesmo com o cofre aberto. É uma proteção contra quem se sentar ao computador desbloqueado."}]}, {"id": "u-secrets", "title": "Segredos e notas: tipos, etiquetas, 2 etapas e anexos", "items": [{"t": "p", "x": "Em **Segredos e notas** fica tudo que não é variável de ambiente. Cada item tem um **tipo**: Login, Cartão, Identidade, Chave SSH, Licença ou Nota segura. Cada tipo já traz campos prontos (usuário, URL, validade…), e você pode criar os seus, inclusive **campos ocultos**."}, {"t": "img", "src": "secrets", "alt": "Segredos com tipos, favoritos, etiquetas, campos e código de 2 etapas"}, {"t": "p", "x": "⭐ **Favoritos** ficam no topo da lista. **Etiquetas** (ex.: *finanças*, *infra*) ajudam a filtrar; o campo Filtrar também procura por etiqueta e tipo. Um **!** laranja avisa que o item pede troca ou está para vencer."}, {"t": "p", "x": "Para editar tudo isso, clique em **Detalhes** no painel:"}, {"t": "img", "src": "edit", "alt": "Editor de detalhes do item"}, {"t": "p", "x": "Aqui você escolhe o **tipo**, as **etiquetas**, marca como **favorito**, edita os **campos**, cola a chave do app autenticador em **TOTP** (o código de 6 dígitos aparece no painel, com contagem regressiva), define **Lembrar de trocar a cada N dias** e uma data de **expiração**. Os **anexos** (até 5 arquivos de 1 MiB por item) são adicionados no painel de detalhes."}]}, {"id": "u-conn", "title": "Conectores de hospedagem e importação", "items": [{"t": "p", "x": "Em **Conectores** você escolhe quais plataformas o Ferrolho pode acessar: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Um conector **desligado nunca conecta**. Para ligar um, abra o card, crie o token na plataforma (o botão leva até lá) e cole no Ferrolho; o token fica **dentro do cofre**, criptografado."}, {"t": "img", "src": "conn", "alt": "Tela de conectores"}, {"t": "p", "x": "Com a conta adicionada, você **lista os serviços** e **importa tudo** (menos Fly.io e GitHub Actions, que só aceitam envio). Para ligar um ambiente a um serviço, use o menu **⋯** do ambiente. Depois é sempre o mesmo ciclo: **Ver diferenças** (só nomes de chaves), **Atualizar** (traz para o cofre) e **Enviar** (leva ao serviço; nos conectores novos só adiciona e altera, no Render substitui tudo)."}, {"t": "p", "x": "O botão **Importar** da tela inicial faz a importação de uma vez em todos os conectores ativos:"}, {"t": "img", "src": "import", "alt": "Importar dos conectores ativos"}, {"t": "p", "x": "Há também a importação de **outros gerenciadores** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) em **Configurações → Importar de outro gerenciador**: escolha o formato (ou deixe detectar), cole ou escolha o arquivo e informe o projeto para itens sem pasta. Duplicados são ignorados. Apague o arquivo exportado depois: ele tem senhas em texto puro."}]}, {"id": "u-share", "title": "Enviar e receber segredos com segurança", "items": [{"t": "p", "x": "Para trocar um segredo sem expô-lo no WhatsApp ou e-mail, clique em **Enviar** na barra superior. O segredo viaja **criptografado dentro de um arquivo** que só o destinatário consegue abrir."}, {"t": "img", "src": "share", "alt": "Enviar e receber segredos"}, {"t": "p", "x": "**Para receber:** copie o seu **endereço** (`ferrolho1…`, pode ir por WhatsApp) e mande a quem vai enviar. Quando chegar o arquivo, cole o conteúdo (ou escolha o arquivo), informe o projeto e clique em Receber."}, {"t": "p", "x": "**Para enviar:** cole o endereço do destinatário, dê um nome e o valor, e baixe ou copie o arquivo criptografado. Não precisa nem de cofre para enviar, e é possível acrescentar uma nota."}]}, {"id": "u-health", "title": "Saúde do cofre e lembretes", "items": [{"t": "p", "x": "Em **Configurações → Saúde do cofre** o Ferrolho lista, **sem mostrar valores**, as senhas **fracas**, as **repetidas** em vários itens, as **antigas** (sem troca há muito tempo) e os itens **expirando**. Clicar num item leva até ele."}, {"t": "img", "src": "health", "alt": "Relatório de saúde do cofre"}, {"t": "p", "x": "**Verificar vazamentos** consulta o serviço Have I Been Pwned. Só os 5 primeiros caracteres do hash de cada senha saem do computador, e a verificação só roda quando você clica. Ela testa os itens do tipo **Login**."}]}, {"id": "u-trash", "title": "Lixeira e backups", "items": [{"t": "p", "x": "Tudo que você apaga vai para a **Lixeira** e fica 30 dias. Em **Configurações → Lixeira** dá para **restaurar**, apagar definitivamente ou esvaziar."}, {"t": "img", "src": "trash", "alt": "Lixeira"}, {"t": "p", "x": "Os **backups automáticos** são cópias criptografadas do cofre, em `~/.ferrolho/backups`, com rotação (por padrão a cada 24 h, mantendo as 10 últimas; ajustável). **Fazer backup agora** cria um na hora e **Verificar** prova que um backup abre com a senha, sem alterar nada."}, {"t": "img", "src": "backups", "alt": "Backups"}]}, {"id": "u-settings", "title": "Configurações, segurança e vários cofres", "items": [{"t": "img", "src": "settings", "alt": "Tela de configurações"}, {"t": "p", "x": "**Aparência:** tema (automático, claro, escuro) e idioma (português/inglês). **Área de transferência:** após quantos segundos limpar o que você copiou (10, 30, 60 ou nunca)."}, {"t": "p", "x": "**Cofres:** alterne entre cofres (arquivos `.db` em `~/.ferrolho/`) ou crie um novo informando o nome."}, {"t": "p", "x": "**Segurança:** ative ou desative o **arquivo-chave** (segundo fator) e gerencie a **chave de recuperação**: uma chave longa (`FRK1-…`) mostrada **uma única vez** para você imprimir e guardar longe do computador. Se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada). Ela também pode ser **dividida entre pessoas de confiança**: de N partes, quaisquer K recuperam o cofre."}, {"t": "tip", "x": "Sem a senha, sem o arquivo-chave e sem a chave de recuperação, ninguém abre o cofre, nem nós. Guarde pelo menos uma das alternativas com cuidado."}]}, {"id": "u-tools", "title": "Busca global, gerador e auditoria", "items": [{"t": "p", "x": "**⌘K** (Mac) ou **Ctrl+K** abre a busca global: projetos, ambientes e nomes de variáveis. As setas navegam e Enter abre."}, {"t": "img", "src": "palette", "alt": "Busca global"}, {"t": "p", "x": "O **Gerador** cria senhas fortes (tamanho de 8 a 64, com ou sem símbolos) e copia com um clique."}, {"t": "img", "src": "generator", "alt": "Gerador de senhas"}, {"t": "p", "x": "A **Auditoria** mostra quem fez o quê e quando: leituras, alterações, importações e envios. **Nunca grava os valores.**"}, {"t": "img", "src": "audit", "alt": "Auditoria"}]}]}, "en": {"cli": [{"id": "start", "title": "Before you start", "items": [{"t": "p", "x": "Ferrolho has two ways to use the **same vault**: the interface (`ferrolho ui` or the app) and the command line (CLI). Whatever you save in one shows up in the other."}, {"t": "p", "x": "**Opening a terminal:** on a Mac, the *Terminal* app; on Windows, *PowerShell*; on Linux, your distribution's terminal. You type the commands below there and press Enter. If `ferrolho` is not found, run it from the folder where it lives (`./ferrolho` on Mac/Linux, `.\\ferrolho.exe` on Windows) or see *Use it from anywhere* under installation."}, {"t": "p", "x": "**A command always looks like:** `ferrolho COMMAND ARGUMENTS`. Many commands take a **TARGET**, which is `project/environment` (e.g. `myapp/production`). If you give only the project, the environment is `default`."}, {"t": "p", "x": "**Master password:** asked in the terminal on every command (or Touch ID, if enabled). What you type does not appear on screen, which is normal. For safety there is no environment variable holding the password."}, {"t": "p", "x": "**A different vault:** put `--vault PATH` before the command, or set `FERROLHO_VAULT`. The default vault is `~/.ferrolho/vault.db`."}, {"t": "code", "x": "ferrolho --vault ~/work.db ls"}]}, {"id": "first", "title": "First steps in 2 minutes", "items": [{"t": "p", "x": "1. Create the vault (first time only). It asks for and confirms the master password:"}, {"t": "code", "x": "ferrolho init"}, {"t": "p", "x": "2. Store your first variable. With no value in the command, Ferrolho asks for it without echoing:"}, {"t": "code", "x": "ferrolho set myapp/production DATABASE_URL"}, {"t": "p", "x": "3. Read it back and list things:"}, {"t": "code", "x": "ferrolho get myapp/production DATABASE_URL\nferrolho ls                      # projects\nferrolho ls myapp                # environments of the project\nferrolho ls myapp/production     # variables (values hidden)"}, {"t": "p", "x": "4. Prefer the interface? `ferrolho ui` opens it in the browser (or use the double-click app)."}]}, {"id": "vars", "title": "Everyday variables", "items": [{"t": "table", "rows": [["set TARGET KEY [VALUE]", "Create or update. Without VALUE it asks hidden; `-` reads from standard input"], ["get TARGET KEY", "Print the value"], ["ls [TARGET|PROJECT]", "List projects, environments or variables. `--show` reveals values; `--json` is for scripts"], ["rm TARGET KEY", "Remove a variable (goes to the trash)"], ["rmenv TARGET", "Remove an environment, or the whole project if only PROJECT; asks to confirm"]]}, {"t": "code", "x": "ferrolho set shop/staging API_KEY            # asks for the value, hidden\nferrolho ls shop/staging --show              # check the values\nferrolho rm shop/staging API_KEY"}, {"t": "tip", "x": "Avoid typing the value in the command (`ferrolho set TARGET KEY secret`): it is kept in your terminal history. Omit the value or use `-` with standard input."}]}, {"id": "run", "title": "Using the variables in your programs", "items": [{"t": "p", "x": "**`run`** starts a program already carrying the environment's variables, **without writing any `.env` file to disk**. It is the safest way to use them:"}, {"t": "code", "x": "ferrolho run myapp/production -- npm start\nferrolho run myapp/production -- python manage.py migrate"}, {"t": "p", "x": "Everything after `--` is the command to run. If you already have a `.env`, import it once and then delete the file:"}, {"t": "code", "x": "ferrolho import myapp/production .env\nferrolho export myapp/production > .env        # writes .env (careful: plain text)\nferrolho export myapp/production --json        # JSON, good for scripts"}, {"t": "p", "x": "In scripts, standard input avoids exposing the value:"}, {"t": "code", "x": "echo \"$TOKEN\" | ferrolho set myapp/production API_TOKEN -\nferrolho export myapp/production --json | jq 'keys'"}, {"t": "tip", "x": "Commands need the master password, so fully unattended scripts (nobody typing) are intentionally unsupported: that is what keeps the vault safe."}]}, {"id": "secrets", "title": "Free-form secrets: tokens, keys and notes", "items": [{"t": "p", "x": "For things that are not \"environment variables\" (SSH keys, certificates, tokens, multi-line notes) use `secret`, which is per **project**:"}, {"t": "code", "x": "ferrolho secret set myapp deploy-key - < ~/.ssh/id_ed25519   # read from a file\nferrolho secret get myapp deploy-key\nferrolho secret ls myapp\nferrolho secret rm myapp deploy-key"}, {"t": "p", "x": "For items with fields (login, card…), attachments and 2-step codes use the interface. On the CLI, the 2-step code comes from `ferrolho totp PROJECT NAME`."}]}, {"id": "gen", "title": "Generating passwords and changing the master password", "items": [{"t": "code", "x": "ferrolho gen                 # strong 24-character password\nferrolho gen 32 --no-symbols   # 32 characters, letters and digits only\nferrolho passwd                # change the master password"}, {"t": "p", "x": "The new master password must be strong (Ferrolho refuses weak ones)."}]}, {"id": "hosting", "title": "Render and hosting connectors", "items": [{"t": "p", "x": "Store the platform token once; it lives **inside the vault**, encrypted:"}, {"t": "code", "x": "ferrolho render key \"My Workspace\"       # paste the Render API key\nferrolho render import-all                 # bring in every service (does not change Render)"}, {"t": "code", "x": "ferrolho connector list                  # Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io, GitHub Actions\nferrolho connector token vercel \"My account\"\nferrolho connector services vercel\nferrolho connector link myapp/production vercel my-site"}, {"t": "p", "x": "Once an environment is linked to a service the cycle is always the same: **compare**, **pull** or **push**:"}, {"t": "code", "x": "ferrolho render diff myapp/production     # key names only, never values\nferrolho render pull myapp/production     # Render → vault\nferrolho render push myapp/production     # vault → Render (REPLACES the service's variables)\nferrolho connector push myapp/production  # only adds and changes, never deletes"}, {"t": "tip", "x": "Always run `diff` before `push`. On Render `push` replaces everything there; other connectors only add and change."}]}, {"id": "share", "title": "Sending and receiving secrets safely", "items": [{"t": "p", "x": "To ask for or send a secret without exposing it on WhatsApp or email, it travels **encrypted inside a file** that only the recipient can open:"}, {"t": "p", "x": "**The recipient** shows their own address and sends it (the address is public and can go over WhatsApp):"}, {"t": "code", "x": "ferrolho share address        # prints something like ferrolho1abc…"}, {"t": "p", "x": "**The sender** creates the file for that address (no vault needed) and sends the file:"}, {"t": "code", "x": "ferrolho send --to ferrolho1abc… --name BANK_PASSWORD --note \"for Ana\" --out secret.ferrolho"}, {"t": "p", "x": "**The recipient** opens the file and stores it in the vault:"}, {"t": "code", "x": "ferrolho receive secret.ferrolho myapp --name BANK_PASSWORD"}]}, {"id": "security", "title": "Extra security", "items": [{"t": "table", "rows": [["keyfile new FILE | enable FILE | disable", "Key file: a second factor besides the password. Afterwards use `--keyfile FILE` (or `FERROLHO_KEYFILE`) on commands"], ["recovery create | remove", "Recovery key to print and keep away from the computer"], ["recovery split N K KEY", "Split the key into N shares; any K recover the vault"], ["recover | recovery-combine SHARE…", "Regain access (with the key or K shares) and set a new password"], ["touchid on|off|status", "Unlock with Touch ID (macOS)"], ["trash list|restore ID|purge ID|empty", "Trash: deleted items stay 30 days"], ["health", "Weak, reused, old and expiring passwords (values never shown)"], ["audit", "Action history (never records values)"]]}, {"t": "tip", "x": "Keep the recovery key away from the computer. Without the password, the key file and the recovery key, nobody can open the vault, not even us."}]}, {"id": "backup", "title": "Backups and importing from other managers", "items": [{"t": "code", "x": "ferrolho backup ~/Dropbox/vault.bak          # copy (already encrypted) wherever you like\nferrolho backup now                         # backup into ~/.ferrolho/backups\nferrolho backup list\nferrolho backup verify ~/Dropbox/vault.bak  # proves it opens with the password"}, {"t": "code", "x": "ferrolho import-from bitwarden.json --project Imported\nferrolho import-from --format csv passwords.csv"}, {"t": "tip", "x": "After importing, delete the exported file: it holds the passwords in plain text."}]}, {"id": "trouble", "title": "Common problems", "items": [{"t": "table", "rows": [["command not found: ferrolho", "The program is not on your PATH. Run it from its folder (`./ferrolho`) or copy it to a PATH folder"], ["wrong password", "Type slowly (nothing shows on screen). Many attempts in a row trigger a wait"], ["asks for a key file", "The vault requires the second factor: `ferrolho --keyfile FILE command`"], ["vault not found", "Run `ferrolho init`, or point to the right vault with `--vault`"], ["I deleted by mistake", "`ferrolho trash list` then `ferrolho trash restore ID` (30 days)"]]}, {"t": "p", "x": "To see every command at any time: `ferrolho help`."}]}], "ui": [{"id": "u-first", "title": "First access: creating and opening the vault", "items": [{"t": "p", "x": "The first time you open Ferrolho you create the vault. The **master password** protects everything and **cannot be recovered** if forgotten (unless you create a recovery key, see section 10). Prefer a **long phrase**: the meter shows its strength and Ferrolho **refuses weak passwords**."}, {"t": "img", "src": "setup", "alt": "Vault creation screen"}, {"t": "p", "x": "Tick **Require a key file** for a second factor: besides the password, the vault only opens with a file that Ferrolho generates and downloads for you. Keep that file somewhere else."}, {"t": "p", "x": "Next time you see the unlock screen. Type the password (and choose the key file, if any) or use **Touch ID** on a Mac. If you have more than one vault, pick which to open in the selector. **I forgot the password** leads to key recovery."}, {"t": "img", "src": "unlock", "alt": "Unlock screen with key file and Touch ID"}, {"t": "tip", "x": "The vault **locks itself** after 10 minutes idle, and also when the Mac screen locks or the computer sleeps."}]}, {"id": "u-home", "title": "Home: your projects as cards", "items": [{"t": "p", "x": "Each **project** is a card showing the number of environments, variables and secrets, with a green badge when there are environments **connected to a host**. Projects that come from Render or connectors are grouped by **workspace**."}, {"t": "img", "src": "home", "alt": "Home screen with project cards"}, {"t": "p", "x": "At the top: **New project** creates an empty project, and **Import** brings in the services of every active connector (see section 6). The always-visible top bar leads to **Connectors, Share, Audit, Generator, Guide, Settings** and **Lock**. Search filters the cards; to search inside everything use **⌘K**."}]}, {"id": "u-project", "title": "Inside a project", "items": [{"t": "p", "x": "Click a card. The **environments** (or services) and **Secrets & notes** are **tabs**; **New environment** sits to the right of the tabs. The breadcrumb at the top (*Projects › Workspace › Project*) goes back home."}, {"t": "img", "src": "project", "alt": "List of an environment's variables with the details panel"}, {"t": "p", "x": "Each row shows the **name**, the **hidden value** and when it changed. 👁 shows or hides the value, and the copy icon copies it (the clipboard is cleared after the time set in Settings). **Filter** searches by name. **New variable** opens the editor, with a *Generate* button for a strong value; multi-line values are accepted."}, {"t": "p", "x": "The environment's **⋯** menu has: link to a host, import `.env`, export `.env` and delete. When the environment is linked to a host, **View differences**, **Update from host** and **Push to host** appear."}]}, {"id": "u-detail", "title": "Details panel and history", "items": [{"t": "p", "x": "Clicking a row opens the panel on the right: the value (show/copy), the **type**, dates and number of versions. After showing the value the **History** appears, where each old version can be viewed, copied or **restored**. ✏️ edits and the bin deletes (the item goes to the Trash for 30 days)."}, {"t": "tip", "x": "Showing a sensitive value may ask for your password again, even with the vault open. It protects against someone sitting at an unlocked computer."}]}, {"id": "u-secrets", "title": "Secrets & notes: types, tags, 2-step codes and attachments", "items": [{"t": "p", "x": "**Secrets & notes** holds everything that is not an environment variable. Each item has a **type**: Login, Card, Identity, SSH key, License or Secure note. Each type comes with ready-made fields (username, URL, expiry…), and you can add your own, including **hidden fields**."}, {"t": "img", "src": "secrets", "alt": "Secrets with types, favorites, tags, fields and 2-step code"}, {"t": "p", "x": "⭐ **Favorites** stay at the top of the list. **Tags** (e.g. *finance*, *infra*) help filtering; the Filter box also searches tags and type. An orange **!** warns that the item is due for change or about to expire."}, {"t": "p", "x": "To edit all this, click **Details** in the panel:"}, {"t": "img", "src": "edit", "alt": "Item details editor"}, {"t": "p", "x": "Here you choose the **type** and **tags**, mark it as a **favorite**, edit the **fields**, paste the authenticator key in **TOTP** (the 6-digit code shows in the panel with a countdown), set **Remind to change every N days** and an **expiry** date. **Attachments** (up to 5 files of 1 MiB per item) are added in the details panel."}]}, {"id": "u-conn", "title": "Hosting connectors and importing", "items": [{"t": "p", "x": "In **Connectors** you choose which platforms Ferrolho may access: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. A **disabled connector never connects**. To enable one, open its card, create the token on the platform (the button takes you there) and paste it into Ferrolho; the token stays **inside the vault**, encrypted."}, {"t": "img", "src": "conn", "alt": "Connectors screen"}, {"t": "p", "x": "With the account added you can **list services** and **import everything** (except Fly.io and GitHub Actions, which only accept sending). To link an environment to a service, use the environment's **⋯** menu. Then the cycle is always the same: **View differences** (key names only), **Update** (bring into the vault) and **Push** (send to the service; on the newer connectors it only adds and changes, on Render it replaces everything)."}, {"t": "p", "x": "The **Import** button on the home screen imports from every active connector at once:"}, {"t": "img", "src": "import", "alt": "Import from active connectors"}, {"t": "p", "x": "There is also importing from **other managers** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) under **Settings → Import from another manager**: pick the format (or let it detect), paste or choose the file and name the project for items without a folder. Duplicates are skipped. Delete the exported file afterwards: it holds plain-text passwords."}]}, {"id": "u-share", "title": "Sending and receiving secrets safely", "items": [{"t": "p", "x": "To exchange a secret without exposing it on WhatsApp or email, click **Share** in the top bar. The secret travels **encrypted inside a file** that only the recipient can open."}, {"t": "img", "src": "share", "alt": "Send and receive secrets"}, {"t": "p", "x": "**To receive:** copy your **address** (`ferrolho1…`, can go over WhatsApp) and send it to the sender. When the file arrives, paste its content (or choose the file), name the project and click Receive."}, {"t": "p", "x": "**To send:** paste the recipient's address, give a name and the value, and download or copy the encrypted file. You do not even need a vault to send, and you can add a note."}]}, {"id": "u-health", "title": "Vault health and reminders", "items": [{"t": "p", "x": "Under **Settings → Vault health** Ferrolho lists, **without showing values**, the **weak** passwords, those **reused** across items, the **old** ones (not changed for a long time) and items **expiring**. Clicking an item takes you to it."}, {"t": "img", "src": "health", "alt": "Vault health report"}, {"t": "p", "x": "**Check for breaches** queries Have I Been Pwned. Only the first 5 characters of each password hash leave the computer, and the check runs only when you click. It tests **Login** items."}]}, {"id": "u-trash", "title": "Trash and backups", "items": [{"t": "p", "x": "Everything you delete goes to the **Trash** for 30 days. Under **Settings → Trash** you can **restore**, delete permanently or empty it."}, {"t": "img", "src": "trash", "alt": "Trash"}, {"t": "p", "x": "**Automatic backups** are encrypted copies of the vault in `~/.ferrolho/backups` with rotation (by default every 24 h, keeping the last 10; adjustable). **Back up now** makes one immediately and **Verify** proves a backup opens with the password, changing nothing."}, {"t": "img", "src": "backups", "alt": "Backups"}]}, {"id": "u-settings", "title": "Settings, security and multiple vaults", "items": [{"t": "img", "src": "settings", "alt": "Settings screen"}, {"t": "p", "x": "**Appearance:** theme (auto, light, dark) and language (Portuguese/English). **Clipboard:** after how many seconds to clear what you copied (10, 30, 60 or never)."}, {"t": "p", "x": "**Vaults:** switch between vaults (`.db` files in `~/.ferrolho/`) or create a new one by giving it a name."}, {"t": "p", "x": "**Security:** enable or disable the **key file** (second factor) and manage the **recovery key**: a long key (`FRK1-…`) shown **only once** for you to print and keep away from the computer. If you lose the password or key file, it reopens the vault (*I forgot the password* on the unlock screen). It can also be **split among trusted people**: out of N shares, any K recover the vault."}, {"t": "tip", "x": "Without the password, the key file and the recovery key, nobody can open the vault, not even us. Keep at least one of the alternatives safe."}]}, {"id": "u-tools", "title": "Global search, generator and audit", "items": [{"t": "p", "x": "**⌘K** (Mac) or **Ctrl+K** opens global search: projects, environments and variable names. Arrows navigate and Enter opens."}, {"t": "img", "src": "palette", "alt": "Global search"}, {"t": "p", "x": "The **Generator** creates strong passwords (length 8 to 64, with or without symbols) and copies with one click."}, {"t": "img", "src": "generator", "alt": "Password generator"}, {"t": "p", "x": "The **Audit** shows who did what and when: reads, changes, imports and sends. **It never records values.**"}, {"t": "img", "src": "audit", "alt": "Audit log"}]}]}};
+
+// Inline mini-markdown: **bold** and `code`, built with DOM nodes only.
+function mdInline(text) {
+  const out = [];
+  const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const tok = m[0];
+    out.push(tok.startsWith('**') ? h('b', {}, mdInline(tok.slice(2, -2))) : tok.startsWith('*') ? h('em', {}, tok.slice(1, -1)) : h('code', { class: 'ic' }, tok.slice(1, -1)));
+    last = m.index + tok.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+function openCliGuide() {
+  S.page = 'guide'; if (!S.guideTab) S.guideTab = 'ui'; S.sel = null; S.detail = null; S.vals.clear();
+  renderDetail(); renderContent();
+  if (els.content) els.content.scrollTop = 0;
+}
+
+function guideView() {
+  const tab = S.guideTab === 'ui' ? 'ui' : 'cli';
+  const secs = (CLI_GUIDE[lang] || CLI_GUIDE.pt)[tab];
+  const q = h('input', { class: 'input', placeholder: t('cliSearch'), 'aria-label': t('cliSearch') });
+  const toc = h('nav', { class: 'guide-toc' });
+  const main = h('div', { class: 'guide-main' });
+  const textOf = (sc) => (sc.title + ' ' + sc.items.map((i) => i.x || i.alt || (i.rows || []).map((r) => r.join(' ')).join(' ')).join(' ')).toLowerCase();
+  const block = (it) => {
+    if (it.t === 'p') return h('p', { class: 'g-p' }, mdInline(it.x));
+    if (it.t === 'tip') return h('div', { class: 'callout info g-tip' }, mdInline(it.x));
+    if (it.t === 'img') { const src = 'guide/' + lang + '-' + it.src + '.jpg'; return h('figure', { class: 'g-fig' }, h('a', { href: src, target: '_blank', rel: 'noopener', title: t('guideZoom') }, h('img', { src, alt: it.alt, loading: 'lazy' })), h('figcaption', {}, it.alt)); }
+    if (it.t === 'code') return h('div', { class: 'g-code' }, h('pre', {}, h('code', {}, it.x)), iconBtn('copy', t('copy'), () => copyText(it.x)));
+    return h('div', { class: 'g-table' }, it.rows.map(([a, b]) => h('div', { class: 'g-row' }, h('code', { class: 'g-cmd' }, a), h('span', {}, mdInline(b)))));
+  };
+  const draw = () => {
+    const f = q.value.trim().toLowerCase();
+    const list = secs.filter((sc) => !f || textOf(sc).includes(f));
+    toc.replaceChildren(...list.map((sc) => h('button', { class: 'g-toc-item', onclick: () => { const el = main.querySelector('#g-' + sc.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, (secs.indexOf(sc) + 1) + '. ' + sc.title)));
+    main.replaceChildren(...(list.length ? list.map((sc) => h('section', { class: 'g-sec', id: 'g-' + sc.id }, h('h3', {}, (secs.indexOf(sc) + 1) + '. ' + sc.title), sc.items.map(block))) : [h('p', { class: 'help' }, t('noMatch'))]));
+  };
+  q.addEventListener('input', draw);
+  draw();
+  return h('div', { class: 'page guide-page' },
+    h('div', { class: 'crumbs' }, h('a', { href: '#', class: 'crumb', onclick: (ev) => { ev.preventDefault(); select(null); } }, icon('layers', 13), t('projects')), h('span', { class: 'sep' }, '›'), h('b', {}, t('cliGuide'))),
+    h('div', { class: 'page-head' }, h('div', { class: 'title' }, h('h1', {}, t('cliGuide')), h('div', { class: 'meta' }, h('span', { class: 'muted' }, tab === 'cli' ? t('cliGuideFoot') : t('uiGuideFoot'))))),
+    h('div', { class: 'tabs', role: 'tablist' },
+      h('button', { class: 'tab' + (tab === 'ui' ? ' on' : ''), role: 'tab', onclick: () => { S.guideTab = 'ui'; renderContent(); } }, icon('layers', 14), t('guideUi')),
+      h('button', { class: 'tab' + (tab === 'cli' ? ' on' : ''), role: 'tab', onclick: () => { S.guideTab = 'cli'; renderContent(); } }, icon('terminal', 14), t('guideCli'))),
+    h('div', { class: 'guide' }, h('aside', { class: 'guide-side' }, h('div', { class: 'search guide-search' }, icon('search'), q), toc), main));
 }
 
 boot().catch((e) => $app.replaceChildren(h('p', { class: 'err', style: 'padding:24px' }, e.message)));

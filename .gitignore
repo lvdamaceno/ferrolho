@@ -22,3 +22,8 @@ CLAUDE.md
 .DS_Store
 .idea/
 .vscode/
+
+# Key files and backups
+*.keyfile
+backups/
+dist/

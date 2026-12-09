@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/lvdamaceno/ferrolho/internal/share"
 )
 
 const (
@@ -25,6 +27,7 @@ type Data struct {
 	Projects map[string]*Project `json:"projects"`
 	Settings Settings            `json:"settings"`
 	Audit    []AuditEntry        `json:"audit"`
+	Trash    []TrashItem         `json:"trash,omitempty"`
 }
 
 // RenderKey is one Render API key. Render keys are scoped to a single
@@ -35,8 +38,32 @@ type RenderKey struct {
 }
 
 type Settings struct {
-	RenderAPIKey string      `json:"render_api_key,omitempty"` // legacy single key, migrated to RenderKeys
-	RenderKeys   []RenderKey `json:"render_keys,omitempty"`
+	RenderAPIKey string                   `json:"render_api_key,omitempty"` // legacy single key, migrated to RenderKeys
+	RenderKeys   []RenderKey              `json:"render_keys,omitempty"`
+	Connectors   map[string]*ConnectorCfg `json:"connectors,omitempty"` // hosting connectors (everything except Render keys above)
+	Backup       BackupSettings           `json:"backup,omitempty"`
+	ShareKey     []byte                   `json:"share_key,omitempty"` // X25519 private key for receiving sealed secrets
+}
+
+// ConnectorCfg is the user's choice for one hosting connector: whether it is
+// active, and the API tokens (one per account/workspace) it may use.
+type ConnectorCfg struct {
+	Enabled  bool               `json:"enabled"`
+	Accounts []ConnectorAccount `json:"accounts,omitempty"`
+}
+
+type ConnectorAccount struct {
+	Label string `json:"label"`
+	Token string `json:"token"`
+}
+
+// Link ties an environment to a service on a hosting connector.
+type Link struct {
+	Connector string `json:"connector"`
+	ServiceID string `json:"service_id"`
+	Account   string `json:"account"`   // label of the stored token that reaches it
+	Name      string `json:"name"`      // display name of the remote service
+	Workspace string `json:"workspace"` // remote account/team
 }
 
 type Project struct {
@@ -51,12 +78,36 @@ type Env struct {
 	RenderServiceID string             `json:"render_service_id,omitempty"`
 	RenderWorkspace string             `json:"render_workspace,omitempty"` // display name of the Render workspace
 	RenderKeyLabel  string             `json:"render_key_label,omitempty"` // which stored API key reaches this service
+	Link            *Link              `json:"link,omitempty"`             // non-Render connector link
 }
 
 type Secret struct {
 	Value     string         `json:"value"`
 	UpdatedAt time.Time      `json:"updated_at"`
 	History   []HistoryEntry `json:"history,omitempty"`
+
+	// Item metadata (all optional).
+	Kind        string       `json:"kind,omitempty"` // "", login, card, identity, ssh, license, note
+	Fields      []Field      `json:"fields,omitempty"`
+	Tags        []string     `json:"tags,omitempty"`
+	Favorite    bool         `json:"favorite,omitempty"`
+	TOTP        string       `json:"totp,omitempty"`        // base32 seed or otpauth:// URI
+	RotateDays  int          `json:"rotate_days,omitempty"` // remind to change every N days
+	ExpiresAt   *time.Time   `json:"expires_at,omitempty"`
+	Attachments []Attachment `json:"attachments,omitempty"`
+}
+
+// Field is an extra named value on an item (username, URL, card expiry...).
+type Field struct {
+	Name   string `json:"name"`
+	Value  string `json:"value"`
+	Secret bool   `json:"secret,omitempty"` // hide in the UI until revealed
+}
+
+// Attachment is a small file kept inside the vault.
+type Attachment struct {
+	Name string `json:"name"`
+	Data []byte `json:"data"`
 }
 
 type HistoryEntry struct {
@@ -77,6 +128,7 @@ func newData() Data {
 }
 
 func (d *Data) normalize() {
+	d.purgeOldTrash(time.Now())
 	if d.Settings.RenderAPIKey != "" {
 		d.Settings.RenderKeys = append(d.Settings.RenderKeys, RenderKey{Label: "default", Key: d.Settings.RenderAPIKey})
 		d.Settings.RenderAPIKey = ""
@@ -222,9 +274,63 @@ func (d *Data) DeleteVar(project, env, key string) error {
 	if _, ok := e.Vars[key]; !ok {
 		return fmt.Errorf("variável %q não existe", key)
 	}
+	d.toTrash(TrashItem{Kind: "var", Project: project, Env: env, Name: key, Secret: e.Vars[key]})
 	delete(e.Vars, key)
 	d.addAudit("var.delete", project+"/"+env+" "+key)
 	return nil
+}
+
+// ShareAddress returns the vault's receive address, creating the keypair on first use.
+func (d *Data) ShareAddress() (string, error) {
+	if len(d.Settings.ShareKey) != 32 {
+		k, err := share.NewKey()
+		if err != nil {
+			return "", err
+		}
+		d.Settings.ShareKey = k
+		d.addAudit("share.address", "endereço de recebimento criado")
+	}
+	return share.Address(d.Settings.ShareKey)
+}
+
+// ReceiveSealed opens a sealed secret and stores it as a project secret
+// (or, if envName is set and the name is a valid variable name, as a variable).
+func (d *Data) ReceiveSealed(text, project, envName, nameOverride string) (*share.Payload, string, error) {
+	if len(d.Settings.ShareKey) != 32 {
+		return nil, "", errors.New("você ainda não tem um endereço de recebimento")
+	}
+	p, err := share.Open(d.Settings.ShareKey, text)
+	if err != nil {
+		return nil, "", err
+	}
+	name := strings.TrimSpace(nameOverride)
+	if name == "" {
+		name = p.Name
+	}
+	if envName != "" {
+		if err := d.SetVar(project, envName, strings.ToUpper(strings.NewReplacer("-", "_", " ", "_", ".", "_").Replace(name)), p.Value); err != nil {
+			return nil, "", err
+		}
+		d.addAudit("share.receive", project+"/"+envName)
+		return p, name, nil
+	}
+	name = safeSecretName(name)
+	if err := d.SetSecret(project, name, p.Value); err != nil {
+		return nil, "", err
+	}
+	d.addAudit("share.receive", project+" "+name)
+	return p, name, nil
+}
+
+func safeSecretName(s string) string {
+	s = strings.TrimLeft(regexp.MustCompile(`[^\p{L}\p{N}._ -]`).ReplaceAllString(s, "-"), " ._-")
+	if r := []rune(s); len(r) > 64 {
+		s = strings.TrimRight(string(r[:64]), " ._-")
+	}
+	if s == "" {
+		return "segredo-recebido"
+	}
+	return s
 }
 
 // SetSecret stores a free-form project secret (token, PEM, note...).
@@ -262,6 +368,7 @@ func (d *Data) DeleteSecret(project, name string) error {
 	if _, ok := p.Secrets[name]; !ok {
 		return fmt.Errorf("segredo %q não existe", name)
 	}
+	d.toTrash(TrashItem{Kind: "secret", Project: project, Name: name, Secret: p.Secrets[name]})
 	delete(p.Secrets, name)
 	d.addAudit("secret.delete", project+" "+name)
 	return nil
@@ -274,6 +381,7 @@ func (d *Data) DeleteEnv(project, env string) error {
 		return err
 	}
 	if env == "" {
+		d.toTrash(TrashItem{Kind: "project", Project: project, ProjData: p})
 		delete(d.Projects, project)
 		d.addAudit("project.delete", project)
 		return nil
@@ -281,6 +389,7 @@ func (d *Data) DeleteEnv(project, env string) error {
 	if _, ok := p.Envs[env]; !ok {
 		return fmt.Errorf("ambiente %q não existe", env)
 	}
+	d.toTrash(TrashItem{Kind: "env", Project: project, Env: env, EnvData: p.Envs[env], Group: p.Group})
 	delete(p.Envs, env)
 	d.addAudit("env.delete", project+"/"+env)
 	return nil
@@ -357,6 +466,71 @@ func GeneratePassword(length int, symbols bool) (string, error) {
 		out[i] = alphabet[n.Int64()]
 	}
 	return string(out), nil
+}
+
+// ConnectorEnabled reports whether the user turned the connector on.
+// Render is on by default when it has keys (backward compatible).
+func (d *Data) ConnectorEnabled(id string) bool {
+	if c, ok := d.Settings.Connectors[id]; ok {
+		return c.Enabled
+	}
+	return id == "render" && len(d.Settings.RenderKeys) > 0
+}
+
+func (d *Data) SetConnectorEnabled(id string, on bool) {
+	if d.Settings.Connectors == nil {
+		d.Settings.Connectors = map[string]*ConnectorCfg{}
+	}
+	c := d.Settings.Connectors[id]
+	if c == nil {
+		c = &ConnectorCfg{}
+		d.Settings.Connectors[id] = c
+	}
+	if c.Enabled != on {
+		c.Enabled = on
+		if on {
+			d.addAudit("connector.enable", id)
+		} else {
+			d.addAudit("connector.disable", id)
+		}
+	}
+}
+
+// SetConnectorAccount adds or replaces the token stored under label.
+func (d *Data) SetConnectorAccount(id, label, token string) error {
+	label, token = strings.TrimSpace(label), strings.TrimSpace(token)
+	if err := checkName("rótulo", label); err != nil {
+		return err
+	}
+	if token == "" {
+		return errors.New("o token está vazio")
+	}
+	d.SetConnectorEnabled(id, d.ConnectorEnabled(id)) // ensure entry exists
+	c := d.Settings.Connectors[id]
+	for i := range c.Accounts {
+		if c.Accounts[i].Label == label {
+			c.Accounts[i].Token = token
+			d.addAudit("connector.token", id+" atualizado: "+label)
+			return nil
+		}
+	}
+	c.Accounts = append(c.Accounts, ConnectorAccount{Label: label, Token: token})
+	d.addAudit("connector.token", id+" adicionado: "+label)
+	return nil
+}
+
+func (d *Data) DeleteConnectorAccount(id, label string) error {
+	c := d.Settings.Connectors[id]
+	if c != nil {
+		for i, a := range c.Accounts {
+			if a.Label == label {
+				c.Accounts = append(c.Accounts[:i], c.Accounts[i+1:]...)
+				d.addAudit("connector.token", id+" removido: "+label)
+				return nil
+			}
+		}
+	}
+	return errors.New("conta não encontrada")
 }
 
 // SetRenderKey adds or replaces the Render API key stored under label.

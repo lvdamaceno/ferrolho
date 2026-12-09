@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -21,14 +22,22 @@ import (
 
 	"golang.org/x/term"
 
+	"github.com/lvdamaceno/ferrolho/internal/connector"
+	"github.com/lvdamaceno/ferrolho/internal/connimport"
+	"github.com/lvdamaceno/ferrolho/internal/importers"
 	"github.com/lvdamaceno/ferrolho/internal/render"
 	"github.com/lvdamaceno/ferrolho/internal/renderimport"
+	"github.com/lvdamaceno/ferrolho/internal/share"
 	"github.com/lvdamaceno/ferrolho/internal/touchid"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
 	"github.com/lvdamaceno/ferrolho/internal/web"
 )
 
 var version = "0.1.0"
+
+// defaultApp is set to "1" at build time for the double-click desktop build
+// (Windows GUI executable, macOS app): with no arguments it runs `app`.
+var defaultApp = ""
 
 const usage = `Ferrolho — cofre local e criptografado para variáveis, chaves e segredos.
 
@@ -37,6 +46,7 @@ Uso: ferrolho [--vault CAMINHO] <comando> [argumentos]
 Primeiros passos:
   init                          cria o cofre (pede a senha mestra)
   ui [--port N] [--no-open]     abre a interface no navegador (só localhost)
+  app                           modo aplicativo: abre a interface e reaproveita a instância já aberta
 
 Variáveis (ALVO = projeto/ambiente, ex.: meuapp/production):
   set ALVO CHAVE [VALOR]        grava (sem VALOR: pergunta oculto; "-" lê do stdin)
@@ -63,11 +73,35 @@ Render:
   render pull ALVO              traz as variáveis do Render para o cofre
   render push ALVO [--yes]      SUBSTITUI as variáveis do serviço pelas do cofre
 
+Conectores de hospedagem (Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io, GitHub Actions):
+  connector list                lista os conectores e se estão ativos
+  connector enable|disable ID   liga/desliga um conector (desligado = nunca conecta)
+  connector token ID [ROTULO]   guarda um token (um por conta/time); liga o conector
+  connector token-rm ID ROTULO  remove um token
+  connector services ID         lista os serviços
+  connector import-all ID       importa tudo (conectores que permitem ler)
+  connector link ALVO ID SERVICO   liga um ambiente a um serviço (id, nome ou Conta/nome)
+  connector diff|pull|push ALVO    compara / traz / envia (push só adiciona e altera, nunca apaga)
+
+Segurança e organização:
+  keyfile new ARQ | enable ARQ | disable   arquivo-chave: segundo fator além da senha (use --keyfile ARQ nos comandos)
+  recovery create | remove | split N K CHAVE   chave de recuperação (impressa) e partilha entre N pessoas (K bastam)
+  recover | recovery-combine PARTE...  recupera o acesso com a chave (ou com K partes) e define nova senha
+  trash list | restore ID | purge ID | empty   lixeira (itens apagados ficam 30 dias)
+  health                        auditor: senhas fracas, repetidas, antigas e prestes a vencer
+  import-from [--format auto|bitwarden-json|csv] ARQ [--project NOME]   importa de Bitwarden/1Password/Chrome/LastPass/KeePass
+  totp PROJETO NOME             mostra o código de 2 etapas do item
+
+Enviar/receber segredos com segurança (criptografado de ponta a ponta):
+  share address                 mostra o SEU endereço de recebimento (pode mandar por WhatsApp)
+  send --to ENDERECO [--name NOME] [--note TXT] [--out ARQ]   cria um arquivo criptografado só o dono do endereço abre (não precisa de cofre)
+  receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME]      abre o arquivo e guarda no cofre
+
 Outros:
   gen [TAMANHO] [--no-symbols]  gera senha forte
   touchid on|off|status         destravar com Touch ID (macOS; guarda a senha no Keychain)
   passwd                        troca a senha mestra
-  backup ARQUIVO                cópia do cofre (já criptografada)
+  backup ARQUIVO | now | list | verify ARQUIVO   cópia do cofre (já criptografada); backups automáticos ficam em ~/.ferrolho/backups
   audit                         histórico de ações (sem valores)
   version
 
@@ -88,10 +122,32 @@ func defaultPath() string {
 	return filepath.Join(home, ".ferrolho", "vault.db")
 }
 
+// keyFilePath is the optional key file (--keyfile or $FERROLHO_KEYFILE).
+var keyFilePath = os.Getenv("FERROLHO_KEYFILE")
+
+func readKeyFile() ([]byte, error) {
+	if keyFilePath == "" {
+		return nil, nil
+	}
+	b, err := os.ReadFile(keyFilePath)
+	if err != nil {
+		return nil, fmt.Errorf("arquivo-chave: %w", err)
+	}
+	return b, nil
+}
+
 func run(args []string) error {
 	path := defaultPath()
-	if len(args) >= 2 && args[0] == "--vault" {
-		path, args = args[1], args[2:]
+	for len(args) >= 2 && (args[0] == "--vault" || args[0] == "--keyfile") {
+		if args[0] == "--vault" {
+			path = args[1]
+		} else {
+			keyFilePath = args[1]
+		}
+		args = args[2:]
+	}
+	if len(args) == 0 && defaultApp == "1" {
+		args = []string{"app"}
 	}
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
 		fmt.Println(usage)
@@ -106,10 +162,22 @@ func run(args []string) error {
 		return cmdInit(path)
 	case "ui":
 		return cmdUI(path, rest)
+	case "app":
+		return cmdApp(path)
 	case "gen":
 		return cmdGen(rest)
 	case "touchid":
 		return cmdTouchID(path, rest)
+	case "send":
+		return cmdSend(rest)
+	case "recover":
+		return cmdRecover(path)
+	case "recovery-combine":
+		return cmdRecoveryCombine(rest)
+	case "keyfile":
+		if len(rest) == 2 && rest[0] == "new" {
+			return cmdKeyFileNew(rest[1])
+		}
 	}
 
 	v, err := unlock(path)
@@ -138,6 +206,24 @@ func run(args []string) error {
 		return cmdSecret(v, rest)
 	case "render":
 		return cmdRender(v, rest)
+	case "connector":
+		return cmdConnector(v, rest)
+	case "keyfile":
+		return cmdKeyFile(v, rest)
+	case "recovery":
+		return cmdRecovery(v, rest)
+	case "trash":
+		return cmdTrash(v, rest)
+	case "health":
+		return cmdHealth(v)
+	case "import-from":
+		return cmdImportFrom(v, rest)
+	case "totp":
+		return cmdTOTP(v, rest)
+	case "share":
+		return cmdShare(v, rest)
+	case "receive":
+		return cmdReceive(v, rest)
 	case "passwd":
 		return cmdPasswd(v)
 	case "backup":
@@ -166,9 +252,16 @@ func unlock(path string) (*vault.Vault, error) {
 	if !vault.Exists(path) {
 		return nil, fmt.Errorf("cofre não encontrado em %s — rode: ferrolho init", path)
 	}
+	kf, err := readKeyFile()
+	if err != nil {
+		return nil, err
+	}
+	if need, _ := vault.NeedsKeyFile(path); need && kf == nil {
+		return nil, errors.New("este cofre exige um arquivo-chave: use --keyfile CAMINHO (ou $FERROLHO_KEYFILE)")
+	}
 	if touchid.Enabled(path) {
 		if pw, err := touchid.Get(path); err == nil {
-			if v, err := vault.Open(path, pw); err == nil {
+			if v, err := vault.OpenWithKeyFile(path, pw, kf); err == nil {
 				return v, nil
 			} else if errors.Is(err, vault.ErrWrongPassword) {
 				fmt.Fprintln(os.Stderr, "A senha guardada no Keychain não vale mais. Rode: ferrolho touchid on")
@@ -183,7 +276,7 @@ func unlock(path string) (*vault.Vault, error) {
 	if err != nil {
 		return nil, errors.New("não foi possível ler a senha (rode em um terminal interativo)")
 	}
-	return vault.Open(path, pw)
+	return vault.OpenWithKeyFile(path, pw, kf)
 }
 
 func cmdTouchID(path string, args []string) error {
@@ -212,7 +305,11 @@ func cmdTouchID(path string, args []string) error {
 		if err != nil {
 			return err
 		}
-		v, err := vault.Open(path, pw) // validates the password before storing it
+		kf, err := readKeyFile()
+		if err != nil {
+			return err
+		}
+		v, err := vault.OpenWithKeyFile(path, pw, kf) // validates the password before storing it
 		if err != nil {
 			return err
 		}
@@ -282,7 +379,11 @@ func cmdInit(path string) error {
 	if pw != pw2 {
 		return errors.New("as senhas não conferem")
 	}
-	v, err := vault.Create(path, pw, vault.DefaultKDF)
+	kf, err := readKeyFile()
+	if err != nil {
+		return err
+	}
+	v, err := vault.CreateWithKeyFile(path, pw, kf, vault.DefaultKDF)
 	if err != nil {
 		return err
 	}
@@ -314,6 +415,47 @@ func cmdUI(path string, args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	return s.Serve(ctx, ln)
+}
+
+// cmdApp runs Ferrolho as a desktop app: one instance on a fixed local port,
+// opens the browser (or just focuses the running instance), no terminal needed.
+func cmdApp(path string) error {
+	const port = 47821
+	url := fmt.Sprintf("http://127.0.0.1:%d", port)
+	if running(url) {
+		openBrowser(url)
+		return nil
+	}
+	s := web.New(path, 10*time.Minute)
+	s.AppMode = true
+	ln, err := s.Listen(port)
+	if err != nil {
+		if ln, err = s.Listen(0); err != nil {
+			return err
+		}
+	}
+	url = "http://" + ln.Addr().String()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	s.Quit = stop
+	openBrowser(url)
+	return s.Serve(ctx, ln)
+}
+
+// running reports whether a Ferrolho server already answers at url.
+func running(url string) bool {
+	req, err := http.NewRequest("GET", url+"/api/state", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("X-Ferrolho", "1")
+	resp, err := (&http.Client{Timeout: 1500 * time.Millisecond}).Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	var st map[string]any
+	return json.NewDecoder(resp.Body).Decode(&st) == nil && st["vault"] != nil
 }
 
 func openBrowser(url string) {
@@ -642,8 +784,49 @@ func cmdPasswd(v *vault.Vault) error {
 }
 
 func cmdBackup(v *vault.Vault, args []string) error {
+	if len(args) >= 1 {
+		switch args[0] {
+		case "now":
+			p, err := v.BackupNow(time.Now())
+			if err != nil {
+				return err
+			}
+			if p == "" {
+				fmt.Println("Nada mudou desde o último backup.")
+			} else {
+				fmt.Println("Backup criado:", p)
+			}
+			return nil
+		case "list":
+			list, err := vault.ListBackups(v.Path())
+			for _, f := range list {
+				if fi, e := os.Stat(f); e == nil {
+					fmt.Printf("%s  %8d bytes  %s\n", fi.ModTime().Format("2006-01-02 15:04:05"), fi.Size(), f)
+				}
+			}
+			return err
+		case "verify":
+			if len(args) != 2 {
+				return errors.New("uso: ferrolho backup verify ARQUIVO")
+			}
+			pw, err := readPassword("Senha mestra do backup: ")
+			if err != nil {
+				return err
+			}
+			kf, err := readKeyFile()
+			if err != nil {
+				return err
+			}
+			n, err := vault.VerifyBackup(args[1], pw, kf)
+			if err != nil {
+				return err
+			}
+			fmt.Printf("OK: backup íntegro e abre com a senha informada (%d projetos).\n", n)
+			return nil
+		}
+	}
 	if len(args) != 1 {
-		return errors.New("uso: ferrolho backup ARQUIVO")
+		return errors.New("uso: ferrolho backup ARQUIVO | now | list | verify ARQUIVO")
 	}
 	if _, err := os.Stat(args[0]); err == nil {
 		return errors.New("o arquivo de destino já existe")
@@ -656,6 +839,301 @@ func cmdBackup(v *vault.Vault, args []string) error {
 		return err
 	}
 	fmt.Println("Backup criptografado salvo em", args[0])
+	return nil
+}
+
+// ---------- connectors ----------
+
+func cmdConnector(v *vault.Vault, args []string) error {
+	if len(args) == 0 {
+		return errors.New("uso: ferrolho connector list|enable|disable|token|token-rm|services|import-all|link|diff|pull|push")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	sub, rest := args[0], args[1:]
+	need := func(n int, usage string) error {
+		if len(rest) < n {
+			return errors.New("uso: ferrolho connector " + usage)
+		}
+		return nil
+	}
+	known := func(id string) error {
+		if _, ok := connector.Get(id); !ok {
+			return fmt.Errorf("conector %q desconhecido (veja: ferrolho connector list)", id)
+		}
+		return nil
+	}
+	switch sub {
+	case "list":
+		return v.View(func(d *vault.Data) error {
+			fmt.Printf("%-13s %-26s %-8s %-7s %s\n", "ID", "NOME", "ESTADO", "LER?", "CONTAS")
+			fmt.Printf("%-13s %-26s %-8s %-7s %s\n", "render", "Render", map[bool]string{true: "ativo", false: "off"}[d.ConnectorEnabled("render")], "sim", "(ferrolho render key)")
+			for _, c := range connector.Registry() {
+				i := c.Info()
+				var labels []string
+				if cfg := d.Settings.Connectors[i.ID]; cfg != nil {
+					for _, a := range cfg.Accounts {
+						labels = append(labels, a.Label)
+					}
+				}
+				fmt.Printf("%-13s %-26s %-8s %-7s %s\n", i.ID, i.Name, map[bool]string{true: "ativo", false: "off"}[d.ConnectorEnabled(i.ID)], map[bool]string{true: "sim", false: "só enviar"}[i.Caps.Read], strings.Join(labels, ", "))
+			}
+			return nil
+		})
+	case "enable", "disable":
+		if err := need(1, sub+" ID"); err != nil {
+			return err
+		}
+		if rest[0] != "render" {
+			if err := known(rest[0]); err != nil {
+				return err
+			}
+		}
+		return v.Update(func(d *vault.Data) error { d.SetConnectorEnabled(rest[0], sub == "enable"); return nil })
+	case "token":
+		if err := need(1, "token ID [ROTULO]"); err != nil {
+			return err
+		}
+		if err := known(rest[0]); err != nil {
+			return err
+		}
+		label := "default"
+		if len(rest) > 1 {
+			label = rest[1]
+		}
+		info, _ := connector.Get(rest[0])
+		fmt.Fprintln(os.Stderr, "Crie o token em:", info.Info().TokenURL, "\n"+info.Info().TokenHelp)
+		tok, err := readPassword("Token (" + label + "): ")
+		if err != nil {
+			return err
+		}
+		return v.Update(func(d *vault.Data) error {
+			if err := d.SetConnectorAccount(rest[0], label, tok); err != nil {
+				return err
+			}
+			d.SetConnectorEnabled(rest[0], true)
+			return nil
+		})
+	case "token-rm":
+		if err := need(2, "token-rm ID ROTULO"); err != nil {
+			return err
+		}
+		return v.Update(func(d *vault.Data) error { return d.DeleteConnectorAccount(rest[0], rest[1]) })
+	case "services":
+		if err := need(1, "services ID"); err != nil {
+			return err
+		}
+		svcs, warns, err := connimport.ListServices(ctx, v, rest[0])
+		for _, w := range warns {
+			fmt.Fprintln(os.Stderr, "aviso:", w)
+		}
+		if err != nil {
+			return err
+		}
+		for _, s := range svcs {
+			fmt.Printf("%-24s %-14s %-40s %s\n", s.Workspace, s.Account, s.Name, s.ID)
+		}
+		return nil
+	case "import-all":
+		if err := need(1, "import-all ID"); err != nil {
+			return err
+		}
+		rep, err := connimport.All(ctx, v, rest[0])
+		if err != nil {
+			return err
+		}
+		for _, e := range rep.Errors {
+			fmt.Fprintln(os.Stderr, "aviso:", e)
+		}
+		for _, l := range rep.Results {
+			if l.Error != "" {
+				fmt.Printf("✗ %-40s %s\n", l.Service, l.Error)
+				continue
+			}
+			extra := ""
+			if l.Skipped > 0 {
+				extra = fmt.Sprintf(" (%d ignoradas)", l.Skipped)
+			}
+			fmt.Printf("✓ %-50s %d variáveis%s\n", l.Project, l.Count, extra)
+		}
+		return nil
+	case "link":
+		if err := need(3, "link PROJETO/AMBIENTE ID SERVICO"); err != nil {
+			return err
+		}
+		p, e, err := needEnv(rest[0])
+		if err != nil {
+			return err
+		}
+		svcs, _, err := connimport.ListServices(ctx, v, rest[1])
+		if err != nil {
+			return err
+		}
+		var match []connimport.Tagged
+		for _, s := range svcs {
+			if s.ID == rest[2] || s.Name == rest[2] || s.Workspace+"/"+s.Name == rest[2] {
+				match = append(match, s)
+			}
+		}
+		if len(match) != 1 {
+			return fmt.Errorf("serviço %q: %d correspondências (veja: ferrolho connector services %s)", rest[2], len(match), rest[1])
+		}
+		m := match[0]
+		return v.Update(func(d *vault.Data) error {
+			en, err := d.EnsureEnv(p, e)
+			if err != nil {
+				return err
+			}
+			en.Link = &vault.Link{Connector: rest[1], ServiceID: m.ID, Account: m.Account, Name: m.Name, Workspace: m.Workspace}
+			d.Log("connector.link", p+"/"+e+" → "+rest[1]+"/"+m.Name)
+			fmt.Printf("%s/%s ligado a %s / %s\n", p, e, m.Workspace, m.Name)
+			return nil
+		})
+	case "diff", "pull", "push":
+		if err := need(1, sub+" PROJETO/AMBIENTE"); err != nil {
+			return err
+		}
+		p, e, err := needEnv(rest[0])
+		if err != nil {
+			return err
+		}
+		var t *connimport.Target
+		if err := v.View(func(d *vault.Data) (err error) { t, err = connimport.Resolve(d, p, e); return }); err != nil {
+			return err
+		}
+		var remote map[string]string
+		if sub != "push" || t.Conn.Info().Caps.Read {
+			if remote, err = t.Conn.GetVars(ctx, t.Token, t.Service); err != nil {
+				return err
+			}
+		}
+		switch sub {
+		case "diff":
+			printDiffLabel(render.Compare(t.Local, remote), "existe só no destino; não será apagada")
+		case "pull":
+			return v.Update(func(d *vault.Data) error {
+				for k, val := range remote {
+					if err := d.SetVar(p, e, k, val); err != nil {
+						return err
+					}
+				}
+				d.Log("connector.pull", fmt.Sprintf("%s/%s (%d variáveis)", p, e, len(remote)))
+				fmt.Printf("%d variáveis trazidas\n", len(remote))
+				return nil
+			})
+		case "push":
+			fmt.Printf("Destino: %s · %s (%s)\n", t.Conn.Info().Name, t.Link.Name, t.Link.Workspace)
+			if remote != nil {
+				printDiffLabel(render.Compare(t.Local, remote), "existe só no destino; não será apagada")
+			} else {
+				fmt.Printf("Serão enviadas %d variáveis (a plataforma não permite comparar).\n", len(t.Local))
+			}
+			fmt.Fprintln(os.Stderr, "O envio só adiciona/altera variáveis; nada é apagado no destino.")
+			if !(len(rest) > 1 && rest[1] == "--yes") && !confirm("Enviar?") {
+				return errors.New("cancelado")
+			}
+			if err := t.Conn.SetVars(ctx, t.Token, t.Service, t.Local); err != nil {
+				return err
+			}
+			_ = v.Update(func(d *vault.Data) error {
+				d.Log("connector.push", fmt.Sprintf("%s/%s → %s (%d variáveis)", p, e, t.Link.Connector, len(t.Local)))
+				return nil
+			})
+			fmt.Println("Enviado.")
+		}
+		return nil
+	}
+	return fmt.Errorf("subcomando desconhecido %q", sub)
+}
+
+// ---------- send / receive ----------
+
+func cmdShare(v *vault.Vault, args []string) error {
+	if len(args) != 1 || args[0] != "address" {
+		return errors.New("uso: ferrolho share address")
+	}
+	var addr string
+	if err := v.Update(func(d *vault.Data) (err error) { addr, err = d.ShareAddress(); return }); err != nil {
+		return err
+	}
+	fp, _ := share.Fingerprint(addr)
+	fmt.Println(addr)
+	fmt.Fprintf(os.Stderr, "Impressão digital: %s  (confirme por voz com quem vai enviar)\n", fp)
+	return nil
+}
+
+func cmdSend(args []string) error {
+	fs := flag.NewFlagSet("send", flag.ExitOnError)
+	to := fs.String("to", "", "endereço de recebimento (ferrolho1...)")
+	name := fs.String("name", "", "nome do segredo")
+	note := fs.String("note", "", "observação opcional")
+	out := fs.String("out", "segredo.ferrolho", "arquivo de saída (- para a tela)")
+	_ = fs.Parse(args)
+	if *to == "" {
+		return errors.New("uso: ferrolho send --to ENDERECO [--name NOME] [--note TXT] [--out ARQ]")
+	}
+	fp, err := share.Fingerprint(*to)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "Destinatário (impressão digital %s). Confirme com a pessoa por outro canal.\n", fp)
+	var val string
+	if stat, e := os.Stdin.Stat(); e == nil && stat.Mode()&os.ModeCharDevice == 0 {
+		b, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			return err
+		}
+		val = strings.TrimRight(string(b), "\r\n")
+	} else if val, err = readPassword("Segredo (não aparece na tela): "); err != nil {
+		return err
+	}
+	text, err := share.Seal(*to, share.Payload{Name: *name, Value: val, Note: *note})
+	if err != nil {
+		return err
+	}
+	if *out == "-" {
+		fmt.Print(text)
+		return nil
+	}
+	if _, err := os.Stat(*out); err == nil {
+		return fmt.Errorf("%s já existe; escolha outro nome com --out", *out)
+	}
+	if err := os.WriteFile(*out, []byte(text), 0o600); err != nil {
+		return err
+	}
+	fmt.Println("Arquivo criptografado criado:", *out, "— pode enviar por WhatsApp; só o dono do endereço consegue abrir.")
+	return nil
+}
+
+func cmdReceive(v *vault.Vault, args []string) error {
+	fs := flag.NewFlagSet("receive", flag.ExitOnError)
+	env := fs.String("env", "", "guardar como variável neste ambiente (em vez de segredo)")
+	name := fs.String("name", "", "nome a usar (padrão: o que o remetente informou)")
+	if len(args) < 2 {
+		return errors.New("uso: ferrolho receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME]")
+	}
+	file, project := args[0], args[1]
+	_ = fs.Parse(args[2:])
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	var p *share.Payload
+	var saved string
+	if err := v.Update(func(d *vault.Data) (err error) {
+		p, saved, err = d.ReceiveSealed(string(raw), project, *env, *name)
+		return
+	}); err != nil {
+		return err
+	}
+	where := project + " (segredo)"
+	if *env != "" {
+		where = project + "/" + *env + " (variável)"
+	}
+	fmt.Printf("Recebido e guardado em %s como %q.\n", where, saved)
+	if p.Note != "" {
+		fmt.Println("Observação do remetente:", p.Note)
+	}
 	return nil
 }
 
@@ -858,7 +1336,9 @@ func cmdRender(v *vault.Vault, args []string) error {
 	return fmt.Errorf("subcomando desconhecido %q", sub)
 }
 
-func printDiff(d render.Diff) {
+func printDiff(d render.Diff) { printDiffLabel(d, "será removida do Render") }
+
+func printDiffLabel(d render.Diff, removed string) {
 	if d.Empty() {
 		fmt.Println("Sem diferenças.")
 		return
@@ -871,5 +1351,251 @@ func printDiff(d render.Diff) {
 	}
 	show("+", "nova no Render", d.Added)
 	show("~", "alterada", d.Changed)
-	show("-", "será removida do Render", d.Removed)
+	show("-", removed, d.Removed)
+}
+
+// ---------- security, trash, health, import-from, totp ----------
+
+func cmdKeyFileNew(file string) error {
+	if _, err := os.Stat(file); err == nil {
+		return errors.New("o arquivo já existe")
+	}
+	b, err := vault.NewKeyFile()
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(file, b, 0o600); err != nil {
+		return err
+	}
+	fmt.Println("Arquivo-chave criado:", file, "\nGuarde uma cópia em local separado do cofre: sem ele (e sem chave de recuperação) o cofre não abre.")
+	return nil
+}
+
+func cmdKeyFile(v *vault.Vault, args []string) error {
+	if len(args) == 0 || (args[0] != "enable" && args[0] != "disable") || (args[0] == "enable" && len(args) != 2) {
+		return errors.New("uso: ferrolho keyfile new ARQ | enable ARQ | disable")
+	}
+	pw, err := readPassword("Senha mestra (para recriar a chave): ")
+	if err != nil {
+		return err
+	}
+	chk, err := vault.OpenWithKeyFile(v.Path(), pw, mustKeyFile())
+	if err != nil {
+		return err
+	}
+	chk.Lock()
+	if args[0] == "disable" {
+		return v.SetKeyFile(pw, nil)
+	}
+	kf, err := os.ReadFile(args[1])
+	if err != nil {
+		return err
+	}
+	if len(kf) == 0 {
+		return errors.New("arquivo-chave vazio")
+	}
+	if err := v.SetKeyFile(pw, kf); err != nil {
+		return err
+	}
+	fmt.Println("Arquivo-chave ativado. Use --keyfile", args[1], "daqui em diante.")
+	return nil
+}
+
+func mustKeyFile() []byte { b, _ := readKeyFile(); return b }
+
+func cmdRecovery(v *vault.Vault, args []string) error {
+	if len(args) == 0 {
+		return errors.New("uso: ferrolho recovery create | remove | split N K CHAVE")
+	}
+	switch args[0] {
+	case "create":
+		key, err := v.CreateRecovery()
+		if err != nil {
+			return err
+		}
+		fmt.Println("CHAVE DE RECUPERAÇÃO (aparece só agora — imprima e guarde em lugar seguro, longe do computador):")
+		fmt.Println()
+		fmt.Println("  ", key)
+		fmt.Println()
+		fmt.Println("Quem tiver esta chave abre o cofre sem a senha. Use 'recovery split' para dividir entre pessoas de confiança.")
+		return nil
+	case "remove":
+		return v.RemoveRecovery()
+	case "split":
+		if len(args) != 4 {
+			return errors.New("uso: ferrolho recovery split N K CHAVE   (N partes; K bastam para recuperar)")
+		}
+		var n, k int
+		fmt.Sscan(args[1], &n)
+		fmt.Sscan(args[2], &k)
+		shares, err := vault.SplitRecovery(args[3], n, k)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("%d partes (qualquer %d recuperam a chave; menos que isso não revelam nada). Entregue cada uma a uma pessoa diferente:\n", n, k)
+		for i, sh := range shares {
+			fmt.Printf("  %d: %s\n", i+1, sh)
+		}
+		return nil
+	}
+	return errors.New("uso: ferrolho recovery create | remove | split N K CHAVE")
+}
+
+func cmdRecover(path string) error {
+	fmt.Fprint(os.Stderr, "Chave de recuperação (FRK1-...): ")
+	var key string
+	fmt.Scanln(&key)
+	v, err := vault.OpenWithRecovery(path, key)
+	if err != nil {
+		return err
+	}
+	defer v.Lock()
+	pw, err := readPassword("Nova senha mestra: ")
+	if err != nil {
+		return err
+	}
+	pw2, err := readPassword("Repita a senha: ")
+	if err != nil {
+		return err
+	}
+	if pw != pw2 {
+		return errors.New("as senhas não conferem")
+	}
+	if err := v.ChangePassword(pw, vault.DefaultKDF); err != nil {
+		return err
+	}
+	if v.HasKeyFile() {
+		if err := v.SetKeyFile(pw, nil); err != nil {
+			return err
+		}
+		fmt.Println("O arquivo-chave antigo foi desativado; reative-o se quiser (ferrolho keyfile enable).")
+	}
+	if touchid.Enabled(path) {
+		_ = touchid.Store(path, pw)
+	}
+	fmt.Println("Acesso recuperado e nova senha definida.")
+	return nil
+}
+
+func cmdRecoveryCombine(parts []string) error {
+	key, err := vault.CombineRecovery(parts)
+	if err != nil {
+		return err
+	}
+	fmt.Println(key)
+	return nil
+}
+
+func cmdTrash(v *vault.Vault, args []string) error {
+	sub := "list"
+	if len(args) > 0 {
+		sub = args[0]
+	}
+	switch sub {
+	case "list":
+		return v.View(func(d *vault.Data) error {
+			for _, t := range d.Trash {
+				fmt.Printf("%s  %-8s %s/%s %s  (apagado em %s)\n", t.ID, t.Kind, t.Project, t.Env, t.Name, t.DeletedAt.Local().Format("2006-01-02 15:04"))
+			}
+			return nil
+		})
+	case "restore", "purge":
+		if len(args) != 2 {
+			return errors.New("uso: ferrolho trash " + sub + " ID")
+		}
+		return v.Update(func(d *vault.Data) error {
+			if sub == "restore" {
+				return d.RestoreTrash(args[1])
+			}
+			return d.PurgeTrash(args[1])
+		})
+	case "empty":
+		if !confirm("Esvaziar a lixeira definitivamente?") {
+			return errors.New("cancelado")
+		}
+		return v.Update(func(d *vault.Data) error { d.EmptyTrash(); return nil })
+	}
+	return errors.New("uso: ferrolho trash list|restore ID|purge ID|empty")
+}
+
+func cmdHealth(v *vault.Vault) error {
+	return v.View(func(d *vault.Data) error {
+		h := d.Health(time.Now())
+		show := func(title string, refs []vault.ItemRef) {
+			if len(refs) == 0 {
+				return
+			}
+			fmt.Printf("%s (%d)\n", title, len(refs))
+			for _, r := range refs {
+				extra := ""
+				if r.Detail != "" {
+					extra = "  [" + r.Detail + "]"
+				}
+				fmt.Printf("  - %s/%s %s%s\n", r.Project, r.Env, r.Name, extra)
+			}
+		}
+		fmt.Printf("%d itens analisados.\n", h.Total)
+		show("Senhas fracas", h.Weak)
+		for _, g := range h.Reused {
+			show("Mesma senha em vários itens", g)
+		}
+		show("Antigas / sem troca (dias)", h.Old)
+		show("Expirando ou expirados", h.Expiring)
+		if len(h.Weak)+len(h.Reused)+len(h.Old)+len(h.Expiring) == 0 {
+			fmt.Println("Tudo certo.")
+		}
+		return nil
+	})
+}
+
+func cmdImportFrom(v *vault.Vault, args []string) error {
+	fs := flag.NewFlagSet("import-from", flag.ExitOnError)
+	format := fs.String("format", "auto", "auto | bitwarden-json | csv")
+	project := fs.String("project", "Importados", "projeto para itens sem pasta")
+	if len(args) == 0 {
+		return errors.New("uso: ferrolho import-from [--format auto] ARQUIVO [--project NOME]")
+	}
+	file := args[0]
+	_ = fs.Parse(args[1:])
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	items, err := importers.Parse(*format, raw)
+	if err != nil {
+		return err
+	}
+	var added, skipped int
+	if err := v.Update(func(d *vault.Data) (err error) { added, skipped, err = d.ImportItems(items, *project); return }); err != nil {
+		return err
+	}
+	fmt.Printf("%d itens encontrados: %d importados, %d ignorados (duplicados).\nApague o arquivo exportado: ele contém suas senhas em texto puro.\n", len(items), added, skipped)
+	return nil
+}
+
+func cmdTOTP(v *vault.Vault, args []string) error {
+	if len(args) < 2 {
+		return errors.New("uso: ferrolho totp PROJETO NOME   |   ferrolho totp PROJETO/AMBIENTE CHAVE")
+	}
+	p, e := target(args[0])
+	var seed string
+	if err := v.View(func(d *vault.Data) error {
+		it, err := d.Item(p, e, args[1])
+		if err != nil {
+			return err
+		}
+		seed = it.TOTP
+		return nil
+	}); err != nil {
+		return err
+	}
+	if seed == "" {
+		return errors.New("este item não tem TOTP configurado")
+	}
+	code, left, err := vault.TOTPCode(seed, time.Now())
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s  (expira em %ds)\n", code, left)
+	return nil
 }

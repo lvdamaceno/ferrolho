@@ -163,3 +163,86 @@ func TestCheckPassword(t *testing.T) {
 		}
 	}
 }
+
+func TestKeyFileAndRecovery(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "v.db")
+	kf, _ := NewKeyFile()
+	v, err := CreateWithKeyFile(path, "correct horse battery staple", kf, fast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = v.Update(func(d *Data) error { return d.SetVar("p", "e", "K", "secret-value") })
+	rk, err := v.CreateRecovery()
+	if err != nil {
+		t.Fatal(err)
+	}
+	v.Lock()
+	if need, _ := NeedsKeyFile(path); !need {
+		t.Fatal("deveria exigir arquivo-chave")
+	}
+	if _, err := Open(path, "correct horse battery staple"); err != ErrKeyFile {
+		t.Fatalf("sem arquivo-chave: %v", err)
+	}
+	other, _ := NewKeyFile()
+	if _, err := OpenWithKeyFile(path, "correct horse battery staple", other); err != ErrWrongPassword {
+		t.Fatalf("arquivo-chave errado: %v", err)
+	}
+	v2, err := OpenWithKeyFile(path, "correct horse battery staple", kf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v2.Lock()
+	// lost everything: recover with the recovery key, set a new password, drop the key file
+	v3, err := OpenWithRecovery(path, rk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := v3.SetKeyFile("a brand new long passphrase 9", nil); err != nil {
+		t.Fatal(err)
+	}
+	v3.Lock()
+	v4, err := Open(path, "a brand new long passphrase 9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = v4.View(func(d *Data) error {
+		if s, err := d.GetVar("p", "e", "K"); err != nil || s.Value != "secret-value" {
+			t.Fatalf("dados perdidos: %v", err)
+		}
+		return nil
+	})
+	if _, err := OpenWithRecovery(path, rk); err != nil {
+		t.Fatalf("recuperação deveria seguir válida após trocar a senha: %v", err)
+	}
+	if _, err := OpenWithRecovery(path, "FRK1-AAAAAA-AAAAAA"); err == nil {
+		t.Fatal("chave inválida aceita")
+	}
+	v4.Lock()
+}
+
+func TestRecoverySplit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "v.db")
+	v, _ := Create(path, "correct horse battery staple", fast)
+	rk, _ := v.CreateRecovery()
+	shares, err := SplitRecovery(rk, 5, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := CombineRecovery([]string{shares[4], shares[0], shares[2]})
+	if err != nil || got != rk {
+		t.Fatalf("combine: %v %q vs %q", err, got, rk)
+	}
+	if bad, _ := CombineRecovery(shares[:2]); bad == rk {
+		t.Fatal("2 partes não deveriam bastar")
+	}
+	if _, err := CombineRecovery([]string{shares[0], "FRP1-3-XXXX"}); err == nil {
+		t.Fatal("parte inválida aceita")
+	}
+	if err := v.RemoveRecovery(); err != nil {
+		t.Fatal(err)
+	}
+	v.Lock()
+	if _, err := OpenWithRecovery(path, rk); err != ErrNoRecovery {
+		t.Fatalf("revogada: %v", err)
+	}
+}

@@ -3,9 +3,16 @@
 # Ferrolho
 
 **Cofre local, criptografado e open source para variáveis de ambiente, chaves e segredos.**
-Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navegador** e **linha de comando**, num único programa sem dependências. Feito para gerenciar as variáveis de vários serviços do [Render](https://render.com) sem planilhas, `.env` espalhados ou mensagens com senhas — mas funciona como cofre para qualquer projeto.
+Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navegador** e **linha de comando**, num único programa sem dependências. Feito para gerenciar as variáveis de vários serviços de hospedagem ([Render](https://render.com), Vercel, Netlify, Heroku, Railway e mais) sem planilhas, `.env` espalhados ou mensagens com senhas — e também como gerenciador de senhas completo (logins, cartões, chaves SSH, códigos de 2 etapas).
 
 > 🇬🇧 English version: [README.en.md](README.en.md)
+
+<p align="center"><img src="docs/screenshots/pt-home.jpg" alt="Tela inicial do Ferrolho com projetos em cards" width="860"></p>
+
+<p align="center">
+<img src="docs/screenshots/pt-project.jpg" alt="Variáveis de um ambiente" width="420">
+<img src="docs/screenshots/pt-secrets.jpg" alt="Segredos com tipos, etiquetas e 2 etapas" width="420">
+</p>
 
 ---
 
@@ -14,11 +21,15 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 - [Recursos](#recursos)
 - [Instalação](#instalação)
 - [Primeiros passos](#primeiros-passos)
-- [Guia da interface web](#guia-da-interface-web)
+- [Guia da interface (com imagens)](#guia-da-interface-com-imagens)
 - [Guia da linha de comando](#guia-da-linha-de-comando)
+- [Guia passo a passo do CLI](#guia-passo-a-passo-do-cli)
 - [Integração com o Render](#integração-com-o-render)
+- [Conectores de hospedagem](#conectores-de-hospedagem)
+- [Enviar e receber segredos com segurança](#enviar-e-receber-segredos-com-segurança)
 - [Touch ID (macOS)](#touch-id-macos)
 - [Onde ficam os dados, backup e restauração](#onde-ficam-os-dados-backup-e-restauração)
+- [Organização e segurança avançada](#organização-e-segurança-avançada)
 - [Segurança](#segurança)
 - [Solução de problemas](#solução-de-problemas)
 - [Desenvolvimento](#desenvolvimento)
@@ -31,16 +42,32 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 ## Recursos
 - 🔐 **Criptografia forte:** Argon2id + XChaCha20-Poly1305. Até os *nomes* de projetos e variáveis ficam cifrados no arquivo.
 - 🏠 **100% local:** sem conta, sem servidor, sem telemetria. A interface só escuta em `127.0.0.1`.
-- 🗂 **Organização em árvore:** Workspace → Projeto → Ambiente (ou serviço) → variáveis; mais "Segredos e notas" por projeto (tokens, chaves SSH/PEM, notas de várias linhas).
+- 🗂 **Projetos em cards:** tela inicial com um card por projeto, agrupados por workspace; dentro de cada projeto, abas por ambiente/serviço e "Segredos e notas".
 - 🕘 **Histórico de versões** de cada valor, com restaurar.
 - 🔎 **Busca global** com `⌘K` / `Ctrl+K`.
-- ☁️ **Integração com o Render:** importa todos os serviços de uma vez (agrupados como no painel do Render), compara (diff), traz (pull) e envia (push) variáveis, com várias keys (uma por workspace).
+- ☁️ **Conectores de hospedagem (você escolhe quais ativar):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Importar tudo com um clique, comparar (diff), trazer (pull) e enviar (push) variáveis.
+- 🔑 **Tipos de item:** login, cartão, identidade, chave SSH, licença e nota segura, com campos próprios, **etiquetas**, **favoritos**, **anexos** e **código de 2 etapas (TOTP)**.
+- 🩺 **Saúde do cofre:** senhas fracas, repetidas, antigas e expirando; verificação de vazamentos (Have I Been Pwned) só quando você pedir; lembretes de troca.
+- 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass.
+- 🗑 **Lixeira** (30 dias), **backups automáticos** com verificação e **vários cofres**.
+- 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, trava ao bloquear a tela, limpeza configurável da área de transferência.
+- 📨 **Enviar e receber segredos criptografados** (para trocar com a equipe sem usar WhatsApp aberto).
 - 👆 **Touch ID** no macOS (opcional).
+- 📖 **Guia dentro do app** (interface com imagens e linha de comando).
 - 🧾 **Auditoria:** registro de leituras e alterações (nunca grava os valores).
 - 🌗 Tema claro/escuro e interface em **português e inglês**.
+- 🖥 **App de desktop** para macOS, Windows e Linux (duplo clique), além do CLI.
 - 📦 **Um único binário**, sem dependências de execução.
 
 ## Instalação
+
+### Programa pronto (sem compilar)
+Gere os pacotes com `./scripts/package.sh <versão>` (saem em `dist/`) ou baixe-os das *Releases*:
+- **macOS:** `Ferrolho-<v>-macos.zip` → arraste `Ferrolho.app` para *Aplicativos* e abra com duplo clique (universal: Apple Silicon e Intel). Na primeira vez: botão direito → *Abrir* (o app ainda não é assinado, veja a issue #1).
+- **Windows:** `ferrolho-<v>-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
+- **Linux:** `ferrolho-<v>-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
+
+O app abre a interface no navegador e reaproveita a instância já aberta. Para encerrar: *Configurações → Sair do Ferrolho* (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 
 ### Requisitos
 - [Go](https://go.dev/dl/) **1.26 ou superior** (só para compilar).
@@ -75,32 +102,129 @@ Prefere o terminal? `ferrolho init` cria o cofre e pede a senha.
 
 O cofre fica em `~/.ferrolho/vault.db` (veja [onde ficam os dados](#onde-ficam-os-dados-backup-e-restauração)).
 
-## Guia da interface web
+## Guia da interface (com imagens)
 
-### Barra lateral
-- **Árvore:** pastas de **workspace** (quando vêm do Render) contendo **projetos**, que contêm **ambientes/serviços**. Cada projeto também tem **Segredos e notas**. Os números à direita são as quantidades; o ponto verde marca ambientes ligados a um serviço do Render.
-- **Busca:** filtra a árvore. Para buscar *dentro de tudo* (inclusive nomes de variáveis), use **⌘K** (Mac) ou **Ctrl+K**.
-- **Novo projeto (+)** e **Importar do Render (⬇)** ficam no título "Projetos". Passe o mouse num projeto para ver o **+** de novo ambiente.
-- **Rodapé:** Render, Auditoria, Gerador de senhas, Tema, Idioma e Travar cofre.
+O mesmo guia está dentro do app, no botão **Guia** da barra superior (aba *Interface*).
 
-### Variáveis de um ambiente
-- A tabela lista **nome**, **valor (oculto)**, **quando foi alterada** e ações rápidas (👁 mostrar/ocultar, copiar).
-- **Copiar** limpa a área de transferência sozinha após 30 segundos.
-- Use o campo **Filtrar** para achar variáveis pelo nome.
-- **Nova variável** abre um editor (o botão *Gerar* cria um valor aleatório forte). Valores de várias linhas são aceitos.
-- O menu **⋯** tem: Ligar a serviço do Render, **Importar .env**, **Exportar .env** e Excluir ambiente.
+### 1. Primeiro acesso: criar e abrir o cofre
 
-### Painel de detalhes
-Clique numa variável para abrir o painel à direita: valor (mostrar/copiar), datas, número de versões e **Histórico**, onde cada versão antiga pode ser vista, copiada ou **restaurada**. O histórico só aparece depois de você mostrar o valor.
+Ao abrir o Ferrolho pela primeira vez, você cria o cofre. A **senha mestra** protege tudo e **não pode ser recuperada** se for esquecida (a menos que você crie uma chave de recuperação, veja a seção 10). Prefira uma **frase longa**: o medidor mostra a força e o Ferrolho **recusa senhas fracas**.
 
-### Segredos e notas
-Dentro de cada projeto, guarda qualquer coisa que não seja variável de ambiente: tokens, chaves SSH, certificados PEM, senhas de painéis, notas. Funciona como as variáveis (mostrar, copiar, histórico).
+<p align="center"><img src="docs/screenshots/pt-setup.jpg" alt="Tela de criação do cofre" width="820"></p>
 
-### Outros
-- **Gerador de senhas:** tamanho de 8 a 64, com ou sem símbolos.
-- **Auditoria:** quem/quando leu, alterou, importou ou enviou (sem os valores).
-- **Travar cofre:** apaga a chave da memória. Também trava sozinho após **10 minutos** sem uso.
-- **Tema e idioma:** o botão de tema alterna automático/claro/escuro; o de idioma troca entre português e inglês.
+Marque **Exigir arquivo-chave** se quiser um segundo fator: além da senha, o cofre só abre com um arquivo que o Ferrolho gera e baixa para você. Guarde esse arquivo em outro lugar.
+
+Nas próximas vezes aparece a tela de entrada. Digite a senha (e escolha o arquivo-chave, se houver) ou use o **Touch ID** no Mac. Se você tiver mais de um cofre, escolha qual abrir no seletor. **Esqueci a senha** leva à recuperação por chave.
+
+<p align="center"><img src="docs/screenshots/pt-unlock.jpg" alt="Tela de entrada com arquivo-chave e Touch ID" width="820"></p>
+
+> 💡 O cofre **trava sozinho** após 10 minutos sem uso, e também quando a tela do Mac bloqueia ou o computador dorme.
+
+### 2. Tela inicial: seus projetos em cards
+
+Cada **projeto** é um card, com a quantidade de ambientes, variáveis e segredos, e um selo verde quando há ambientes **conectados a uma hospedagem**. Os projetos que vêm do Render ou de conectores ficam agrupados por **workspace**.
+
+<p align="center"><img src="docs/screenshots/pt-home.jpg" alt="Tela inicial com projetos em cards" width="820"></p>
+
+No topo: **Novo projeto** cria um projeto vazio, e **Importar** traz os serviços de todos os conectores ativos (veja a seção 6). A barra superior, sempre visível, leva a **Conectores, Enviar, Auditoria, Gerador, Guia, Configurações** e **Travar**. A busca filtra os cards; para buscar dentro de tudo, use **⌘K**.
+
+### 3. Dentro de um projeto
+
+Clique num card. Os **ambientes** (ou serviços) e **Segredos e notas** são **abas**; **Novo ambiente** fica à direita das abas. A trilha no topo (*Projetos › Workspace › Projeto*) volta ao início.
+
+<p align="center"><img src="docs/screenshots/pt-project.jpg" alt="Listagem de variáveis de um ambiente com painel de detalhes" width="820"></p>
+
+Cada linha mostra o **nome**, o **valor oculto** e quando foi alterado. O 👁 mostra ou oculta o valor, e o ícone de copiar copia (a área de transferência é limpa depois do tempo definido em Configurações). **Filtrar** procura pelo nome. **Nova variável** abre o editor, com o botão *Gerar* para criar um valor forte; valores de várias linhas são aceitos.
+
+O menu **⋯** do ambiente tem: ligar a uma hospedagem, importar `.env`, exportar `.env` e excluir. Quando o ambiente está ligado a uma hospedagem, aparecem **Ver diferenças**, **Atualizar da hospedagem** e **Enviar à hospedagem**.
+
+### 4. Painel de detalhes e histórico
+
+Clicar numa linha abre o painel à direita: o valor (mostrar/copiar), o **tipo**, as datas e o número de versões. Depois de mostrar o valor aparece o **Histórico**, onde cada versão antiga pode ser vista, copiada ou **restaurada**. O ✏️ edita e a lixeira apaga (o item vai para a Lixeira por 30 dias).
+
+> 💡 Mostrar um valor sensível pode pedir a sua senha de novo, mesmo com o cofre aberto. É uma proteção contra quem se sentar ao computador desbloqueado.
+
+### 5. Segredos e notas: tipos, etiquetas, 2 etapas e anexos
+
+Em **Segredos e notas** fica tudo que não é variável de ambiente. Cada item tem um **tipo**: Login, Cartão, Identidade, Chave SSH, Licença ou Nota segura. Cada tipo já traz campos prontos (usuário, URL, validade…), e você pode criar os seus, inclusive **campos ocultos**.
+
+<p align="center"><img src="docs/screenshots/pt-secrets.jpg" alt="Segredos com tipos, favoritos, etiquetas, campos e código de 2 etapas" width="820"></p>
+
+⭐ **Favoritos** ficam no topo da lista. **Etiquetas** (ex.: *finanças*, *infra*) ajudam a filtrar; o campo Filtrar também procura por etiqueta e tipo. Um **!** laranja avisa que o item pede troca ou está para vencer.
+
+Para editar tudo isso, clique em **Detalhes** no painel:
+
+<p align="center"><img src="docs/screenshots/pt-edit.jpg" alt="Editor de detalhes do item" width="820"></p>
+
+Aqui você escolhe o **tipo**, as **etiquetas**, marca como **favorito**, edita os **campos**, cola a chave do app autenticador em **TOTP** (o código de 6 dígitos aparece no painel, com contagem regressiva), define **Lembrar de trocar a cada N dias** e uma data de **expiração**. Os **anexos** (até 5 arquivos de 1 MiB por item) são adicionados no painel de detalhes.
+
+### 6. Conectores de hospedagem e importação
+
+Em **Conectores** você escolhe quais plataformas o Ferrolho pode acessar: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Um conector **desligado nunca conecta**. Para ligar um, abra o card, crie o token na plataforma (o botão leva até lá) e cole no Ferrolho; o token fica **dentro do cofre**, criptografado.
+
+<p align="center"><img src="docs/screenshots/pt-conn.jpg" alt="Tela de conectores" width="820"></p>
+
+Com a conta adicionada, você **lista os serviços** e **importa tudo** (menos Fly.io e GitHub Actions, que só aceitam envio). Para ligar um ambiente a um serviço, use o menu **⋯** do ambiente. Depois é sempre o mesmo ciclo: **Ver diferenças** (só nomes de chaves), **Atualizar** (traz para o cofre) e **Enviar** (leva ao serviço; nos conectores novos só adiciona e altera, no Render substitui tudo).
+
+O botão **Importar** da tela inicial faz a importação de uma vez em todos os conectores ativos:
+
+<p align="center"><img src="docs/screenshots/pt-import.jpg" alt="Importar dos conectores ativos" width="820"></p>
+
+Há também a importação de **outros gerenciadores** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) em **Configurações → Importar de outro gerenciador**: escolha o formato (ou deixe detectar), cole ou escolha o arquivo e informe o projeto para itens sem pasta. Duplicados são ignorados. Apague o arquivo exportado depois: ele tem senhas em texto puro.
+
+### 7. Enviar e receber segredos com segurança
+
+Para trocar um segredo sem expô-lo no WhatsApp ou e-mail, clique em **Enviar** na barra superior. O segredo viaja **criptografado dentro de um arquivo** que só o destinatário consegue abrir.
+
+<p align="center"><img src="docs/screenshots/pt-share.jpg" alt="Enviar e receber segredos" width="820"></p>
+
+**Para receber:** copie o seu **endereço** (`ferrolho1…`, pode ir por WhatsApp) e mande a quem vai enviar. Quando chegar o arquivo, cole o conteúdo (ou escolha o arquivo), informe o projeto e clique em Receber.
+
+**Para enviar:** cole o endereço do destinatário, dê um nome e o valor, e baixe ou copie o arquivo criptografado. Não precisa nem de cofre para enviar, e é possível acrescentar uma nota.
+
+### 8. Saúde do cofre e lembretes
+
+Em **Configurações → Saúde do cofre** o Ferrolho lista, **sem mostrar valores**, as senhas **fracas**, as **repetidas** em vários itens, as **antigas** (sem troca há muito tempo) e os itens **expirando**. Clicar num item leva até ele.
+
+<p align="center"><img src="docs/screenshots/pt-health.jpg" alt="Relatório de saúde do cofre" width="820"></p>
+
+**Verificar vazamentos** consulta o serviço Have I Been Pwned. Só os 5 primeiros caracteres do hash de cada senha saem do computador, e a verificação só roda quando você clica. Ela testa os itens do tipo **Login**.
+
+### 9. Lixeira e backups
+
+Tudo que você apaga vai para a **Lixeira** e fica 30 dias. Em **Configurações → Lixeira** dá para **restaurar**, apagar definitivamente ou esvaziar.
+
+<p align="center"><img src="docs/screenshots/pt-trash.jpg" alt="Lixeira" width="820"></p>
+
+Os **backups automáticos** são cópias criptografadas do cofre, em `~/.ferrolho/backups`, com rotação (por padrão a cada 24 h, mantendo as 10 últimas; ajustável). **Fazer backup agora** cria um na hora e **Verificar** prova que um backup abre com a senha, sem alterar nada.
+
+<p align="center"><img src="docs/screenshots/pt-backups.jpg" alt="Backups" width="820"></p>
+
+### 10. Configurações, segurança e vários cofres
+
+<p align="center"><img src="docs/screenshots/pt-settings.jpg" alt="Tela de configurações" width="820"></p>
+
+**Aparência:** tema (automático, claro, escuro) e idioma (português/inglês). **Área de transferência:** após quantos segundos limpar o que você copiou (10, 30, 60 ou nunca).
+
+**Cofres:** alterne entre cofres (arquivos `.db` em `~/.ferrolho/`) ou crie um novo informando o nome.
+
+**Segurança:** ative ou desative o **arquivo-chave** (segundo fator) e gerencie a **chave de recuperação**: uma chave longa (`FRK1-…`) mostrada **uma única vez** para você imprimir e guardar longe do computador. Se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada). Ela também pode ser **dividida entre pessoas de confiança**: de N partes, quaisquer K recuperam o cofre.
+
+> 💡 Sem a senha, sem o arquivo-chave e sem a chave de recuperação, ninguém abre o cofre, nem nós. Guarde pelo menos uma das alternativas com cuidado.
+
+### 11. Busca global, gerador e auditoria
+
+**⌘K** (Mac) ou **Ctrl+K** abre a busca global: projetos, ambientes e nomes de variáveis. As setas navegam e Enter abre.
+
+<p align="center"><img src="docs/screenshots/pt-palette.jpg" alt="Busca global" width="820"></p>
+
+O **Gerador** cria senhas fortes (tamanho de 8 a 64, com ou sem símbolos) e copia com um clique.
+
+<p align="center"><img src="docs/screenshots/pt-generator.jpg" alt="Gerador de senhas" width="820"></p>
+
+A **Auditoria** mostra quem fez o quê e quando: leituras, alterações, importações e envios. **Nunca grava os valores.**
+
+<p align="center"><img src="docs/screenshots/pt-audit.jpg" alt="Auditoria" width="820"></p>
 
 ## Guia da linha de comando
 
@@ -125,6 +249,9 @@ ferrolho [--vault CAMINHO] <comando> [argumentos]
 | `gen [TAMANHO] [--no-symbols]` | Gera uma senha forte |
 | `passwd` | Troca a senha mestra |
 | `backup ARQUIVO` | Copia o cofre (já criptografado) |
+| `share address` | Mostra o seu endereço de recebimento |
+| `send --to ENDEREÇO [--name N] [--note T] [--out ARQ]` | Cria um arquivo criptografado para o dono do endereço (sem cofre) |
+| `receive ARQUIVO PROJETO [--env AMB] [--name N]` | Abre um arquivo recebido e guarda no cofre |
 | `audit` | Mostra o histórico de ações |
 | `touchid on\|off\|status` | Touch ID (macOS) |
 | `render …` | Integração com o Render (veja abaixo) |
@@ -153,6 +280,210 @@ ferrolho gen 32 --no-symbols
 ```
 
 > 💡 Evite passar valores sensíveis como argumento (`ferrolho set ALVO KEY valor`): eles ficam no histórico do shell. Omita o valor (digitação oculta) ou use `-` com stdin.
+
+## Guia passo a passo do CLI
+
+Este guia explica a linha de comando do zero, com exemplos. Ele também está no app, no botão **Guia** da barra superior (aba *Linha de comando*).
+
+### 1. Antes de começar
+
+O Ferrolho tem duas formas de uso que mexem no **mesmo cofre**: a interface (`ferrolho ui` ou o app) e a linha de comando (CLI). Tudo que você guarda numa aparece na outra.
+
+**Abrir o terminal:** no Mac, o app *Terminal*; no Windows, o *PowerShell*; no Linux, o terminal da sua distribuição. Os comandos abaixo são digitados lá e confirmados com Enter. Se o `ferrolho` não for encontrado, rode-o pela pasta onde ele está (`./ferrolho` no Mac/Linux, `.\ferrolho.exe` no Windows) ou veja *Usar de qualquer pasta* na instalação.
+
+**A forma geral de um comando é:** `ferrolho COMANDO ARGUMENTOS`. Vários comandos usam um **ALVO**, que é `projeto/ambiente` (ex.: `meuapp/production`). Se você der só o projeto, o ambiente usado é `default`.
+
+**Senha mestra:** é pedida no terminal a cada comando (ou o Touch ID, se ativado). O que você digita não aparece na tela, e isso é normal. Por segurança, não existe variável de ambiente com a senha.
+
+**Outro cofre:** use `--vault CAMINHO` antes do comando, ou a variável `FERROLHO_VAULT`. O cofre padrão fica em `~/.ferrolho/vault.db`.
+
+```bash
+ferrolho --vault ~/trabalho.db ls
+```
+
+### 2. Primeiros passos em 2 minutos
+
+1. Crie o cofre (só na primeira vez). Ele pede e confirma a senha mestra:
+
+```bash
+ferrolho init
+```
+
+2. Guarde sua primeira variável. Sem o valor no comando, o Ferrolho pergunta sem mostrar na tela:
+
+```bash
+ferrolho set meuapp/production DATABASE_URL
+```
+
+3. Leia de volta e liste:
+
+```bash
+ferrolho get meuapp/production DATABASE_URL
+ferrolho ls                      # projetos
+ferrolho ls meuapp               # ambientes do projeto
+ferrolho ls meuapp/production    # variáveis (valores ocultos)
+```
+
+4. Prefere a interface? `ferrolho ui` abre no navegador (ou use o app de duplo clique).
+
+### 3. Variáveis do dia a dia
+
+| Comando | O que faz |
+|---|---|
+| `set ALVO CHAVE [VALOR]` | Grava ou atualiza. Sem VALOR pergunta oculto; com `-` lê da entrada padrão |
+| `get ALVO CHAVE` | Imprime o valor |
+| `ls [ALVO\|PROJETO]` | Lista projetos, ambientes ou variáveis. `--show` mostra os valores; `--json` dá saída para scripts |
+| `rm ALVO CHAVE` | Remove uma variável (vai para a lixeira) |
+| `rmenv ALVO` | Remove um ambiente, ou o projeto inteiro se só PROJETO; pede confirmação |
+
+```bash
+ferrolho set loja/staging API_KEY            # pergunta o valor, sem mostrar
+ferrolho ls loja/staging --show              # confere os valores
+ferrolho rm loja/staging API_KEY
+```
+
+> 💡 Evite escrever o valor direto no comando (`ferrolho set ALVO CHAVE segredo`): ele fica salvo no histórico do terminal. Omita o valor ou use `-` com a entrada padrão.
+
+### 4. Usar as variáveis nos seus programas
+
+O **`run`** inicia um programa já com as variáveis do ambiente, **sem criar nenhum arquivo `.env` no disco**. É a forma mais segura de usar:
+
+```bash
+ferrolho run meuapp/production -- npm start
+ferrolho run meuapp/production -- python manage.py migrate
+```
+
+Tudo depois do `--` é o comando a executar. Se você já tem um `.env`, importe-o uma vez e depois apague o arquivo:
+
+```bash
+ferrolho import meuapp/production .env
+ferrolho export meuapp/production > .env        # gera .env (cuidado: texto puro)
+ferrolho export meuapp/production --json        # JSON, bom para scripts
+```
+
+Em scripts, a entrada padrão evita expor o valor:
+
+```bash
+echo "$TOKEN" | ferrolho set meuapp/production API_TOKEN -
+ferrolho export meuapp/production --json | jq 'keys'
+```
+
+> 💡 Os comandos precisam da senha mestra, então scripts totalmente automáticos (sem ninguém digitando) não são suportados de propósito: é isso que mantém o cofre seguro.
+
+### 5. Segredos livres: tokens, chaves e notas
+
+Para o que não é "variável de ambiente" (chaves SSH, certificados, tokens, notas de várias linhas), use `secret`, que é por **projeto**:
+
+```bash
+ferrolho secret set meuapp deploy-key - < ~/.ssh/id_ed25519   # lê de um arquivo
+ferrolho secret get meuapp deploy-key
+ferrolho secret ls meuapp
+ferrolho secret rm meuapp deploy-key
+```
+
+Para itens com campos (login, cartão…), anexos e código de 2 etapas, use a interface. No CLI, o código de 2 etapas sai com `ferrolho totp PROJETO NOME`.
+
+### 6. Gerar senhas e trocar a senha mestra
+
+```bash
+ferrolho gen                 # senha forte de 24 caracteres
+ferrolho gen 32 --no-symbols   # 32 caracteres só com letras e números
+ferrolho passwd                # troca a senha mestra
+```
+
+A nova senha mestra precisa ser forte (o Ferrolho recusa senhas fracas).
+
+### 7. Render e conectores de hospedagem
+
+Guarde o token da plataforma uma vez; ele fica **dentro do cofre**, criptografado:
+
+```bash
+ferrolho render key "Meu Workspace"      # cola a API key do Render
+ferrolho render import-all                 # traz todos os serviços (não altera o Render)
+```
+
+```bash
+ferrolho connector list                  # Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io, GitHub Actions
+ferrolho connector token vercel "Minha conta"
+ferrolho connector services vercel
+ferrolho connector link meuapp/production vercel meu-site
+```
+
+Depois de ligar um ambiente a um serviço, o ciclo é sempre o mesmo: **compare**, **traga** ou **envie**:
+
+```bash
+ferrolho render diff meuapp/production     # só nomes de chaves, nunca valores
+ferrolho render pull meuapp/production     # Render → cofre
+ferrolho render push meuapp/production     # cofre → Render (SUBSTITUI as variáveis do serviço)
+ferrolho connector push meuapp/production  # só adiciona e altera, nunca apaga
+```
+
+> 💡 Sempre rode `diff` antes de `push`. No Render o `push` substitui tudo o que existe lá; nos outros conectores só adiciona e altera.
+
+### 8. Enviar e receber segredos com segurança
+
+Para pedir ou mandar um segredo sem expô-lo no WhatsApp ou e-mail, ele vai **criptografado dentro de um arquivo**, que só o destinatário consegue abrir:
+
+**Quem vai receber** mostra o próprio endereço e o envia (o endereço é público e pode ir por WhatsApp):
+
+```bash
+ferrolho share address        # imprime algo como ferrolho1abc…
+```
+
+**Quem vai enviar** cria o arquivo para aquele endereço (nem precisa de cofre) e manda o arquivo:
+
+```bash
+ferrolho send --to ferrolho1abc… --name SENHA_BANCO --note "para a Ana" --out segredo.ferrolho
+```
+
+**Quem recebeu** abre o arquivo e já guarda no cofre:
+
+```bash
+ferrolho receive segredo.ferrolho meuapp --name SENHA_BANCO
+```
+
+### 9. Segurança extra
+
+| Comando | O que faz |
+|---|---|
+| `keyfile new ARQ \| enable ARQ \| disable` | Arquivo-chave: segundo fator além da senha. Depois use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos |
+| `recovery create \| remove` | Chave de recuperação para imprimir e guardar fora do computador |
+| `recovery split N K CHAVE` | Divide a chave em N partes; quaisquer K recuperam o cofre |
+| `recover \| recovery-combine PARTE…` | Recupera o acesso (com a chave ou com K partes) e define nova senha |
+| `touchid on\|off\|status` | Destravar com Touch ID (macOS) |
+| `trash list\|restore ID\|purge ID\|empty` | Lixeira: itens apagados ficam 30 dias |
+| `health` | Senhas fracas, repetidas, antigas e prestes a vencer (sem mostrar valores) |
+| `audit` | Histórico de ações (nunca grava valores) |
+
+> 💡 Guarde a chave de recuperação longe do computador. Sem a senha, sem o arquivo-chave e sem a chave de recuperação, ninguém consegue abrir o cofre, nem nós.
+
+### 10. Backups e importação de outros gerenciadores
+
+```bash
+ferrolho backup ~/Dropbox/cofre.bak          # cópia (já criptografada) para onde quiser
+ferrolho backup now                         # backup em ~/.ferrolho/backups
+ferrolho backup list
+ferrolho backup verify ~/Dropbox/cofre.bak  # prova que abre com a senha
+```
+
+```bash
+ferrolho import-from bitwarden.json --project Importados
+ferrolho import-from --format csv senhas.csv
+```
+
+> 💡 Depois de importar, apague o arquivo exportado: ele contém as senhas em texto puro.
+
+### 11. Problemas comuns
+
+| Comando | O que faz |
+|---|---|
+| `command not found: ferrolho` | O programa não está no PATH. Rode pela pasta dele (`./ferrolho`) ou copie para uma pasta do PATH |
+| `senha incorreta` | Digite com calma (não aparece na tela). Muitas tentativas seguidas ativam uma espera |
+| `pede arquivo-chave` | O cofre exige o segundo fator: `ferrolho --keyfile ARQ comando` |
+| `cofre não encontrado` | Rode `ferrolho init`, ou aponte o cofre certo com `--vault` |
+| `apaguei sem querer` | `ferrolho trash list` e `ferrolho trash restore ID` (30 dias) |
+
+Para ver todos os comandos a qualquer momento: `ferrolho help`.
 
 ## Integração com o Render
 
@@ -195,6 +526,49 @@ Na interface, o mesmo está nos botões **Ver diferenças**, **Atualizar do Rend
 
 Outros comandos: `ferrolho render keys` (lista rótulos) e `ferrolho render key-rm ROTULO`.
 
+## Conectores de hospedagem
+Além do Render, o Ferrolho conecta a outras plataformas. **Você escolhe quais ativar**: um conector desligado nunca faz conexão de rede. Abra **Conectores** na barra lateral (ou use `ferrolho connector list`).
+
+| Conector | Importar (ler) | Enviar (push) | Observações |
+|---|---|---|---|
+| Render | ✔ | ✔ (substitui tudo, com diff) | workspaces e projetos |
+| Vercel | ✔ | ✔ | production e preview; variáveis *sensitive* não podem ser lidas |
+| Netlify | ✔ | ✔ | por site; secretas não podem ser lidas |
+| Heroku | ✔ | ✔ | config vars |
+| Railway | ✔ | ✔ | por projeto, ambiente e serviço |
+| DigitalOcean App Platform | ✔ | ✔ | app e componentes; SECRET não pode ser lida; enviar dispara deploy |
+| Cloudflare Pages | ✔ | ✔ | production e preview (Workers não) |
+| Fly.io | ✘ | ✔ | a Fly nunca devolve secrets |
+| GitHub Actions | ✘ | ✔ | secrets são enviados já criptografados (libsodium) |
+
+**Como usar (interface):** Conectores → *Configurar* → abra o link para criar o token, cole-o (com um rótulo, ex.: "Empresa") → **Importar todos**. Cada conta/time pode ter seu próprio token. Para sincronizar um ambiente existente: menu **⋯ → Ligar a serviço**, depois **Ver diferenças / Atualizar / Enviar**.
+
+**Como usar (CLI):**
+```bash
+ferrolho connector token vercel Empresa      # guarda o token (oculto) e ativa o conector
+ferrolho connector services vercel
+ferrolho connector import-all vercel
+ferrolho connector link meuapp/production vercel "Empresa/site"
+ferrolho connector diff meuapp/production
+ferrolho connector push meuapp/production
+ferrolho connector disable vercel
+```
+> No envio, os conectores **só adicionam e alteram** variáveis: nada é apagado na plataforma (diferente do Render, que substitui tudo). Os tokens ficam dentro do cofre criptografado. Crie tokens com o **menor escopo possível** e prazo de validade.
+
+## Enviar e receber segredos com segurança
+Para trocar uma senha ou chave com alguém **sem deixá-la exposta no WhatsApp**, o Ferrolho usa criptografia de chave pública (como um cadeado aberto):
+
+1. **Quem vai receber** (você) pega o **endereço de recebimento**: na interface, ícone de compartilhar (⬆) na barra lateral → *Meu endereço*; na CLI, `ferrolho share address`. É algo como `ferrolho1yus4bj…`. Pode mandar por qualquer canal: ele só serve para **trancar**, nunca para abrir. A chave secreta fica dentro do seu cofre.
+2. **Quem envia** cria o arquivo criptografado:
+   - interface: *Enviar um segredo* → cola o endereço, digita o segredo → **Criptografar** → copia o texto ou baixa o arquivo `.ferrolho`;
+   - CLI (não precisa de cofre): `ferrolho send --to ferrolho1… --name "chave do banco" --out segredo.ferrolho` (o segredo é digitado oculto, ou vem por pipe).
+3. O arquivo (ou o texto) vai pelo WhatsApp. Quem interceptar não consegue ler.
+4. **Você** abre: interface → *Receber um segredo* (cola o texto ou escolhe o arquivo, informa o projeto); CLI: `ferrolho receive segredo.ferrolho MeuProjeto` (use `--env producao` para guardar como variável).
+
+**Confira o destinatário:** cada endereço tem uma *impressão digital* curta (ex.: `RG6C-2WB5`). Confirme por voz ou em outro canal que o endereço é mesmo da pessoa, para ninguém trocá-lo no caminho. Só o dono do endereço abre o arquivo; qualquer alteração no arquivo é detectada. Técnica: X25519 + HKDF-SHA256 + XChaCha20-Poly1305, com chave efêmera por mensagem.
+
+> Depois de guardar no Ferrolho, apague a mensagem do WhatsApp.
+
 ## Touch ID (macOS)
 ```bash
 ferrolho touchid on       # confirma a senha mestra uma vez e a guarda no Keychain
@@ -214,6 +588,20 @@ O Ferrolho não é assinado pela Apple, então, **depois de recompilar**, o macO
 - **Trocar a senha mestra:** `ferrolho passwd`.
 - **Esqueceu a senha?** Não há recuperação. Sem a senha, os dados são irrecuperáveis (é assim que o cofre protege você).
 - **Não envie o `vault.db` nem backups para repositórios** — o `.gitignore` do projeto já os ignora.
+
+## Organização e segurança avançada
+- **Tipos de item:** ao criar um segredo escolha *Login, Cartão, Identidade, Chave SSH, Licença ou Nota segura*. Cada tipo vem com campos prontos (usuário, URL, validade…), e você pode criar campos próprios (ocultos ou não). **Detalhes** abre o editor de tipo, etiquetas, campos, TOTP, prazos e anexos.
+- **Favoritos e etiquetas:** ⭐ marca favoritos (aparecem primeiro); etiquetas ajudam a filtrar (o filtro busca também por etiqueta e tipo).
+- **Código de 2 etapas (TOTP):** cole a chave do app autenticador (ou o link `otpauth://`) no item; o código de 6 dígitos aparece com contagem regressiva. CLI: `ferrolho totp PROJETO NOME`.
+- **Anexos:** até 5 arquivos de 1 MiB por item (certificados, chaves…), guardados criptografados no cofre.
+- **Lixeira:** o que você apaga fica 30 dias em *Configurações → Lixeira* e pode ser restaurado (`ferrolho trash list|restore|purge|empty`).
+- **Saúde do cofre:** *Configurações → Saúde do cofre* (ou `ferrolho health`) lista senhas fracas, repetidas, antigas e itens expirando, sem mostrar valores. **Lembrete de troca:** defina "trocar a cada N dias" e/ou uma data de expiração no item. Opcional: *Verificar vazamentos* consulta o Have I Been Pwned enviando apenas 5 caracteres do hash (só roda quando você clica).
+- **Importar de outro gerenciador:** Bitwarden (JSON ou CSV), 1Password, Chrome/Edge/Brave, LastPass e KeePass (CSV): `ferrolho import-from ARQUIVO` ou *Configurações → Importar*. Duplicados são ignorados. **Apague o arquivo exportado depois: ele tem senhas em texto puro.**
+- **Vários cofres:** *Configurações → Cofres* alterna entre arquivos `.db` da pasta `~/.ferrolho/` e cria novos.
+- **Arquivo-chave (segundo fator):** além da senha, o cofre só abre com um arquivo. Ative em *Configurações → Segurança* (ou na criação do cofre); CLI: `ferrolho keyfile new ARQ`, `ferrolho keyfile enable ARQ`, e use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos. Guarde cópias separadas do cofre.
+- **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3 CHAVE`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine PARTE…`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados.
+- **Backups automáticos:** cópias criptografadas em `~/.ferrolho/backups/` (a cada 24 h, mantendo as 10 últimas; ajustável). *Verificar* prova que um backup abre com a senha. CLI: `ferrolho backup now|list|verify ARQ`.
+- **Área de transferência:** escolha em *Configurações* após quantos segundos limpar (10/30/60/nunca).
 
 ## Segurança
 Resumo (detalhes e limites em [SECURITY.md](SECURITY.md)):
@@ -255,6 +643,7 @@ internal/render/       cliente da API do Render
 internal/renderimport/ organização/importação dos serviços do Render
 internal/touchid/      Touch ID + Keychain (macOS; stub nas outras plataformas)
 assets/                ícone do projeto
+scripts/package.sh     gera os pacotes de macOS/Windows/Linux em dist/
 ```
 A interface é JavaScript puro, sem build nem CDN (a política de segurança do servidor proíbe scripts e estilos inline e recursos externos). Contribuições são bem-vindas: abra uma issue descrevendo a ideia antes de um PR grande.
 

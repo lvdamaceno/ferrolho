@@ -3,15 +3,24 @@
 # Ferrolho
 
 **A local, encrypted, open-source vault for environment variables, keys and secrets.**
-Everything stays **on your machine** (nothing goes to the cloud), with a **browser UI** and a **command line**, in a single dependency-free program. Built to manage the environment variables of many [Render](https://render.com) services without spreadsheets, scattered `.env` files or passwords in chat — but it works as a vault for any project.
+Everything stays **on your machine** (nothing goes to the cloud), with a **browser UI** and a **command line**, in a single dependency-free program. Built to manage the environment variables of many hosting services ([Render](https://render.com), Vercel, Netlify, Heroku, Railway and more) without spreadsheets, scattered `.env` files or passwords in chat — and as a full password manager too (logins, cards, SSH keys, 2-step codes).
 
 > 🇧🇷 Versão em português: [README.md](README.md)
+
+<p align="center"><img src="docs/screenshots/en-home.jpg" alt="Ferrolho home screen with project cards" width="860"></p>
+
+<p align="center">
+<img src="docs/screenshots/en-project.jpg" alt="Variables of an environment" width="420">
+<img src="docs/screenshots/en-secrets.jpg" alt="Secrets with types, tags and 2-step codes" width="420">
+</p>
 
 ---
 
 ## Contents
 - [Who it's for](#who-its-for) · [Features](#features) · [Install](#install) · [Getting started](#getting-started)
-- [Web UI guide](#web-ui-guide) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
+- [Step-by-step CLI guide](#step-by-step-cli-guide)
+- [Interface guide (with pictures)](#interface-guide-with-pictures) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
+- [Hosting connectors](#hosting-connectors) · [Send and receive secrets securely](#send-and-receive-secrets-securely) · [Organization and advanced security](#organization-and-advanced-security)
 - [Touch ID (macOS)](#touch-id-macos) · [Where data lives, backup & restore](#where-data-lives-backup--restore)
 - [Security](#security) · [Troubleshooting](#troubleshooting) · [Development](#development) · [License](#license)
 
@@ -22,16 +31,32 @@ Everything stays **on your machine** (nothing goes to the cloud), with a **brows
 ## Features
 - 🔐 **Strong encryption:** Argon2id + XChaCha20-Poly1305. Even project and variable *names* are encrypted in the file.
 - 🏠 **100% local:** no account, no server, no telemetry. The UI only listens on `127.0.0.1`.
-- 🗂 **Tree organization:** Workspace → Project → Environment (or service) → variables; plus per-project "Secrets & notes" (tokens, SSH/PEM keys, multi-line notes).
+- 🗂 **Projects as cards:** a home screen with one card per project, grouped by workspace; inside a project, tabs per environment/service and "Secrets & notes".
 - 🕘 **Version history** for every value, with restore.
 - 🔎 **Global search** with `⌘K` / `Ctrl+K`.
-- ☁️ **Render integration:** import all services at once (grouped like the Render dashboard), diff, pull and push variables, with multiple keys (one per workspace).
+- ☁️ **Hosting connectors (you choose which to enable):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. Import everything in one click, diff, pull and push variables.
+- 🔑 **Item types:** login, card, identity, SSH key, license and secure note, with custom fields, **tags**, **favorites**, **attachments** and **2-step codes (TOTP)**.
+- 🩺 **Vault health:** weak, reused, old and expiring passwords; breach check (Have I Been Pwned) only when you ask; rotation reminders.
+- 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass.
+- 🗑 **Trash** (30 days), **automatic backups** with verification and **multiple vaults**.
+- 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, lock on screen lock, configurable clipboard clearing.
+- 📨 **Send and receive encrypted secrets** (to exchange with your team without pasting them into WhatsApp).
 - 👆 Optional **Touch ID** on macOS.
+- 📖 **In-app guide** (interface with pictures, and command line).
 - 🧾 **Audit log** of reads and changes (never stores values).
 - 🌗 Light/dark theme and **Portuguese + English** UI.
+- 🖥 **Desktop app** for macOS, Windows and Linux (double-click), plus the CLI.
 - 📦 **Single binary**, no runtime dependencies.
 
 ## Install
+
+### Ready-made app (no compiling)
+Build the packages with `./scripts/package.sh <version>` (output in `dist/`) or download them from *Releases*:
+- **macOS:** `Ferrolho-<v>-macos.zip` → drag `Ferrolho.app` to *Applications* and double-click (universal: Apple Silicon and Intel). First time: right-click → *Open* (the app is not signed yet, see issue #1).
+- **Windows:** `ferrolho-<v>-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
+- **Linux:** `ferrolho-<v>-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
+
+The app opens the UI in your browser and reuses an already-running instance. To quit: *Settings → Quit Ferrolho* (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 
 ### Requirements
 - [Go](https://go.dev/dl/) **1.26 or newer** (build only).
@@ -63,32 +88,129 @@ Opens your browser at a local address (`http://127.0.0.1:<port>`). On first run 
 
 Prefer the terminal? `ferrolho init` creates the vault and asks for the password. The vault lives at `~/.ferrolho/vault.db`.
 
-## Web UI guide
+## Interface guide (with pictures)
 
-### Sidebar
-- **Tree:** **workspace** folders (when coming from Render) containing **projects**, which contain **environments/services**. Each project also has **Secrets & notes**. Numbers on the right are counts; the green dot marks environments linked to a Render service.
-- **Search:** filters the tree. To search *everything* (including variable names) use **⌘K** (Mac) or **Ctrl+K**.
-- **New project (+)** and **Import from Render (⬇)** are next to the "Projects" title. Hover a project to see the **+** for a new environment.
-- **Footer:** Render, Audit log, Password generator, Theme, Language and Lock.
+The same guide is inside the app, under the **Guide** button in the top bar (*Interface* tab).
 
-### Variables of an environment
-- The table shows the **name**, **value (hidden)**, **last updated** and quick actions (👁 show/hide, copy).
-- **Copy** clears the clipboard automatically after 30 seconds.
-- Use the **Filter** box to find variables by name.
-- **New variable** opens an editor (*Generate* creates a strong random value). Multi-line values are supported.
-- The **⋯** menu has: Link to Render service, **Import .env**, **Export .env** and Delete environment.
+### 1. First access: creating and opening the vault
 
-### Details panel
-Click a variable to open the right-hand panel: value (show/copy), dates, version count and **History**, where each older version can be viewed, copied or **restored**. History appears only after you reveal the value.
+The first time you open Ferrolho you create the vault. The **master password** protects everything and **cannot be recovered** if forgotten (unless you create a recovery key, see section 10). Prefer a **long phrase**: the meter shows its strength and Ferrolho **refuses weak passwords**.
 
-### Secrets & notes
-Inside each project, store anything that isn't an environment variable: tokens, SSH keys, PEM certificates, dashboard passwords, notes. Works like variables (show, copy, history).
+<p align="center"><img src="docs/screenshots/en-setup.jpg" alt="Vault creation screen" width="820"></p>
 
-### Other
-- **Password generator:** length 8–64, with or without symbols.
-- **Audit log:** who/when read, changed, imported or pushed (never the values).
-- **Lock vault:** wipes the key from memory. It also locks itself after **10 minutes** idle.
-- **Theme & language:** the theme button cycles auto/light/dark; the language button switches Portuguese/English.
+Tick **Require a key file** for a second factor: besides the password, the vault only opens with a file that Ferrolho generates and downloads for you. Keep that file somewhere else.
+
+Next time you see the unlock screen. Type the password (and choose the key file, if any) or use **Touch ID** on a Mac. If you have more than one vault, pick which to open in the selector. **I forgot the password** leads to key recovery.
+
+<p align="center"><img src="docs/screenshots/en-unlock.jpg" alt="Unlock screen with key file and Touch ID" width="820"></p>
+
+> 💡 The vault **locks itself** after 10 minutes idle, and also when the Mac screen locks or the computer sleeps.
+
+### 2. Home: your projects as cards
+
+Each **project** is a card showing the number of environments, variables and secrets, with a green badge when there are environments **connected to a host**. Projects that come from Render or connectors are grouped by **workspace**.
+
+<p align="center"><img src="docs/screenshots/en-home.jpg" alt="Home screen with project cards" width="820"></p>
+
+At the top: **New project** creates an empty project, and **Import** brings in the services of every active connector (see section 6). The always-visible top bar leads to **Connectors, Share, Audit, Generator, Guide, Settings** and **Lock**. Search filters the cards; to search inside everything use **⌘K**.
+
+### 3. Inside a project
+
+Click a card. The **environments** (or services) and **Secrets & notes** are **tabs**; **New environment** sits to the right of the tabs. The breadcrumb at the top (*Projects › Workspace › Project*) goes back home.
+
+<p align="center"><img src="docs/screenshots/en-project.jpg" alt="List of an environment's variables with the details panel" width="820"></p>
+
+Each row shows the **name**, the **hidden value** and when it changed. 👁 shows or hides the value, and the copy icon copies it (the clipboard is cleared after the time set in Settings). **Filter** searches by name. **New variable** opens the editor, with a *Generate* button for a strong value; multi-line values are accepted.
+
+The environment's **⋯** menu has: link to a host, import `.env`, export `.env` and delete. When the environment is linked to a host, **View differences**, **Update from host** and **Push to host** appear.
+
+### 4. Details panel and history
+
+Clicking a row opens the panel on the right: the value (show/copy), the **type**, dates and number of versions. After showing the value the **History** appears, where each old version can be viewed, copied or **restored**. ✏️ edits and the bin deletes (the item goes to the Trash for 30 days).
+
+> 💡 Showing a sensitive value may ask for your password again, even with the vault open. It protects against someone sitting at an unlocked computer.
+
+### 5. Secrets & notes: types, tags, 2-step codes and attachments
+
+**Secrets & notes** holds everything that is not an environment variable. Each item has a **type**: Login, Card, Identity, SSH key, License or Secure note. Each type comes with ready-made fields (username, URL, expiry…), and you can add your own, including **hidden fields**.
+
+<p align="center"><img src="docs/screenshots/en-secrets.jpg" alt="Secrets with types, favorites, tags, fields and 2-step code" width="820"></p>
+
+⭐ **Favorites** stay at the top of the list. **Tags** (e.g. *finance*, *infra*) help filtering; the Filter box also searches tags and type. An orange **!** warns that the item is due for change or about to expire.
+
+To edit all this, click **Details** in the panel:
+
+<p align="center"><img src="docs/screenshots/en-edit.jpg" alt="Item details editor" width="820"></p>
+
+Here you choose the **type** and **tags**, mark it as a **favorite**, edit the **fields**, paste the authenticator key in **TOTP** (the 6-digit code shows in the panel with a countdown), set **Remind to change every N days** and an **expiry** date. **Attachments** (up to 5 files of 1 MiB per item) are added in the details panel.
+
+### 6. Hosting connectors and importing
+
+In **Connectors** you choose which platforms Ferrolho may access: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. A **disabled connector never connects**. To enable one, open its card, create the token on the platform (the button takes you there) and paste it into Ferrolho; the token stays **inside the vault**, encrypted.
+
+<p align="center"><img src="docs/screenshots/en-conn.jpg" alt="Connectors screen" width="820"></p>
+
+With the account added you can **list services** and **import everything** (except Fly.io and GitHub Actions, which only accept sending). To link an environment to a service, use the environment's **⋯** menu. Then the cycle is always the same: **View differences** (key names only), **Update** (bring into the vault) and **Push** (send to the service; on the newer connectors it only adds and changes, on Render it replaces everything).
+
+The **Import** button on the home screen imports from every active connector at once:
+
+<p align="center"><img src="docs/screenshots/en-import.jpg" alt="Import from active connectors" width="820"></p>
+
+There is also importing from **other managers** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) under **Settings → Import from another manager**: pick the format (or let it detect), paste or choose the file and name the project for items without a folder. Duplicates are skipped. Delete the exported file afterwards: it holds plain-text passwords.
+
+### 7. Sending and receiving secrets safely
+
+To exchange a secret without exposing it on WhatsApp or email, click **Share** in the top bar. The secret travels **encrypted inside a file** that only the recipient can open.
+
+<p align="center"><img src="docs/screenshots/en-share.jpg" alt="Send and receive secrets" width="820"></p>
+
+**To receive:** copy your **address** (`ferrolho1…`, can go over WhatsApp) and send it to the sender. When the file arrives, paste its content (or choose the file), name the project and click Receive.
+
+**To send:** paste the recipient's address, give a name and the value, and download or copy the encrypted file. You do not even need a vault to send, and you can add a note.
+
+### 8. Vault health and reminders
+
+Under **Settings → Vault health** Ferrolho lists, **without showing values**, the **weak** passwords, those **reused** across items, the **old** ones (not changed for a long time) and items **expiring**. Clicking an item takes you to it.
+
+<p align="center"><img src="docs/screenshots/en-health.jpg" alt="Vault health report" width="820"></p>
+
+**Check for breaches** queries Have I Been Pwned. Only the first 5 characters of each password hash leave the computer, and the check runs only when you click. It tests **Login** items.
+
+### 9. Trash and backups
+
+Everything you delete goes to the **Trash** for 30 days. Under **Settings → Trash** you can **restore**, delete permanently or empty it.
+
+<p align="center"><img src="docs/screenshots/en-trash.jpg" alt="Trash" width="820"></p>
+
+**Automatic backups** are encrypted copies of the vault in `~/.ferrolho/backups` with rotation (by default every 24 h, keeping the last 10; adjustable). **Back up now** makes one immediately and **Verify** proves a backup opens with the password, changing nothing.
+
+<p align="center"><img src="docs/screenshots/en-backups.jpg" alt="Backups" width="820"></p>
+
+### 10. Settings, security and multiple vaults
+
+<p align="center"><img src="docs/screenshots/en-settings.jpg" alt="Settings screen" width="820"></p>
+
+**Appearance:** theme (auto, light, dark) and language (Portuguese/English). **Clipboard:** after how many seconds to clear what you copied (10, 30, 60 or never).
+
+**Vaults:** switch between vaults (`.db` files in `~/.ferrolho/`) or create a new one by giving it a name.
+
+**Security:** enable or disable the **key file** (second factor) and manage the **recovery key**: a long key (`FRK1-…`) shown **only once** for you to print and keep away from the computer. If you lose the password or key file, it reopens the vault (*I forgot the password* on the unlock screen). It can also be **split among trusted people**: out of N shares, any K recover the vault.
+
+> 💡 Without the password, the key file and the recovery key, nobody can open the vault, not even us. Keep at least one of the alternatives safe.
+
+### 11. Global search, generator and audit
+
+**⌘K** (Mac) or **Ctrl+K** opens global search: projects, environments and variable names. Arrows navigate and Enter opens.
+
+<p align="center"><img src="docs/screenshots/en-palette.jpg" alt="Global search" width="820"></p>
+
+The **Generator** creates strong passwords (length 8 to 64, with or without symbols) and copies with one click.
+
+<p align="center"><img src="docs/screenshots/en-generator.jpg" alt="Password generator" width="820"></p>
+
+The **Audit** shows who did what and when: reads, changes, imports and sends. **It never records values.**
+
+<p align="center"><img src="docs/screenshots/en-audit.jpg" alt="Audit log" width="820"></p>
 
 ## CLI guide
 
@@ -113,6 +235,9 @@ ferrolho [--vault PATH] <command> [arguments]
 | `gen [LENGTH] [--no-symbols]` | Generate a strong password |
 | `passwd` | Change the master password |
 | `backup FILE` | Copy the vault (already encrypted) |
+| `share address` | Show your receiving address |
+| `send --to ADDRESS [--name N] [--note T] [--out FILE]` | Create a file only the address owner can open (no vault needed) |
+| `receive FILE PROJECT [--env ENV] [--name N]` | Open a received file and store it in the vault |
 | `audit` | Show the action history |
 | `touchid on\|off\|status` | Touch ID (macOS) |
 | `render …` | Render integration (below) |
@@ -135,6 +260,210 @@ ferrolho gen 32 --no-symbols
 ```
 
 > 💡 Avoid passing sensitive values as arguments (`ferrolho set TARGET KEY value`): they end up in your shell history. Omit the value (hidden prompt) or use `-` with stdin.
+
+## Step-by-step CLI guide
+
+This guide explains the command line from scratch, with examples. It is also inside the app, under the **Guide** button in the top bar (*Command line* tab).
+
+### 1. Before you start
+
+Ferrolho has two ways to use the **same vault**: the interface (`ferrolho ui` or the app) and the command line (CLI). Whatever you save in one shows up in the other.
+
+**Opening a terminal:** on a Mac, the *Terminal* app; on Windows, *PowerShell*; on Linux, your distribution's terminal. You type the commands below there and press Enter. If `ferrolho` is not found, run it from the folder where it lives (`./ferrolho` on Mac/Linux, `.\ferrolho.exe` on Windows) or see *Use it from anywhere* under installation.
+
+**A command always looks like:** `ferrolho COMMAND ARGUMENTS`. Many commands take a **TARGET**, which is `project/environment` (e.g. `myapp/production`). If you give only the project, the environment is `default`.
+
+**Master password:** asked in the terminal on every command (or Touch ID, if enabled). What you type does not appear on screen, which is normal. For safety there is no environment variable holding the password.
+
+**A different vault:** put `--vault PATH` before the command, or set `FERROLHO_VAULT`. The default vault is `~/.ferrolho/vault.db`.
+
+```bash
+ferrolho --vault ~/work.db ls
+```
+
+### 2. First steps in 2 minutes
+
+1. Create the vault (first time only). It asks for and confirms the master password:
+
+```bash
+ferrolho init
+```
+
+2. Store your first variable. With no value in the command, Ferrolho asks for it without echoing:
+
+```bash
+ferrolho set myapp/production DATABASE_URL
+```
+
+3. Read it back and list things:
+
+```bash
+ferrolho get myapp/production DATABASE_URL
+ferrolho ls                      # projects
+ferrolho ls myapp                # environments of the project
+ferrolho ls myapp/production     # variables (values hidden)
+```
+
+4. Prefer the interface? `ferrolho ui` opens it in the browser (or use the double-click app).
+
+### 3. Everyday variables
+
+| Command | What it does |
+|---|---|
+| `set TARGET KEY [VALUE]` | Create or update. Without VALUE it asks hidden; `-` reads from standard input |
+| `get TARGET KEY` | Print the value |
+| `ls [TARGET\|PROJECT]` | List projects, environments or variables. `--show` reveals values; `--json` is for scripts |
+| `rm TARGET KEY` | Remove a variable (goes to the trash) |
+| `rmenv TARGET` | Remove an environment, or the whole project if only PROJECT; asks to confirm |
+
+```bash
+ferrolho set shop/staging API_KEY            # asks for the value, hidden
+ferrolho ls shop/staging --show              # check the values
+ferrolho rm shop/staging API_KEY
+```
+
+> 💡 Avoid typing the value in the command (`ferrolho set TARGET KEY secret`): it is kept in your terminal history. Omit the value or use `-` with standard input.
+
+### 4. Using the variables in your programs
+
+**`run`** starts a program already carrying the environment's variables, **without writing any `.env` file to disk**. It is the safest way to use them:
+
+```bash
+ferrolho run myapp/production -- npm start
+ferrolho run myapp/production -- python manage.py migrate
+```
+
+Everything after `--` is the command to run. If you already have a `.env`, import it once and then delete the file:
+
+```bash
+ferrolho import myapp/production .env
+ferrolho export myapp/production > .env        # writes .env (careful: plain text)
+ferrolho export myapp/production --json        # JSON, good for scripts
+```
+
+In scripts, standard input avoids exposing the value:
+
+```bash
+echo "$TOKEN" | ferrolho set myapp/production API_TOKEN -
+ferrolho export myapp/production --json | jq 'keys'
+```
+
+> 💡 Commands need the master password, so fully unattended scripts (nobody typing) are intentionally unsupported: that is what keeps the vault safe.
+
+### 5. Free-form secrets: tokens, keys and notes
+
+For things that are not "environment variables" (SSH keys, certificates, tokens, multi-line notes) use `secret`, which is per **project**:
+
+```bash
+ferrolho secret set myapp deploy-key - < ~/.ssh/id_ed25519   # read from a file
+ferrolho secret get myapp deploy-key
+ferrolho secret ls myapp
+ferrolho secret rm myapp deploy-key
+```
+
+For items with fields (login, card…), attachments and 2-step codes use the interface. On the CLI, the 2-step code comes from `ferrolho totp PROJECT NAME`.
+
+### 6. Generating passwords and changing the master password
+
+```bash
+ferrolho gen                 # strong 24-character password
+ferrolho gen 32 --no-symbols   # 32 characters, letters and digits only
+ferrolho passwd                # change the master password
+```
+
+The new master password must be strong (Ferrolho refuses weak ones).
+
+### 7. Render and hosting connectors
+
+Store the platform token once; it lives **inside the vault**, encrypted:
+
+```bash
+ferrolho render key "My Workspace"       # paste the Render API key
+ferrolho render import-all                 # bring in every service (does not change Render)
+```
+
+```bash
+ferrolho connector list                  # Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io, GitHub Actions
+ferrolho connector token vercel "My account"
+ferrolho connector services vercel
+ferrolho connector link myapp/production vercel my-site
+```
+
+Once an environment is linked to a service the cycle is always the same: **compare**, **pull** or **push**:
+
+```bash
+ferrolho render diff myapp/production     # key names only, never values
+ferrolho render pull myapp/production     # Render → vault
+ferrolho render push myapp/production     # vault → Render (REPLACES the service's variables)
+ferrolho connector push myapp/production  # only adds and changes, never deletes
+```
+
+> 💡 Always run `diff` before `push`. On Render `push` replaces everything there; other connectors only add and change.
+
+### 8. Sending and receiving secrets safely
+
+To ask for or send a secret without exposing it on WhatsApp or email, it travels **encrypted inside a file** that only the recipient can open:
+
+**The recipient** shows their own address and sends it (the address is public and can go over WhatsApp):
+
+```bash
+ferrolho share address        # prints something like ferrolho1abc…
+```
+
+**The sender** creates the file for that address (no vault needed) and sends the file:
+
+```bash
+ferrolho send --to ferrolho1abc… --name BANK_PASSWORD --note "for Ana" --out secret.ferrolho
+```
+
+**The recipient** opens the file and stores it in the vault:
+
+```bash
+ferrolho receive secret.ferrolho myapp --name BANK_PASSWORD
+```
+
+### 9. Extra security
+
+| Command | What it does |
+|---|---|
+| `keyfile new FILE \| enable FILE \| disable` | Key file: a second factor besides the password. Afterwards use `--keyfile FILE` (or `FERROLHO_KEYFILE`) on commands |
+| `recovery create \| remove` | Recovery key to print and keep away from the computer |
+| `recovery split N K KEY` | Split the key into N shares; any K recover the vault |
+| `recover \| recovery-combine SHARE…` | Regain access (with the key or K shares) and set a new password |
+| `touchid on\|off\|status` | Unlock with Touch ID (macOS) |
+| `trash list\|restore ID\|purge ID\|empty` | Trash: deleted items stay 30 days |
+| `health` | Weak, reused, old and expiring passwords (values never shown) |
+| `audit` | Action history (never records values) |
+
+> 💡 Keep the recovery key away from the computer. Without the password, the key file and the recovery key, nobody can open the vault, not even us.
+
+### 10. Backups and importing from other managers
+
+```bash
+ferrolho backup ~/Dropbox/vault.bak          # copy (already encrypted) wherever you like
+ferrolho backup now                         # backup into ~/.ferrolho/backups
+ferrolho backup list
+ferrolho backup verify ~/Dropbox/vault.bak  # proves it opens with the password
+```
+
+```bash
+ferrolho import-from bitwarden.json --project Imported
+ferrolho import-from --format csv passwords.csv
+```
+
+> 💡 After importing, delete the exported file: it holds the passwords in plain text.
+
+### 11. Common problems
+
+| Command | What it does |
+|---|---|
+| `command not found: ferrolho` | The program is not on your PATH. Run it from its folder (`./ferrolho`) or copy it to a PATH folder |
+| `wrong password` | Type slowly (nothing shows on screen). Many attempts in a row trigger a wait |
+| `asks for a key file` | The vault requires the second factor: `ferrolho --keyfile FILE command` |
+| `vault not found` | Run `ferrolho init`, or point to the right vault with `--vault` |
+| `I deleted by mistake` | `ferrolho trash list` then `ferrolho trash restore ID` (30 days) |
+
+To see every command at any time: `ferrolho help`.
 
 ## Render integration
 
@@ -177,6 +506,49 @@ In the UI these are the **View differences**, **Update from Render** and **Push 
 
 More: `ferrolho render keys` (list labels) and `ferrolho render key-rm LABEL`.
 
+## Hosting connectors
+Besides Render, Ferrolho connects to other platforms. **You choose which ones to enable**: a disabled connector never makes a network connection. Open **Connectors** in the sidebar (or run `ferrolho connector list`).
+
+| Connector | Import (read) | Push | Notes |
+|---|---|---|---|
+| Render | ✔ | ✔ (replaces all, with diff) | workspaces and projects |
+| Vercel | ✔ | ✔ | production and preview; *sensitive* variables cannot be read |
+| Netlify | ✔ | ✔ | per site; secret ones cannot be read |
+| Heroku | ✔ | ✔ | config vars |
+| Railway | ✔ | ✔ | per project, environment and service |
+| DigitalOcean App Platform | ✔ | ✔ | app and components; SECRET cannot be read; pushing triggers a deploy |
+| Cloudflare Pages | ✔ | ✔ | production and preview (not Workers) |
+| Fly.io | ✘ | ✔ | Fly never returns secrets |
+| GitHub Actions | ✘ | ✔ | secrets are sent already encrypted (libsodium) |
+
+**UI:** Connectors → *Configure* → open the link to create the token, paste it (with a label, e.g. "Company") → **Import all**. Each account/team can have its own token. To sync an existing environment: menu **⋯ → Link to service**, then **View differences / Update / Push**.
+
+**CLI:**
+```bash
+ferrolho connector token vercel Company      # stores the token (hidden) and enables the connector
+ferrolho connector services vercel
+ferrolho connector import-all vercel
+ferrolho connector link myapp/production vercel "Company/site"
+ferrolho connector diff myapp/production
+ferrolho connector push myapp/production
+ferrolho connector disable vercel
+```
+> When pushing, connectors **only add and update** variables: nothing is deleted on the platform (unlike Render, which replaces everything). Tokens live inside the encrypted vault. Create tokens with the **least scope possible** and an expiry date.
+
+## Send and receive secrets securely
+To exchange a password or key with someone **without leaving it exposed on WhatsApp**, Ferrolho uses public-key encryption (like an open padlock):
+
+1. **The receiver** (you) gets the **receiving address**: in the UI, the share icon (⬆) in the sidebar → *My address*; on the CLI, `ferrolho share address`. It looks like `ferrolho1yus4bj…`. You can send it over any channel: it can only **lock**, never unlock. The secret key stays inside your vault.
+2. **The sender** creates the encrypted file:
+   - UI: *Send a secret* → paste the address, type the secret → **Encrypt** → copy the text or download the `.ferrolho` file;
+   - CLI (no vault needed): `ferrolho send --to ferrolho1… --name "db key" --out secret.ferrolho` (the secret is typed hidden, or piped in).
+3. The file (or text) goes over WhatsApp. Anyone intercepting it cannot read it.
+4. **You** open it: UI → *Receive a secret* (paste the text or choose the file, set the project); CLI: `ferrolho receive secret.ferrolho MyProject` (use `--env production` to store it as a variable).
+
+**Verify the recipient:** each address has a short *fingerprint* (e.g. `RG6C-2WB5`). Confirm by voice or another channel that the address really belongs to the person, so nobody swaps it on the way. Only the address owner can open the file; any modification is detected. Technical: X25519 + HKDF-SHA256 + XChaCha20-Poly1305, with an ephemeral key per message.
+
+> After saving it in Ferrolho, delete the message from WhatsApp.
+
 ## Touch ID (macOS)
 ```bash
 ferrolho touchid on       # confirm the master password once; it is stored in the Keychain
@@ -196,6 +568,20 @@ Ferrolho isn't signed by Apple, so **after rebuilding**, macOS may ask for your 
 - **Change master password:** `ferrolho passwd`.
 - **Forgot the password?** There is no recovery. Without the password the data is unrecoverable (that is how the vault protects you).
 - **Never commit `vault.db` or backups to repositories** — the project's `.gitignore` already ignores them.
+
+## Organization and advanced security
+- **Item types:** when creating a secret pick *Login, Card, Identity, SSH key, License or Secure note*. Each type comes with ready-made fields (username, URL, expiry…), and you can add your own (hidden or not). **Details** opens the editor for type, tags, fields, TOTP, deadlines and attachments.
+- **Favorites and tags:** ⭐ marks favorites (listed first); tags help filtering (the filter also searches tags and type).
+- **2-step codes (TOTP):** paste the authenticator key (or the `otpauth://` link) in the item; the 6-digit code shows with a countdown. CLI: `ferrolho totp PROJECT NAME`.
+- **Attachments:** up to 5 files of 1 MiB per item (certificates, keys…), stored encrypted in the vault.
+- **Trash:** anything you delete stays 30 days in *Settings → Trash* and can be restored (`ferrolho trash list|restore|purge|empty`).
+- **Vault health:** *Settings → Vault health* (or `ferrolho health`) lists weak, reused and old passwords and expiring items, never showing values. **Rotation reminders:** set "change every N days" and/or an expiry date on the item. Optional: *Check for breaches* queries Have I Been Pwned sending only 5 hash characters (runs only when you click).
+- **Import from other managers:** Bitwarden (JSON or CSV), 1Password, Chrome/Edge/Brave, LastPass and KeePass (CSV): `ferrolho import-from FILE` or *Settings → Import*. Duplicates are skipped. **Delete the exported file afterwards: it holds plain-text passwords.**
+- **Multiple vaults:** *Settings → Vaults* switches between `.db` files in `~/.ferrolho/` and creates new ones.
+- **Key file (second factor):** besides the password, the vault only opens with a file. Enable it in *Settings → Security* (or when creating the vault); CLI: `ferrolho keyfile new FILE`, `ferrolho keyfile enable FILE`, and pass `--keyfile FILE` (or `FERROLHO_KEYFILE`) to commands. Keep separate copies.
+- **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3 KEY`: 5 shares, any 3 recover; `ferrolho recovery-combine SHARE…`). Without the password, key file and recovery key, the data cannot be recovered.
+- **Automatic backups:** encrypted copies in `~/.ferrolho/backups/` (every 24 h, keeping the last 10; adjustable). *Verify* proves a backup opens with the password. CLI: `ferrolho backup now|list|verify FILE`.
+- **Clipboard:** choose in *Settings* after how many seconds to clear it (10/30/60/never).
 
 ## Security
 Summary (details and limits in [SECURITY.md](SECURITY.md)):
@@ -237,6 +623,7 @@ internal/render/       Render API client
 internal/renderimport/ organizing/importing Render services
 internal/touchid/      Touch ID + Keychain (macOS; stub elsewhere)
 assets/                project icon
+scripts/package.sh     builds macOS/Windows/Linux packages into dist/
 ```
 The UI is plain JavaScript with no build step or CDN (the server's security policy forbids inline scripts/styles and external resources). Contributions are welcome: open an issue describing the idea before a large PR.
 

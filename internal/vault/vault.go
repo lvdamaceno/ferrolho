@@ -10,6 +10,7 @@ package vault
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -27,6 +28,8 @@ var (
 	ErrWrongPassword = errors.New("senha mestra incorreta (ou cofre corrompido)")
 	ErrLocked        = errors.New("cofre travado")
 	ErrExists        = errors.New("já existe um cofre neste caminho")
+	ErrKeyFile       = errors.New("este cofre exige o arquivo-chave além da senha")
+	ErrNoRecovery    = errors.New("este cofre não tem chave de recuperação")
 )
 
 // KDFParams are the Argon2id cost parameters stored in the vault header.
@@ -44,8 +47,10 @@ type fileFormat struct {
 	KDF        string    `json:"kdf"`
 	Params     KDFParams `json:"params"`
 	Salt       []byte    `json:"salt"`
-	WrappedKey []byte    `json:"wrapped_key"` // nonce || ciphertext of the DEK
-	Data       []byte    `json:"data"`        // nonce || ciphertext of Data JSON
+	WrappedKey []byte    `json:"wrapped_key"`        // nonce || ciphertext of the DEK
+	Data       []byte    `json:"data"`               // nonce || ciphertext of Data JSON
+	KeyFile    bool      `json:"keyfile,omitempty"`  // the KEK also depends on a key file
+	Recovery   []byte    `json:"recovery,omitempty"` // DEK wrapped by the recovery key
 }
 
 // Vault is an open (unlocked) vault. All exported methods are goroutine-safe.
@@ -54,6 +59,7 @@ type Vault struct {
 	path string
 	hdr  fileFormat
 	dek  []byte
+	kf   []byte // sha256 of the key file this vault was opened with (nil if none)
 	data Data
 }
 
@@ -63,8 +69,42 @@ func Exists(path string) bool {
 	return err == nil
 }
 
-func deriveKEK(password string, salt []byte, p KDFParams) []byte {
-	return argon2.IDKey([]byte(password), salt, p.Time, p.MemoryKiB, p.Threads, chacha20poly1305.KeySize)
+func deriveKEK(password string, kf []byte, salt []byte, p KDFParams) []byte {
+	in := []byte(password)
+	if len(kf) > 0 {
+		in = append(append(in, 0), kf...)
+	}
+	defer wipe(in)
+	return argon2.IDKey(in, salt, p.Time, p.MemoryKiB, p.Threads, chacha20poly1305.KeySize)
+}
+
+// KeyFileHash condenses key file contents into the value mixed into the KEK.
+func KeyFileHash(content []byte) []byte {
+	if len(content) == 0 {
+		return nil
+	}
+	h := sha256.Sum256(content)
+	return h[:]
+}
+
+// NewKeyFile returns 64 random bytes suitable as a key file.
+func NewKeyFile() ([]byte, error) {
+	b := make([]byte, 64)
+	_, err := rand.Read(b)
+	return b, err
+}
+
+// NeedsKeyFile reports whether the vault at path requires a key file (no password needed).
+func NeedsKeyFile(path string) (bool, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	var h fileFormat
+	if err := json.Unmarshal(raw, &h); err != nil {
+		return false, err
+	}
+	return h.KeyFile, nil
 }
 
 func seal(key, plaintext, aad []byte) ([]byte, error) {
@@ -92,7 +132,11 @@ func open(key, blob, aad []byte) ([]byte, error) {
 
 // aad binds ciphertexts to the header parameters and their purpose.
 func (h *fileFormat) aad(purpose string) []byte {
-	return []byte(fmt.Sprintf("ferrolho/v%d/%s/%s/%d/%d/%d", h.Version, purpose, h.KDF, h.Params.Time, h.Params.MemoryKiB, h.Params.Threads))
+	suffix := ""
+	if h.KeyFile && purpose == "dek" { // only the password-wrapped copy depends on the key file
+		suffix = "/kf"
+	}
+	return []byte(fmt.Sprintf("ferrolho/v%d/%s/%s/%d/%d/%d%s", h.Version, purpose, h.KDF, h.Params.Time, h.Params.MemoryKiB, h.Params.Threads, suffix))
 }
 
 func wipe(b []byte) {
@@ -103,6 +147,11 @@ func wipe(b []byte) {
 
 // Create makes a new vault protected by password. It fails if the file exists.
 func Create(path, password string, params KDFParams) (*Vault, error) {
+	return CreateWithKeyFile(path, password, nil, params)
+}
+
+// CreateWithKeyFile is Create with an optional key file (its contents) required to open the vault.
+func CreateWithKeyFile(path, password string, keyFile []byte, params KDFParams) (*Vault, error) {
 	if err := CheckPassword(password); err != nil {
 		return nil, err
 	}
@@ -112,8 +161,8 @@ func Create(path, password string, params KDFParams) (*Vault, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	v := &Vault{path: path, data: newData()}
-	v.hdr = fileFormat{Version: formatVersion, KDF: "argon2id", Params: params, Salt: make([]byte, 32)}
+	v := &Vault{path: path, data: newData(), kf: KeyFileHash(keyFile)}
+	v.hdr = fileFormat{Version: formatVersion, KDF: "argon2id", Params: params, Salt: make([]byte, 32), KeyFile: v.kf != nil}
 	v.dek = make([]byte, chacha20poly1305.KeySize)
 	if _, err := rand.Read(v.hdr.Salt); err != nil {
 		return nil, err
@@ -121,7 +170,7 @@ func Create(path, password string, params KDFParams) (*Vault, error) {
 	if _, err := rand.Read(v.dek); err != nil {
 		return nil, err
 	}
-	kek := deriveKEK(password, v.hdr.Salt, params)
+	kek := deriveKEK(password, v.kf, v.hdr.Salt, params)
 	defer wipe(kek)
 	wrapped, err := seal(kek, v.dek, v.hdr.aad("dek"))
 	if err != nil {
@@ -136,7 +185,10 @@ func Create(path, password string, params KDFParams) (*Vault, error) {
 }
 
 // Open unlocks an existing vault.
-func Open(path, password string) (*Vault, error) {
+func Open(path, password string) (*Vault, error) { return OpenWithKeyFile(path, password, nil) }
+
+// OpenWithKeyFile unlocks a vault that may require a key file (its contents).
+func OpenWithKeyFile(path, password string, keyFile []byte) (*Vault, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -152,12 +204,22 @@ func Open(path, password string) (*Vault, error) {
 	if p.Time < 1 || p.MemoryKiB < 8 || p.Threads < 1 || p.MemoryKiB > 4*1024*1024 {
 		return nil, errors.New("parâmetros de KDF inválidos")
 	}
-	kek := deriveKEK(password, v.hdr.Salt, p)
+	if v.hdr.KeyFile {
+		if len(keyFile) == 0 {
+			return nil, ErrKeyFile
+		}
+		v.kf = KeyFileHash(keyFile)
+	}
+	kek := deriveKEK(password, v.kf, v.hdr.Salt, p)
 	defer wipe(kek)
 	dek, err := open(kek, v.hdr.WrappedKey, v.hdr.aad("dek"))
 	if err != nil {
 		return nil, ErrWrongPassword
 	}
+	return v.finishOpen(dek)
+}
+
+func (v *Vault) finishOpen(dek []byte) (*Vault, error) {
 	v.dek = dek
 	plain, err := open(v.dek, v.hdr.Data, v.hdr.aad("data"))
 	if err != nil {
@@ -267,7 +329,7 @@ func (v *Vault) ChangePassword(newPassword string, params KDFParams) error {
 		v.hdr = old
 		return err
 	}
-	kek := deriveKEK(newPassword, v.hdr.Salt, params)
+	kek := deriveKEK(newPassword, v.kf, v.hdr.Salt, params)
 	defer wipe(kek)
 	wrapped, err := seal(kek, v.dek, v.hdr.aad("dek"))
 	if err != nil {
@@ -294,3 +356,47 @@ func (v *Vault) Lock() {
 
 // Path returns the vault file path.
 func (v *Vault) Path() string { return v.path }
+
+// SetKeyFile requires (keyFile != nil) or stops requiring (nil) a key file to
+// open the vault. The master password is needed to derive the new key.
+func (v *Vault) SetKeyFile(password string, keyFile []byte) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.dek == nil {
+		return ErrLocked
+	}
+	old, oldKF := v.hdr, v.kf
+	restore := func() { v.hdr, v.kf = old, oldKF }
+	v.kf = KeyFileHash(keyFile)
+	v.hdr.KeyFile = v.kf != nil
+	v.hdr.Salt = make([]byte, 32)
+	if _, err := rand.Read(v.hdr.Salt); err != nil {
+		restore()
+		return err
+	}
+	kek := deriveKEK(password, v.kf, v.hdr.Salt, v.hdr.Params)
+	defer wipe(kek)
+	wrapped, err := seal(kek, v.dek, v.hdr.aad("dek"))
+	if err != nil {
+		restore()
+		return err
+	}
+	v.hdr.WrappedKey = wrapped
+	if v.kf != nil {
+		v.data.addAudit("keyfile", "arquivo-chave ativado")
+	} else {
+		v.data.addAudit("keyfile", "arquivo-chave desativado")
+	}
+	if err := v.saveLocked(); err != nil {
+		restore()
+		return err
+	}
+	return nil
+}
+
+// HasKeyFile reports whether a key file is required.
+func (v *Vault) HasKeyFile() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.hdr.KeyFile
+}

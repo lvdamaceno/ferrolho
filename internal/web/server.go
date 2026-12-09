@@ -13,13 +13,18 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/lvdamaceno/ferrolho/internal/connector"
+	"github.com/lvdamaceno/ferrolho/internal/connimport"
 	"github.com/lvdamaceno/ferrolho/internal/render"
 	"github.com/lvdamaceno/ferrolho/internal/renderimport"
 	"github.com/lvdamaceno/ferrolho/internal/screenlock"
+	"github.com/lvdamaceno/ferrolho/internal/share"
 	"github.com/lvdamaceno/ferrolho/internal/touchid"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
 )
@@ -42,6 +47,12 @@ type Server struct {
 	fails    int
 	nextTry  time.Time
 	host     string // expected Host header
+
+	// AppMode is set when run as a desktop app: the UI offers "Quit" and the
+	// server exits after a long time without any request.
+	AppMode bool
+	Quit    func()
+	lastHit atomic.Int64 // unix seconds of the last request
 
 	// Reauth is how long a fresh password/Touch ID confirmation allows revealing
 	// values (0 disables the extra confirmation).
@@ -76,6 +87,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		t := time.NewTicker(2 * time.Second)
 		defer t.Stop()
 		last := time.Now().Round(0) // wall clock only: the monotonic clock pauses during sleep
+		lastBackup := time.Time{}
 		for {
 			select {
 			case <-ctx.Done():
@@ -86,10 +98,23 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 				now := time.Now().Round(0)
 				slept := now.Sub(last) > 20*time.Second // the Mac was asleep/suspended
 				last = now
+				if now.Sub(lastBackup) > 30*time.Minute {
+					lastBackup = now
+					s.mu.Lock()
+					cur := s.v
+					s.mu.Unlock()
+					if cur != nil {
+						_, _ = cur.BackupIfDue(now)
+					}
+				}
 				s.mu.Lock()
 				expired := s.v != nil && s.Idle > 0 && now.Sub(s.lastSeen.Round(0)) > s.Idle
 				open := s.v != nil
 				s.mu.Unlock()
+				if s.AppMode && s.Quit != nil && now.Unix()-s.lastHit.Load() > 2*3600 && s.lastHit.Load() > 0 {
+					s.lock()
+					s.Quit()
+				}
 				if open && (expired || slept || screenlock.Locked()) {
 					s.lock()
 				}
@@ -127,11 +152,32 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/unlock", s.unlock)
 	mux.HandleFunc("/api/unlock-touchid", s.unlockTouchID)
+	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" || !s.AppMode || s.Quit == nil {
+			jsonErr(w, 405, "indisponível")
+			return
+		}
+		writeJSON(w, map[string]bool{"ok": true})
+		go func() { time.Sleep(200 * time.Millisecond); s.Quit() }()
+	})
 	mux.HandleFunc("/api/lock", s.auth(func(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 		s.lock()
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
 	mux.HandleFunc("/api/reauth", s.auth(s.reauth))
+	mux.HandleFunc("/api/share/address", s.auth(s.shareAddress))
+	mux.HandleFunc("/api/share/send", s.auth(s.shareSend))
+	mux.HandleFunc("/api/share/receive", s.auth(s.shareReceive))
+	mux.HandleFunc("/api/connectors", s.auth(s.connectorsList))
+	mux.HandleFunc("/api/connectors/enable", s.auth(s.connectorEnable))
+	mux.HandleFunc("/api/connectors/account", s.auth(s.connectorAccount))
+	mux.HandleFunc("/api/connectors/services", s.auth(s.connectorServices))
+	mux.HandleFunc("/api/connectors/import-all", s.auth(s.connectorImportAll))
+	mux.HandleFunc("/api/connectors/link", s.auth(s.connectorLink))
+	mux.HandleFunc("/api/connectors/diff", s.auth(s.connectorDiff))
+	mux.HandleFunc("/api/connectors/pull", s.auth(s.connectorPull))
+	mux.HandleFunc("/api/connectors/push", s.auth(s.connectorPush))
+	s.registerExtras(mux)
 	mux.HandleFunc("/api/tree", s.auth(s.tree))
 	mux.HandleFunc("/api/reveal", s.auth(s.reveal))
 	mux.HandleFunc("/api/var", s.auth(s.varHandler))
@@ -155,6 +201,7 @@ func (s *Server) handler() http.Handler {
 // secure applies Host/Origin/CSRF checks and strict security headers.
 func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.lastHit.Store(time.Now().Unix())
 		h := w.Header()
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
@@ -220,7 +267,12 @@ func readJSON(r *http.Request, dst any) error {
 func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	writeJSON(w, map[string]bool{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path)})
+	kf := false
+	if vault.Exists(s.Path) {
+		kf, _ = vault.NeedsKeyFile(s.Path)
+	}
+	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "keyfile": kf,
+		"app": s.AppMode, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {
@@ -235,14 +287,17 @@ func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {
 }
 
 func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
-	var in struct{ Password string }
+	var in struct {
+		Password string
+		Keyfile  []byte
+	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	v, err := vault.Create(s.Path, in.Password, s.KDF)
+	v, err := vault.CreateWithKeyFile(s.Path, in.Password, in.Keyfile, s.KDF)
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
@@ -252,7 +307,10 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
-	var in struct{ Password string }
+	var in struct {
+		Password string
+		Keyfile  []byte
+	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
 		return
@@ -267,7 +325,11 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 		s.v.Lock()
 		s.v = nil
 	}
-	v, err := vault.Open(s.Path, in.Password)
+	v, err := vault.OpenWithKeyFile(s.Path, in.Password, in.Keyfile)
+	if errors.Is(err, vault.ErrKeyFile) { // not a guess: don't penalize
+		jsonErr(w, 401, err.Error())
+		return
+	}
 	if err != nil {
 		s.fails++
 		backoff := time.Duration(1<<min(s.fails, 6)) * time.Second // 2s .. 64s
@@ -285,6 +347,8 @@ func (s *Server) unlockTouchID(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 405, "método não permitido")
 		return
 	}
+	var tin struct{ Keyfile []byte }
+	_ = readJSON(r, &tin)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !touchid.Enabled(s.Path) {
@@ -304,7 +368,7 @@ func (s *Server) unlockTouchID(w http.ResponseWriter, r *http.Request) {
 		s.v.Lock()
 		s.v = nil
 	}
-	v, err := vault.Open(s.Path, pw)
+	v, err := vault.OpenWithKeyFile(s.Path, pw, tin.Keyfile)
 	if err != nil {
 		jsonErr(w, 401, err.Error()+" — rode: ferrolho touchid on")
 		return
@@ -317,15 +381,30 @@ type varInfo struct {
 	Key       string    `json:"key"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Versions  int       `json:"versions"`
+	Kind      string    `json:"kind,omitempty"`
+	Favorite  bool      `json:"favorite,omitempty"`
+	Tags      []string  `json:"tags,omitempty"`
+	TOTP      bool      `json:"totp,omitempty"`
+	Files     int       `json:"files,omitempty"`
+	Due       bool      `json:"due,omitempty"` // rotation overdue or expiring
+}
+
+func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
+	due := s.ExpiresAt != nil && s.ExpiresAt.Before(now.Add(14*24*time.Hour))
+	if s.RotateDays > 0 && now.Sub(s.UpdatedAt) >= time.Duration(s.RotateDays)*24*time.Hour {
+		due = true
+	}
+	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due}
 }
 
 func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	type envOut struct {
-		Name            string    `json:"name"`
-		RenderServiceID string    `json:"render_service_id"`
-		RenderWorkspace string    `json:"render_workspace"`
-		RenderKeyLabel  string    `json:"render_key_label"`
-		Vars            []varInfo `json:"vars"`
+		Name            string      `json:"name"`
+		RenderServiceID string      `json:"render_service_id"`
+		RenderWorkspace string      `json:"render_workspace"`
+		RenderKeyLabel  string      `json:"render_key_label"`
+		Link            *vault.Link `json:"link"`
+		Vars            []varInfo   `json:"vars"`
 	}
 	type projOut struct {
 		Name    string    `json:"name"`
@@ -334,6 +413,7 @@ func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 		Secrets []varInfo `json:"secrets"`
 	}
 	out := []projOut{}
+	now := time.Now()
 	_ = v.View(func(d *vault.Data) error {
 		for _, pn := range vault.SortedKeys(d.Projects) {
 			p := d.Projects[pn]
@@ -351,14 +431,14 @@ func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 			}
 			for _, en := range vault.SortedKeys(p.Envs) {
 				e := p.Envs[en]
-				eo := envOut{Name: en, RenderServiceID: e.RenderServiceID, RenderWorkspace: e.RenderWorkspace, RenderKeyLabel: e.RenderKeyLabel, Vars: []varInfo{}}
+				eo := envOut{Name: en, RenderServiceID: e.RenderServiceID, RenderWorkspace: e.RenderWorkspace, RenderKeyLabel: e.RenderKeyLabel, Link: e.Link, Vars: []varInfo{}}
 				for _, k := range vault.SortedKeys(e.Vars) {
-					eo.Vars = append(eo.Vars, varInfo{k, e.Vars[k].UpdatedAt, len(e.Vars[k].History) + 1})
+					eo.Vars = append(eo.Vars, infoOf(k, e.Vars[k], now))
 				}
 				po.Envs = append(po.Envs, eo)
 			}
 			for _, k := range vault.SortedKeys(p.Secrets) {
-				po.Secrets = append(po.Secrets, varInfo{k, p.Secrets[k].UpdatedAt, len(p.Secrets[k].History) + 1})
+				po.Secrets = append(po.Secrets, infoOf(k, p.Secrets[k], now))
 			}
 			out = append(out, po)
 		}
@@ -388,6 +468,7 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, _ *vault.Vault) 
 	var in struct {
 		Password string
 		Touchid  bool
+		Keyfile  []byte
 	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
@@ -412,7 +493,7 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, _ *vault.Vault) 
 			return
 		}
 	}
-	chk, err := vault.Open(s.Path, pw)
+	chk, err := vault.OpenWithKeyFile(s.Path, pw, in.Keyfile)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err != nil {
@@ -452,6 +533,10 @@ func (s *Server) reveal(w http.ResponseWriter, r *http.Request, v *vault.Vault) 
 			return err
 		}
 		sec = *p
+		sec.Attachments = nil
+		for _, a := range p.Attachments {
+			sec.Attachments = append(sec.Attachments, vault.Attachment{Name: a.Name}) // names only; download is separate
+		}
 		return nil
 	})
 	if err != nil {
@@ -866,4 +951,248 @@ func (s *Server) renderImportAll(w http.ResponseWriter, r *http.Request, v *vaul
 		return
 	}
 	writeJSON(w, rep)
+}
+
+// ---- end-to-end encrypted hand-off of single secrets ----
+
+func (s *Server) shareAddress(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var addr string
+	if err := v.Update(func(d *vault.Data) (err error) { addr, err = d.ShareAddress(); return }); err != nil {
+		jsonErr(w, 500, err.Error())
+		return
+	}
+	fp, _ := share.Fingerprint(addr)
+	writeJSON(w, map[string]string{"address": addr, "fingerprint": fp})
+}
+
+func (s *Server) shareSend(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ To, Name, Value, Note string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	text, err := share.Seal(in.To, share.Payload{Name: in.Name, Value: in.Value, Note: in.Note})
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	fp, _ := share.Fingerprint(in.To)
+	_ = v.Update(func(d *vault.Data) error { d.Log("share.send", "para "+fp); return nil })
+	writeJSON(w, map[string]string{"text": text, "fingerprint": fp})
+}
+
+func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ Text, Project, Env, Name string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	var p *share.Payload
+	var saved string
+	err := v.Update(func(d *vault.Data) (err error) {
+		p, saved, err = d.ReceiveSealed(in.Text, in.Project, in.Env, in.Name)
+		return
+	})
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, map[string]string{"name": saved, "note": p.Note})
+}
+
+// ---- hosting connectors ----
+
+type connOut struct {
+	connector.Info
+	Enabled  bool     `json:"enabled"`
+	Accounts []string `json:"accounts"`
+	Builtin  bool     `json:"builtin,omitempty"` // Render: configured in its own dialog
+}
+
+func (s *Server) connectorsList(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	out := []connOut{}
+	_ = v.View(func(d *vault.Data) error {
+		rn := connOut{Info: connector.Info{ID: "render", Name: "Render", Description: "Variáveis de ambiente dos serviços Render, com workspaces e projetos.",
+			TokenURL: "https://dashboard.render.com/u/settings?add-api-key", Caps: connector.Caps{Read: true, Write: true}},
+			Enabled: d.ConnectorEnabled("render"), Accounts: []string{}, Builtin: true}
+		for _, k := range d.Settings.RenderKeys {
+			rn.Accounts = append(rn.Accounts, k.Label)
+		}
+		out = append(out, rn)
+		for _, c := range connector.Registry() {
+			i := c.Info()
+			co := connOut{Info: i, Enabled: d.ConnectorEnabled(i.ID), Accounts: []string{}}
+			if cfg := d.Settings.Connectors[i.ID]; cfg != nil {
+				for _, a := range cfg.Accounts {
+					co.Accounts = append(co.Accounts, a.Label)
+				}
+			}
+			out = append(out, co)
+		}
+		return nil
+	})
+	writeJSON(w, out)
+}
+
+func knownConnector(id string) bool {
+	if id == "render" {
+		return true
+	}
+	_, ok := connector.Get(id)
+	return ok
+}
+
+func (s *Server) connectorEnable(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct {
+		ID      string
+		Enabled bool
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil || !knownConnector(in.ID) {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error { d.SetConnectorEnabled(in.ID, in.Enabled); return nil }))
+}
+
+func (s *Server) connectorAccount(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ ID, Label, Token string }
+	if (r.Method != "POST" && r.Method != "DELETE") || readJSON(r, &in) != nil || in.ID == "render" || !knownConnector(in.ID) {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	if r.Method == "DELETE" {
+		respond(w, v.Update(func(d *vault.Data) error { return d.DeleteConnectorAccount(in.ID, in.Label) }))
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error {
+		if err := d.SetConnectorAccount(in.ID, in.Label, in.Token); err != nil {
+			return err
+		}
+		d.SetConnectorEnabled(in.ID, true)
+		return nil
+	}))
+}
+
+func (s *Server) connectorServices(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	svcs, warns, err := connimport.ListServices(r.Context(), v, r.URL.Query().Get("id"))
+	if err != nil {
+		jsonErr(w, 502, err.Error())
+		return
+	}
+	if svcs == nil {
+		svcs = []connimport.Tagged{}
+	}
+	writeJSON(w, map[string]any{"services": svcs, "errors": nz(warns)})
+}
+
+func (s *Server) connectorImportAll(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ ID string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
+	defer cancel()
+	rep, err := connimport.All(ctx, v, in.ID)
+	if err != nil {
+		jsonErr(w, 502, err.Error())
+		return
+	}
+	if rep.Results == nil {
+		rep.Results = []connimport.Line{}
+	}
+	rep.Errors = nz(rep.Errors)
+	writeJSON(w, rep)
+}
+
+func (s *Server) connectorLink(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct {
+		Project, Env, ID, ServiceID, Account, Name, Workspace string
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil || !knownConnector(in.ID) || in.ID == "render" {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error {
+		e, err := d.EnsureEnv(in.Project, in.Env)
+		if err != nil {
+			return err
+		}
+		e.Link = &vault.Link{Connector: in.ID, ServiceID: in.ServiceID, Account: in.Account, Name: in.Name, Workspace: in.Workspace}
+		d.Log("connector.link", in.Project+"/"+in.Env+" → "+in.ID+"/"+in.Name)
+		return nil
+	}))
+}
+
+func (s *Server) target(v *vault.Vault, project, env string) (*connimport.Target, error) {
+	var t *connimport.Target
+	err := v.View(func(d *vault.Data) (err error) { t, err = connimport.Resolve(d, project, env); return })
+	return t, err
+}
+
+func (s *Server) connectorDiff(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	t, err := s.target(v, r.URL.Query().Get("project"), r.URL.Query().Get("env"))
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	remote, err := t.Conn.GetVars(r.Context(), t.Token, t.Service)
+	if err != nil {
+		jsonErr(w, 502, err.Error())
+		return
+	}
+	d := render.Compare(t.Local, remote)
+	writeJSON(w, map[string]any{"added": nz(d.Added), "changed": nz(d.Changed), "removed": nz(d.Removed)})
+}
+
+func (s *Server) connectorPull(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ Project, Env string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	t, err := s.target(v, in.Project, in.Env)
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	remote, err := t.Conn.GetVars(r.Context(), t.Token, t.Service)
+	if err != nil {
+		jsonErr(w, 502, err.Error())
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error {
+		for k, val := range remote {
+			if err := d.SetVar(in.Project, in.Env, k, val); err != nil {
+				return err
+			}
+		}
+		d.Log("connector.pull", fmt.Sprintf("%s/%s (%d variáveis)", in.Project, in.Env, len(remote)))
+		return nil
+	}))
+}
+
+func (s *Server) connectorPush(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct {
+		Project, Env string
+		Confirm      bool
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil || !in.Confirm {
+		jsonErr(w, 400, "confirmação necessária")
+		return
+	}
+	t, err := s.target(v, in.Project, in.Env)
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	if err := t.Conn.SetVars(r.Context(), t.Token, t.Service, t.Local); err != nil {
+		jsonErr(w, 502, err.Error())
+		return
+	}
+	_ = v.Update(func(d *vault.Data) error {
+		d.Log("connector.push", fmt.Sprintf("%s/%s → %s (%d variáveis)", in.Project, in.Env, t.Link.Connector, len(t.Local)))
+		return nil
+	})
+	writeJSON(w, map[string]bool{"ok": true})
 }

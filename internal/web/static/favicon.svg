@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
-  <title>Ferrolho</title>
-  <defs><linearGradient id="bg" x1="8" y1="0" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <!-- bolt rod = stem of the F -->
-  <rect x="15" y="9" width="11" height="46" rx="5.5" fill="#fff"/>
-  <!-- keeper plate with a screw = top arm -->
-  <rect x="15" y="9" width="31" height="11" rx="5.5" fill="#fff"/>
-  <circle cx="40" cy="14.5" r="2.4" fill="#6d5ae8"/>
-  <!-- handle with knob = middle arm -->
-  <rect x="15" y="27" width="21" height="8" rx="4" fill="#fff"/>
-  <circle cx="40" cy="31" r="6.5" fill="#fff"/>
-  <!-- guide band around the rod -->
-  <rect x="11" y="41" width="19" height="7" rx="3" fill="#312e81" fill-opacity=".62" stroke="#fff" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ferrolho">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+ <rect x="1" y="1" width="126" height="126" rx="29" fill="url(#bg)"/>
+ <path fill="#fff" d="M32 30 Q32 28 35 27 L46 23 Q48 22 48 25 V33 L56 30 V22 L64 19 L72 22 V30 L80 33 V25 Q80 22 83 24 L93 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 Q64 82 32 96 L40 55 L34 47 Q32 44 32 41 Z"/>
+ <path fill="#6d5ae8" opacity=".48" d="M92 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 L87 92 L80 51 L92 42Z"/>
+ <path fill="#312e81" d="M37 49 L64 40 L91 49 L88 54 L64 46 L40 54Z"/>
+ <path fill="#312e81" d="M64 57 A8 8 0 0 1 68.5 71.6 L71.5 83 Q72 85 70 85 H58 Q56 85 56.5 83 L59.5 71.6 A8 8 0 0 1 64 57Z"/>
+ <path fill="#312e81" d="M32 96 Q64 82 96 96 L107 106 Q64 89 21 106Z"/>
+ <path fill="#6d5ae8" d="M19 106 Q64 78 109 106 Q64 90 19 106Z"/>
 </svg>

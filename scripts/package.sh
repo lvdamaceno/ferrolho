@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds distributable packages into dist/:
-#   Ferrolho-<v>-macos.zip      Ferrolho.app (double-click) + `ferrolho` CLI, universal (Apple Silicon + Intel)
-#   ferrolho-<v>-windows-*.zip  Ferrolho.exe (double-click, no console) + ferrolho.exe (CLI)
-#   ferrolho-<v>-linux-*.tar.gz ferrolho (CLI + `ferrolho app`) + .desktop launcher + icon
+#   (file names carry no version so releases/latest/download/<name> stays stable)
+#   Ferrolho-macos.zip          Ferrolho.app (double-click) + `ferrolho` CLI, universal (Apple Silicon + Intel)
+#   ferrolho-windows-*.zip     Ferrolho.exe (double-click, no console) + ferrolho.exe (CLI)
+#   ferrolho-linux-*.tar.gz   ferrolho (CLI + `ferrolho app`) + .desktop launcher + icon
 # Run on a Mac with the Xcode Command Line Tools (needed for the Touch ID build).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -50,7 +51,7 @@ Ferrolho ${VERSION} (macOS)
 2. Para encerrar: Configurações > Sair do Ferrolho.
 3. Linha de comando (opcional): copie o arquivo "ferrolho" para /usr/local/bin e use "ferrolho help".
 TXT
-(cd "$T/mac" && zip -qry "../../Ferrolho-${VERSION}-macos.zip" Ferrolho.app ferrolho LEIA-ME.txt)
+(cd "$T/mac" && zip -qry "../../Ferrolho-macos.zip" Ferrolho.app ferrolho LEIA-ME.txt)
 
 echo "== Windows"
 for arch in amd64 arm64; do
@@ -65,7 +66,7 @@ Ferrolho ${VERSION} (Windows)
 Se o Windows SmartScreen avisar, clique em "Mais informações" > "Executar assim mesmo" (o programa não é assinado).
 Touch ID/biometria não estão disponíveis no Windows nesta versão.
 TXT
-  (cd "$d" && zip -qr "../../ferrolho-${VERSION}-windows-$arch.zip" .)
+  (cd "$d" && zip -qr "../../ferrolho-windows-$arch.zip" .)
 done
 
 echo "== Linux"
@@ -95,7 +96,7 @@ sed "s|^Exec=.*|Exec=$HOME/.local/bin/ferrolho app|" "$here/ferrolho.desktop" > 
 echo "Instalado. Procure 'Ferrolho' no menu de aplicativos, ou rode: ferrolho help (garanta que ~/.local/bin está no PATH)."
 INST
   chmod +x "$d/install.sh"
-  tar -C "$T/linux-$arch" -czf "$OUT/ferrolho-${VERSION}-linux-$arch.tar.gz" "ferrolho-${VERSION}"
+  tar -C "$T/linux-$arch" -czf "$OUT/ferrolho-linux-$arch.tar.gz" "ferrolho-${VERSION}"
 done
 
 rm -rf "$T"

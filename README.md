@@ -69,10 +69,10 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 ## Instalação
 
 ### Programa pronto (sem compilar)
-Gere os pacotes com `./scripts/package.sh <versão>` (saem em `dist/`) ou baixe-os das *Releases*:
-- **macOS:** `Ferrolho-<v>-macos.zip` → arraste `Ferrolho.app` para *Aplicativos* e abra com duplo clique (universal: Apple Silicon e Intel). Na primeira vez: botão direito → *Abrir* (o app ainda não é assinado, veja a issue #1).
-- **Windows:** `ferrolho-<v>-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
-- **Linux:** `ferrolho-<v>-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
+**Baixe direto:** [macOS](https://github.com/lvdamaceno/ferrolho/releases/latest/download/Ferrolho-macos.zip) · [Windows](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-amd64.zip) · [Linux](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-amd64.tar.gz) (todas as versões em [Releases](https://github.com/lvdamaceno/ferrolho/releases)). Ou gere os pacotes com `./scripts/package.sh <versão>` (saem em `dist/`):
+- **macOS:** `Ferrolho-macos.zip` → arraste `Ferrolho.app` para *Aplicativos* e abra com duplo clique (universal: Apple Silicon e Intel). Na primeira vez: botão direito → *Abrir* (o app ainda não é assinado, veja a issue #1).
+- **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
+- **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 
 O app abre a interface no navegador e reaproveita a instância já aberta. Para encerrar: *Configurações → Sair do Ferrolho* (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 

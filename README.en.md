@@ -58,10 +58,10 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 ## Install
 
 ### Ready-made app (no compiling)
-Build the packages with `./scripts/package.sh <version>` (output in `dist/`) or download them from *Releases*:
-- **macOS:** `Ferrolho-<v>-macos.zip` → drag `Ferrolho.app` to *Applications* and double-click (universal: Apple Silicon and Intel). First time: right-click → *Open* (the app is not signed yet, see issue #1).
-- **Windows:** `ferrolho-<v>-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
-- **Linux:** `ferrolho-<v>-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
+**Direct download:** [macOS](https://github.com/lvdamaceno/ferrolho/releases/latest/download/Ferrolho-macos.zip) · [Windows](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-amd64.zip) · [Linux](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-amd64.tar.gz) (all versions under [Releases](https://github.com/lvdamaceno/ferrolho/releases)). Or build the packages with `./scripts/package.sh <version>` (output in `dist/`):
+- **macOS:** `Ferrolho-macos.zip` → drag `Ferrolho.app` to *Applications* and double-click (universal: Apple Silicon and Intel). First time: right-click → *Open* (the app is not signed yet, see issue #1).
+- **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
+- **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 
 The app opens the UI in your browser and reuses an already-running instance. To quit: *Settings → Quit Ferrolho* (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 

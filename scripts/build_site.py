@@ -167,12 +167,19 @@ section.blk{max-width:1180px;margin:0 auto;padding:84px 24px 0}.blk h2{font-size
 .wcard i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-style:normal;background:rgba(255,255,255,.08)}
 .wcard b{display:block;color:#fff;font-size:16px;margin-bottom:3px}.wcard span{color:#b4b9d0;font-size:14.5px;line-height:1.55}
 @media (max-width:900px){.whybox{grid-template-columns:1fr;padding:36px 24px;gap:30px}}
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.dl{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:26px;border-radius:20px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 88%,transparent);transition:transform .2s,border-color .2s,box-shadow .2s}
+.dl i{font-size:30px;font-style:normal}.dl h3{margin:0;font-size:20px}.dl p{margin:0 0 8px;color:var(--mu);font-size:15px;flex:1}
+.dl .btn{padding:11px 18px;font-size:15px}.dl .alt{font-size:13px;color:var(--mu)}
+.dl.me{border-color:var(--ac);box-shadow:0 14px 40px var(--glow);transform:translateY(-4px)}.dl.me::after{font:700 11px inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}body[data-l=pt] .dl.me::after{content:attr(data-me-pt)}body[data-l=en] .dl.me::after{content:attr(data-me-en)}
+.dlnote{text-align:center;color:var(--mu);font-size:13.5px;max-width:760px;margin:22px auto 0}.dlnote a{color:var(--ac)}
 footer{max-width:1180px;margin:70px auto 0;padding:26px 24px 50px;border-top:1px solid var(--ln);color:var(--mu);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media (prefers-reduced-motion:no-preference){.hero>*{animation:up .7s both}.hero>*:nth-child(2){animation-delay:.08s}.hero>*:nth-child(3){animation-delay:.16s}.hero>*:nth-child(4){animation-delay:.24s}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 """
 LJS = """
 var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().indexOf('pt')===0?'pt':'en');
 function set(){document.body.dataset.l=L;document.documentElement.lang=L==='pt'?'pt-BR':'en';document.querySelectorAll('[data-l-btn]').forEach(function(b){b.classList.toggle('on',b.dataset.lBtn===L)})}
+(function(){var u=navigator.userAgent,o=/Mac/.test(u)&&!/iPhone|iPad/.test(u)?'mac':/Win/.test(u)?'win':/Linux|X11/.test(u)&&!/Android/.test(u)?'linux':'';var e=document.querySelector('.dl[data-os="'+o+'"]');if(e){e.classList.add('me');e.dataset.mePt='Recomendado para você';e.dataset.meEn='Recommended for you'}})();
 document.querySelectorAll('[data-l-btn]').forEach(function(b){b.onclick=function(){L=b.dataset.lBtn;try{localStorage.setItem('fl',L)}catch(e){}set()}});set();
 function tg(){var d=document.documentElement;var n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch(e){}}document.querySelectorAll('[data-theme-btn]').forEach(function(x){x.onclick=tg});
 """
@@ -188,7 +195,7 @@ land = f"""<!DOCTYPE html>
 <body data-l="pt"><div class="bg"></div>
 <nav class="top"><a class="brand" href="./"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span>
 <button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button>
-<a class="pill spon" href="https://github.com/sponsors/lvdamaceno">♥ {both("Apoiar", "Sponsor")}</a><a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
+<a class="pill" href="#download">{both("Download", "Download")}</a><a class="pill spon" href="https://github.com/sponsors/lvdamaceno">♥ {both("Apoiar", "Sponsor")}</a><a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
 
 <header class="hero">
 <span class="badge"><i></i>{both("Open source · Apache-2.0", "Open source · Apache-2.0")}</span>
@@ -224,6 +231,15 @@ land = f"""<!DOCTYPE html>
 <p class="sub">{both("Use pelo navegador ou pelo terminal: os dois mexem no mesmo cofre.", "Use it from the browser or the terminal: both work on the same vault.")}</p>
 <div class="duo pt"><div class="frame"><img loading="lazy" src="screenshots/pt-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/pt-secrets.jpg" alt=""></div></div>
 <div class="duo en"><div class="frame"><img loading="lazy" src="screenshots/en-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/en-secrets.jpg" alt=""></div></div></section>
+
+<section class="blk" id="download"><h2>{both("Baixe o Ferrolho", "Download Ferrolho")}</h2>
+<p class="sub">{both("Escolha o seu sistema, abra o arquivo e pronto: sem instalador e sem terminal.", "Pick your system, open the file and you're done: no installer and no terminal.")}</p>
+<div class="dls">
+<div class="dl" data-os="mac"><i>🍎</i><h3>macOS</h3><p>{both("Apple Silicon e Intel. Arraste o Ferrolho.app para Aplicativos.", "Apple Silicon and Intel. Drag Ferrolho.app to Applications.")}</p><a class="btn primary" href="https://github.com/lvdamaceno/ferrolho/releases/latest/download/Ferrolho-macos.zip">{both("Baixar para macOS", "Download for macOS")}</a></div>
+<div class="dl" data-os="win"><i>🪟</i><h3>Windows</h3><p>{both("Duplo clique em Ferrolho.exe, sem janela de terminal.", "Double-click Ferrolho.exe, no terminal window.")}</p><a class="btn primary" href="https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-amd64.zip">{both("Baixar para Windows", "Download for Windows")}</a><a class="alt" href="https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-arm64.zip">ARM64</a></div>
+<div class="dl" data-os="linux"><i>🐧</i><h3>Linux</h3><p>{both("Extraia e rode ./install.sh para criar o atalho no menu.", "Extract and run ./install.sh to add the menu launcher.")}</p><a class="btn primary" href="https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-amd64.tar.gz">{both("Baixar para Linux", "Download for Linux")}</a><a class="alt" href="https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-arm64.tar.gz">ARM64</a></div>
+</div>
+<p class="dlnote">{both("O app ainda não é assinado: o macOS e o Windows podem pedir uma confirmação na primeira abertura (botão direito → Abrir no Mac; Mais informações → Executar assim mesmo no Windows). Todos os pacotes incluem também a linha de comando.", "The app is not signed yet: macOS and Windows may ask you to confirm the first time (right-click → Open on Mac; More info → Run anyway on Windows). Every package also includes the command line.")} <a href="https://github.com/lvdamaceno/ferrolho/releases">{both("Todas as versões", "All versions")}</a></p></section>
 
 <section class="oss"><div class="ossbox"><h2>{both("Livre, auditável e seu", "Free, auditable and yours")}</h2>
 <p>{both("O código é aberto sob a licença Apache-2.0: leia, audite, modifique e contribua. Seus dados ficam em um arquivo criptografado no seu computador.", "The code is open under the Apache-2.0 license: read, audit, modify and contribute. Your data lives in an encrypted file on your computer.")}</p>

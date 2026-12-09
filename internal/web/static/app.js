@@ -103,7 +103,7 @@ const t = (k, vars) => {
 };
 
 function applyTheme() {
-  const th = LS.get('theme', 'auto');
+  const th = LS.get('theme', 'light');
   if (th === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.dataset.theme = th;
 }
@@ -1299,7 +1299,7 @@ async function openSettings() {
   let closeFn;
   const draw = async () => {
     const sc = await api('security');
-    const themeBtn = btn(t('theme') + ': ' + ({ auto: 'auto', dark: t('dark'), light: t('light') })[LS.get('theme', 'auto')], { ic: 'sun', onclick: () => { LS.set('theme', ({ auto: 'dark', dark: 'light', light: 'auto' })[LS.get('theme', 'auto')]); applyTheme(); draw(); } });
+    const themeBtn = btn(t('theme') + ': ' + ({ auto: 'auto', dark: t('dark'), light: t('light') })[LS.get('theme', 'light')], { ic: 'sun', onclick: () => { LS.set('theme', ({ light: 'dark', dark: 'auto', auto: 'light' })[LS.get('theme', 'light')]); applyTheme(); draw(); } });
     const langBtn = btn(t('language'), { ic: 'globe', onclick: () => { LS.set('lang', lang === 'pt' ? 'en' : 'pt'); location.reload(); } });
     const clip = h('select', { class: 'input' }, [['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', t('never')]].map(([v, l]) => h('option', { value: v }, l)));
     clip.value = LS.get('clip', '30'); clip.addEventListener('change', () => { LS.set('clip', clip.value); toast(t('saved')); });

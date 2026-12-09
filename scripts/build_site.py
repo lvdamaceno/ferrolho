@@ -39,6 +39,7 @@ def pane(lang, tab, secs):
     return f"<div class='pane' data-lang='{lang}' data-tab='{tab}'><aside><nav>{toc}</nav></aside><div class='main'>{body}</div></div>"
 
 
+THEME_JS = "try{var th=localStorage.getItem('ft')||'light';document.documentElement.dataset.theme=th}catch(e){}"
 TX = {
     "pt": ["Guia do Ferrolho", "Cofre local, criptografado e open source para variáveis, chaves e segredos.",
            "Interface (com imagens)", "Linha de comando (CLI)", "Código-fonte e downloads"],
@@ -48,11 +49,11 @@ TX = {
 panes = "".join(pane("pt", "ui", g.ui_pt) + pane("pt", "cli", g.pt) + pane("en", "ui", g.ui_en) + pane("en", "cli", g.en))
 
 CSS = """
-:root{--bg:#f6f7f9;--sf:#fff;--sf2:#eef0f4;--tx:#101828;--mu:#667085;--ln:#e4e7ec;--ac:#4f46e5;--acs:#eef0ff}
-@media (prefers-color-scheme:dark){:root{--bg:#0c0e13;--sf:#14171e;--sf2:#1b1f28;--tx:#eceef3;--mu:#9aa3b2;--ln:#262b36;--ac:#8b85ff;--acs:#1e2040}}
+:root{color-scheme:light;--bg:#f6f7f9;--sf:#fff;--sf2:#eef0f4;--tx:#101828;--mu:#667085;--ln:#e4e7ec;--ac:#4f46e5;--acs:#eef0ff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0e13;--sf:#14171e;--sf2:#1b1f28;--tx:#eceef3;--mu:#9aa3b2;--ln:#262b36;--ac:#8b85ff;--acs:#1e2040}
 *{box-sizing:border-box}body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--tx)}
 header{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--ln);background:var(--sf);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header img{width:38px;height:38px;border-radius:9px}header h1{font-size:17px;margin:0}header .sp{flex:1}
+header .brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}header img{width:38px;height:38px;border-radius:9px}header h1{font-size:17px;margin:0}header .sp{flex:1}
 .btn{border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}.btn.on{background:var(--acs);color:var(--ac);border-color:var(--ac)}
 .hero{max-width:1180px;margin:30px auto 8px;padding:0 24px}.hero h1{margin:0;font-size:30px;letter-spacing:-.02em}.hero p{color:var(--mu);margin:6px 0 16px;font-size:16px}
 .tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--ln)}.tabs button{border:0;background:none;color:var(--mu);padding:10px 14px;font:600 14px inherit;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button.on{color:var(--ac);border-color:var(--ac)}
@@ -69,7 +70,7 @@ figure{margin:6px 0 20px}figure img{width:100%;height:auto;display:block;border:
 
 JS = """
 var TX=__TX__;
-var L=(navigator.language||'pt').toLowerCase().indexOf('pt')===0?'pt':'en',B='ui';
+var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().indexOf('pt')===0?'pt':'en'),B='ui';
 function show(){
   document.documentElement.lang=L==='pt'?'pt-BR':'en';
   var x=TX[L];document.getElementById('t').textContent=x[0];document.getElementById('s').textContent=x[1];
@@ -78,24 +79,131 @@ function show(){
   document.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
   document.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===B)});
 }
-document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){L=b.dataset.l;show()}});
+document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){L=b.dataset.l;try{localStorage.setItem('fl',L)}catch(e){}show()}});
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){B=b.dataset.t;show()}});
 show();
+function tg(){var d=document.documentElement;var n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch(e){}}document.querySelectorAll('[data-theme-btn]').forEach(function(x){x.onclick=tg});
 """.replace("__TX__", json.dumps(TX, ensure_ascii=False))
 
 page = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ferrolho — Guia / Guide</title>
 <meta name="description" content="Guia do Ferrolho: cofre local e open source para variáveis de ambiente e segredos.">
-<link rel="icon" href="icon.png"><style>{CSS}</style></head><body>
-<header><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1><span class="sp"></span>
+<link rel="icon" href="icon.png"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
+<header><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
 <button class="btn on" data-l="pt">Português</button><button class="btn" data-l="en">English</button>
-<a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
+<button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
 <div class="hero"><h1 id="t"></h1><p id="s"></p>
 <div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button></div></div>
 {panes}
 <script>{JS}</script></body></html>"""
 
-out = os.path.join(here, "..", "docs", "index.html")
+out = os.path.join(here, "..", "docs", "guide.html")
 open(out, "w", encoding="utf-8").write(page)
 print("wrote", os.path.normpath(out), len(page) // 1024, "KB")
+
+
+# ------------------------------------------------------------------ landing page
+SHOTS = {"pt": ("pt-home", "pt-project", "pt-secrets"), "en": ("en-home", "en-project", "en-secrets")}
+FEATURES = [
+ ("🔐", "Criptografia forte", "Strong encryption", "Argon2id + XChaCha20-Poly1305. Até os nomes de projetos e variáveis ficam cifrados.", "Argon2id + XChaCha20-Poly1305. Even project and variable names are encrypted."),
+ ("🏠", "100% local", "100% local", "Sem conta, sem servidor, sem telemetria. Seus dados nunca saem do seu computador.", "No account, no server, no telemetry. Your data never leaves your computer."),
+ ("☁️", "Conectores de hospedagem", "Hosting connectors", "Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Você escolhe quais ativar.", "Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. You choose which to enable."),
+ ("🗂", "Projetos em cards", "Projects as cards", "Workspaces, projetos e ambientes organizados, com histórico de versões e busca global (⌘K).", "Workspaces, projects and environments organized, with version history and global search (⌘K)."),
+ ("🔑", "Mais que variáveis", "More than variables", "Logins, cartões, chaves SSH, licenças e notas, com etiquetas, anexos e códigos de 2 etapas (TOTP).", "Logins, cards, SSH keys, licenses and notes, with tags, attachments and 2-step codes (TOTP)."),
+ ("🩺", "Saúde do cofre", "Vault health", "Senhas fracas, repetidas, antigas e expirando. Verificação de vazamentos só quando você pedir.", "Weak, reused, old and expiring passwords. Breach check only when you ask."),
+ ("🛡", "Segurança avançada", "Advanced security", "Arquivo-chave, chave de recuperação dividida entre pessoas, Touch ID e trava automática.", "Key file, recovery key split among people, Touch ID and automatic lock."),
+ ("📨", "Envio criptografado", "Encrypted sharing", "Troque segredos com a equipe sem colar senhas no WhatsApp: vai tudo dentro de um arquivo cifrado.", "Exchange secrets with your team without pasting passwords into chat: it all travels in an encrypted file."),
+ ("💻", "App e CLI", "App and CLI", "App de duplo clique para macOS, Windows e Linux, e uma linha de comando completa para scripts.", "A double-click app for macOS, Windows and Linux, plus a full command line for scripting."),
+]
+STEPS = [("1", "Crie o cofre", "Create the vault", "Defina uma senha mestra forte. Opcional: arquivo-chave e Touch ID.", "Set a strong master password. Optional: key file and Touch ID."),
+         ("2", "Organize ou importe", "Organize or import", "Crie projetos ou importe da sua hospedagem e de outros gerenciadores.", "Create projects or import from your host and other managers."),
+         ("3", "Use com segurança", "Use it safely", "Rode programas com as variáveis sem gravar .env em disco e sincronize com a hospedagem.", "Run programs with your variables without writing .env to disk, and sync with your host.")]
+
+def both(pt, en, tag="span"):
+    return f"<{tag} class='pt'>{pt}</{tag}><{tag} class='en'>{en}</{tag}>"
+
+feat = "".join(f"<div class='card'><div class='ic'>{i}</div><h3>{both(a, b)}</h3><p>{both(c, d)}</p></div>" for i, a, b, c, d in FEATURES)
+steps = "".join(f"<div class='step'><b>{n}</b><h3>{both(a, b)}</h3><p>{both(c, d)}</p></div>" for n, a, b, c, d in STEPS)
+
+LCSS = """
+:root{color-scheme:light;--bg:#f6f7fb;--sf:#fff;--sf2:#eef0f6;--tx:#0e1220;--mu:#5b6478;--ln:#e3e6ef;--ac:#4f46e5;--ac2:#7c3aed;--glow:rgba(99,102,241,.25)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07080d;--sf:#0f1219;--sf2:#161a24;--tx:#eef0f6;--mu:#98a1b3;--ln:#232836;--ac:#7c7bff;--ac2:#a78bfa;--glow:rgba(124,123,255,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden}
+body[data-l=pt] .en,body[data-l=en] .pt{display:none!important}
+a{color:inherit}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% -10%,var(--glow),transparent 70%),radial-gradient(40% 40% at 90% 20%,rgba(167,139,250,.18),transparent 70%)}
+nav.top{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:18px 24px}
+nav.top .brand{display:flex;align-items:center;gap:11px;font-weight:700;text-decoration:none;font-size:18px}nav.top img{width:36px;height:36px;border-radius:10px}nav.top .sp{flex:1}
+.pill{border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 80%,transparent);color:var(--tx);padding:7px 14px;border-radius:99px;font:600 13px inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.pill.on{border-color:var(--ac);color:var(--ac)}
+.hero{max-width:1000px;margin:0 auto;padding:56px 24px 40px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 70%,transparent);padding:6px 14px;border-radius:99px;font-size:13px;color:var(--mu);backdrop-filter:blur(8px)}.badge i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+h1.title{font-size:clamp(38px,6.5vw,72px);line-height:1.04;letter-spacing:-.035em;margin:22px 0 18px;font-weight:800}
+.grad{background:linear-gradient(120deg,var(--ac),var(--ac2) 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2.2vw,21px);color:var(--mu);max-width:720px;margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:14px;font:700 16px inherit;text-decoration:none;border:1px solid var(--ln);background:var(--sf);color:var(--tx);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}.btn.primary{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 10px 30px var(--glow)}
+.shot{max-width:1100px;margin:34px auto 0;padding:0 24px}.frame{border-radius:18px;border:1px solid var(--ln);background:var(--sf);padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03) inset}
+.frame img{display:block;width:100%;height:auto;border-radius:10px}
+section.blk{max-width:1180px;margin:0 auto;padding:84px 24px 0}.blk h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;text-align:center;margin:0 0 12px}.blk .sub{text-align:center;color:var(--mu);max-width:640px;margin:0 auto 42px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:color-mix(in srgb,var(--sf) 85%,transparent);border:1px solid var(--ln);border-radius:18px;padding:24px;transition:transform .2s,border-color .2s;backdrop-filter:blur(6px)}.card:hover{transform:translateY(-4px);border-color:var(--ac)}
+.card .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac2) 18%,transparent));margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mu);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.step{padding:6px 8px}.step b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;margin-bottom:12px}.step h3{margin:0 0 6px}.step p{margin:0;color:var(--mu)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:8px}
+.oss{max-width:1180px;margin:84px auto 0;padding:0 24px}.ossbox{border:1px solid var(--ln);border-radius:24px;padding:44px 28px;text-align:center;background:radial-gradient(70% 120% at 50% 0%,var(--glow),transparent 70%),var(--sf)}
+.ossbox h2{margin:0 0 10px;font-size:clamp(26px,3.6vw,36px);letter-spacing:-.02em}.ossbox p{color:var(--mu);max-width:640px;margin:0 auto 24px}
+footer{max-width:1180px;margin:70px auto 0;padding:26px 24px 50px;border-top:1px solid var(--ln);color:var(--mu);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media (prefers-reduced-motion:no-preference){.hero>*{animation:up .7s both}.hero>*:nth-child(2){animation-delay:.08s}.hero>*:nth-child(3){animation-delay:.16s}.hero>*:nth-child(4){animation-delay:.24s}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+"""
+LJS = """
+var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().indexOf('pt')===0?'pt':'en');
+function set(){document.body.dataset.l=L;document.documentElement.lang=L==='pt'?'pt-BR':'en';document.querySelectorAll('[data-l-btn]').forEach(function(b){b.classList.toggle('on',b.dataset.lBtn===L)})}
+document.querySelectorAll('[data-l-btn]').forEach(function(b){b.onclick=function(){L=b.dataset.lBtn;try{localStorage.setItem('fl',L)}catch(e){}set()}});set();
+function tg(){var d=document.documentElement;var n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch(e){}}document.querySelectorAll('[data-theme-btn]').forEach(function(x){x.onclick=tg});
+"""
+def shots(lang):
+    a, b, c = SHOTS[lang]
+    return (f"<div class='shot {lang}'><div class='frame'><img src='screenshots/{a}.jpg' alt='Ferrolho'></div></div>")
+land = f"""<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferrolho — cofre local e open source para segredos</title>
+<meta name="description" content="Ferrolho: cofre local, criptografado e open source para variáveis de ambiente, chaves e senhas. Interface no navegador, linha de comando e conectores de hospedagem.">
+<meta property="og:title" content="Ferrolho"><meta property="og:description" content="Local, encrypted, open-source vault for environment variables, keys and secrets.">
+<link rel="icon" href="icon.png"><script>{THEME_JS}</script><style>{LCSS}</style></head>
+<body data-l="pt"><div class="bg"></div>
+<nav class="top"><a class="brand" href="./"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span>
+<button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button>
+<a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
+
+<header class="hero">
+<span class="badge"><i></i>{both("Open source · Apache-2.0", "Open source · Apache-2.0")}</span>
+<h1 class="title">{both("Seus segredos, <span class='grad'>trancados</span><br>na sua máquina.", "Your secrets, <span class='grad'>locked</span><br>on your machine.")}</h1>
+<p class="lead">{both("O Ferrolho é um cofre local, criptografado e open source para variáveis de ambiente, chaves e senhas. Sem nuvem, sem conta, sem telemetria.", "Ferrolho is a local, encrypted, open-source vault for environment variables, keys and passwords. No cloud, no account, no telemetry.")}</p>
+<div class="cta"><a class="btn primary" href="guide.html">{both("Abrir os guias →", "Open the guides →")}</a>
+<a class="btn" href="https://github.com/lvdamaceno/ferrolho">{both("Ver no GitHub", "View on GitHub")}</a></div>
+</header>
+{shots("pt")}{shots("en")}
+
+<section class="blk"><h2>{both("Tudo o que um cofre de equipe precisa", "Everything a team vault needs")}</h2>
+<p class="sub">{both("Pensado para quem cuida de vários serviços de hospedagem e não quer planilhas, .env espalhados ou senhas no chat.", "Built for people who run several hosting services and want no spreadsheets, scattered .env files or passwords in chat.")}</p>
+<div class="grid">{feat}</div></section>
+
+<section class="blk"><h2>{both("Como funciona", "How it works")}</h2><p class="sub">{both("Do zero ao uso diário em poucos minutos.", "From zero to daily use in a few minutes.")}</p>
+<div class="steps">{steps}</div></section>
+
+<section class="blk"><h2>{both("Interface moderna e CLI completa", "Modern interface and full CLI")}</h2>
+<p class="sub">{both("Use pelo navegador ou pelo terminal: os dois mexem no mesmo cofre.", "Use it from the browser or the terminal: both work on the same vault.")}</p>
+<div class="duo pt"><div class="frame"><img loading="lazy" src="screenshots/pt-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/pt-secrets.jpg" alt=""></div></div>
+<div class="duo en"><div class="frame"><img loading="lazy" src="screenshots/en-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/en-secrets.jpg" alt=""></div></div></section>
+
+<section class="oss"><div class="ossbox"><h2>{both("Livre, auditável e seu", "Free, auditable and yours")}</h2>
+<p>{both("O código é aberto sob a licença Apache-2.0: leia, audite, modifique e contribua. Seus dados ficam em um arquivo criptografado no seu computador.", "The code is open under the Apache-2.0 license: read, audit, modify and contribute. Your data lives in an encrypted file on your computer.")}</p>
+<div class="cta"><a class="btn primary" href="guide.html">{both("Abrir os guias →", "Open the guides →")}</a><a class="btn" href="https://github.com/lvdamaceno/ferrolho">{both("Código-fonte e instalação", "Source code and install")}</a></div></div></section>
+
+<footer><span>Ferrolho · Apache-2.0</span><span>{both("Feito para rodar 100% local.", "Built to run 100% local.")}</span></footer>
+<script>{LJS}</script></body></html>"""
+open(os.path.join(here, "..", "docs", "index.html"), "w", encoding="utf-8").write(land)
+print("wrote landing", len(land) // 1024, "KB")

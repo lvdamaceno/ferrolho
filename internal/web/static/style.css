@@ -1,5 +1,6 @@
 /* Ferrolho UI — clean, neutral surfaces with an indigo accent. Light + dark. */
 :root{
+  color-scheme:light;
   --bg:#f5f6f8;--surface:#ffffff;--surface-2:#f0f2f5;--sidebar:#fbfbfc;
   --line:#e4e7ec;--line-strong:#d0d5dd;
   --text:#101828;--muted:#667085;--faint:#98a2b3;
@@ -11,6 +12,7 @@
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0c0e13;--surface:#14171e;--surface-2:#1b1f28;--sidebar:#101319;
   --line:#242934;--line-strong:#323846;
   --text:#eceef3;--muted:#9aa3b2;--faint:#6b7385;

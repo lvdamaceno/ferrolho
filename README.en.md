@@ -7,7 +7,7 @@ Everything stays **on your machine** (nothing goes to the cloud), with a **brows
 
 > 🇧🇷 Versão em português: [README.md](README.md)
 >
-> 📖 **Online guide:** https://lvdamaceno.github.io/ferrolho/
+> 🌐 **Website:** https://lvdamaceno.github.io/ferrolho/ · 📖 **Online guides:** https://lvdamaceno.github.io/ferrolho/guide.html
 
 <p align="center"><img src="docs/screenshots/en-home.jpg" alt="Ferrolho home screen with project cards" width="860"></p>
 

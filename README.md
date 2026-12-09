@@ -7,7 +7,7 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 
 > 🇬🇧 English version: [README.en.md](README.en.md)
 >
-> 📖 **Guia online:** https://lvdamaceno.github.io/ferrolho/
+> 🌐 **Site:** https://lvdamaceno.github.io/ferrolho/ · 📖 **Guias online:** https://lvdamaceno.github.io/ferrolho/guide.html
 
 <p align="center"><img src="docs/screenshots/pt-home.jpg" alt="Tela inicial do Ferrolho com projetos em cards" width="860"></p>
 

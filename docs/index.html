@@ -12,7 +12,7 @@ a{color:inherit}
 .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% -10%,var(--glow),transparent 70%),radial-gradient(40% 40% at 90% 20%,rgba(167,139,250,.18),transparent 70%)}
 nav.top{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:18px 24px}
 nav.top .brand{display:flex;align-items:center;gap:11px;font-weight:700;text-decoration:none;font-size:18px}nav.top img{width:36px;height:36px;border-radius:10px}nav.top .sp{flex:1}
-.pill{border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 80%,transparent);color:var(--tx);padding:7px 14px;border-radius:99px;font:600 13px inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.pill.on{border-color:var(--ac);color:var(--ac)}
+.pill{border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 80%,transparent);color:var(--tx);padding:7px 14px;border-radius:99px;font:600 13px inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.pill.on{border-color:var(--ac);color:var(--ac)}.pill.spon{color:#db2777;border-color:color-mix(in srgb,#db2777 40%,var(--ln))}.btn.heart{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
 .hero{max-width:1000px;margin:0 auto;padding:56px 24px 40px;text-align:center}
 .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 70%,transparent);padding:6px 14px;border-radius:99px;font-size:13px;color:var(--mu);backdrop-filter:blur(8px)}.badge i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
 h1.title{font-size:clamp(38px,6.5vw,72px);line-height:1.04;letter-spacing:-.035em;margin:22px 0 18px;font-weight:800}
@@ -38,7 +38,7 @@ footer{max-width:1180px;margin:70px auto 0;padding:26px 24px 50px;border-top:1px
 <body data-l="pt"><div class="bg"></div>
 <nav class="top"><a class="brand" href="./"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span>
 <button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button>
-<a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
+<a class="pill spon" href="https://github.com/sponsors/lvdamaceno">♥ <span class='pt'>Apoiar</span><span class='en'>Sponsor</span></a><a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
 
 <header class="hero">
 <span class="badge"><i></i><span class='pt'>Open source · Apache-2.0</span><span class='en'>Open source · Apache-2.0</span></span>
@@ -64,6 +64,10 @@ footer{max-width:1180px;margin:70px auto 0;padding:26px 24px 50px;border-top:1px
 <section class="oss"><div class="ossbox"><h2><span class='pt'>Livre, auditável e seu</span><span class='en'>Free, auditable and yours</span></h2>
 <p><span class='pt'>O código é aberto sob a licença Apache-2.0: leia, audite, modifique e contribua. Seus dados ficam em um arquivo criptografado no seu computador.</span><span class='en'>The code is open under the Apache-2.0 license: read, audit, modify and contribute. Your data lives in an encrypted file on your computer.</span></p>
 <div class="cta"><a class="btn primary" href="guide.html"><span class='pt'>Abrir os guias →</span><span class='en'>Open the guides →</span></a><a class="btn" href="https://github.com/lvdamaceno/ferrolho"><span class='pt'>Código-fonte e instalação</span><span class='en'>Source code and install</span></a></div></div></section>
+
+<section class="oss"><div class="ossbox spons"><h2><span class='pt'>Curtiu o Ferrolho? Ajude a mantê-lo crescendo.</span><span class='en'>Enjoying Ferrolho? Help keep it growing.</span></h2>
+<p><span class='pt'>O Ferrolho é gratuito e open source, feito com cuidado e no tempo livre. Se ele te poupou dor de cabeça, um apoio mensal ou único paga o café que vira novos recursos, correções e conectores.</span><span class='en'>Ferrolho is free and open source, built with care in spare time. If it saved you a headache, a monthly or one-time sponsorship buys the coffee that becomes new features, fixes and connectors.</span></p>
+<div class="cta"><a class="btn primary heart" href="https://github.com/sponsors/lvdamaceno">♥ <span class='pt'>Apoiar o projeto</span><span class='en'>Sponsor the project</span></a></div></div></section>
 
 <footer><span>Ferrolho · Apache-2.0</span><span><span class='pt'>Feito para rodar 100% local.</span><span class='en'>Built to run 100% local.</span></span></footer>
 <script>

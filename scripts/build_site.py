@@ -92,7 +92,7 @@ page = f"""<!DOCTYPE html>
 <link rel="icon" href="icon.png"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
 <header><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
 <button class="btn on" data-l="pt">Português</button><button class="btn" data-l="en">English</button>
-<button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
+<a class="btn" href="https://github.com/sponsors/lvdamaceno">♥ Sponsor</a><button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
 <div class="hero"><h1 id="t"></h1><p id="s"></p>
 <div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button></div></div>
 {panes}
@@ -135,7 +135,7 @@ a{color:inherit}
 .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% -10%,var(--glow),transparent 70%),radial-gradient(40% 40% at 90% 20%,rgba(167,139,250,.18),transparent 70%)}
 nav.top{display:flex;align-items:center;gap:14px;max-width:1180px;margin:0 auto;padding:18px 24px}
 nav.top .brand{display:flex;align-items:center;gap:11px;font-weight:700;text-decoration:none;font-size:18px}nav.top img{width:36px;height:36px;border-radius:10px}nav.top .sp{flex:1}
-.pill{border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 80%,transparent);color:var(--tx);padding:7px 14px;border-radius:99px;font:600 13px inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.pill.on{border-color:var(--ac);color:var(--ac)}
+.pill{border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 80%,transparent);color:var(--tx);padding:7px 14px;border-radius:99px;font:600 13px inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px)}.pill.on{border-color:var(--ac);color:var(--ac)}.pill.spon{color:#db2777;border-color:color-mix(in srgb,#db2777 40%,var(--ln))}.btn.heart{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
 .hero{max-width:1000px;margin:0 auto;padding:56px 24px 40px;text-align:center}
 .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln);background:color-mix(in srgb,var(--sf) 70%,transparent);padding:6px 14px;border-radius:99px;font-size:13px;color:var(--mu);backdrop-filter:blur(8px)}.badge i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
 h1.title{font-size:clamp(38px,6.5vw,72px);line-height:1.04;letter-spacing:-.035em;margin:22px 0 18px;font-weight:800}
@@ -176,7 +176,7 @@ land = f"""<!DOCTYPE html>
 <body data-l="pt"><div class="bg"></div>
 <nav class="top"><a class="brand" href="./"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span>
 <button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button>
-<a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
+<a class="pill spon" href="https://github.com/sponsors/lvdamaceno">♥ {both("Apoiar", "Sponsor")}</a><a class="pill" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></nav>
 
 <header class="hero">
 <span class="badge"><i></i>{both("Open source · Apache-2.0", "Open source · Apache-2.0")}</span>
@@ -202,6 +202,10 @@ land = f"""<!DOCTYPE html>
 <section class="oss"><div class="ossbox"><h2>{both("Livre, auditável e seu", "Free, auditable and yours")}</h2>
 <p>{both("O código é aberto sob a licença Apache-2.0: leia, audite, modifique e contribua. Seus dados ficam em um arquivo criptografado no seu computador.", "The code is open under the Apache-2.0 license: read, audit, modify and contribute. Your data lives in an encrypted file on your computer.")}</p>
 <div class="cta"><a class="btn primary" href="guide.html">{both("Abrir os guias →", "Open the guides →")}</a><a class="btn" href="https://github.com/lvdamaceno/ferrolho">{both("Código-fonte e instalação", "Source code and install")}</a></div></div></section>
+
+<section class="oss"><div class="ossbox spons"><h2>{both("Curtiu o Ferrolho? Ajude a mantê-lo crescendo.", "Enjoying Ferrolho? Help keep it growing.")}</h2>
+<p>{both("O Ferrolho é gratuito e open source, feito com cuidado e no tempo livre. Se ele te poupou dor de cabeça, um apoio mensal ou único paga o café que vira novos recursos, correções e conectores.", "Ferrolho is free and open source, built with care in spare time. If it saved you a headache, a monthly or one-time sponsorship buys the coffee that becomes new features, fixes and connectors.")}</p>
+<div class="cta"><a class="btn primary heart" href="https://github.com/sponsors/lvdamaceno">♥ {both("Apoiar o projeto", "Sponsor the project")}</a></div></div></section>
 
 <footer><span>Ferrolho · Apache-2.0</span><span>{both("Feito para rodar 100% local.", "Built to run 100% local.")}</span></footer>
 <script>{LJS}</script></body></html>"""

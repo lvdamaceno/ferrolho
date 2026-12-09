@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/damacenotech/ferrolho/internal/render"
+	"github.com/lvdamaceno/ferrolho/internal/render"
 )
 
 var badNameChars = regexp.MustCompile(`[^\p{L}\p{N}._ -]+`)

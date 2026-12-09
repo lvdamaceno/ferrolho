@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/damacenotech/ferrolho/internal/render"
-	"github.com/damacenotech/ferrolho/internal/vault"
+	"github.com/lvdamaceno/ferrolho/internal/render"
+	"github.com/lvdamaceno/ferrolho/internal/vault"
 )
 
 // Line is the outcome for one service.

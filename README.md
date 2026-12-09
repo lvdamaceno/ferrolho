@@ -49,7 +49,7 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 
 ### Compilando do código-fonte
 ```bash
-git clone https://github.com/OWNER/ferrolho.git   # troque OWNER pelo dono do repositório
+git clone https://github.com/lvdamaceno/ferrolho.git   # substitua se usar um fork
 cd ferrolho
 go build -o ferrolho ./cmd/ferrolho
 ```

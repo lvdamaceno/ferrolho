@@ -40,7 +40,7 @@ Everything stays **on your machine** (nothing goes to the cloud), with a **brows
 
 ### Build from source
 ```bash
-git clone https://github.com/OWNER/ferrolho.git   # replace OWNER with the repository owner
+git clone https://github.com/lvdamaceno/ferrolho.git   # replace if you use a fork
 cd ferrolho
 go build -o ferrolho ./cmd/ferrolho
 ```

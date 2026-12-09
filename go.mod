@@ -1,4 +1,4 @@
-module github.com/damacenotech/ferrolho
+module github.com/lvdamaceno/ferrolho
 
 go 1.26.0
 

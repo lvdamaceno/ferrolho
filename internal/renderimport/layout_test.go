@@ -3,7 +3,7 @@ package renderimport
 import (
 	"testing"
 
-	"github.com/damacenotech/ferrolho/internal/render"
+	"github.com/lvdamaceno/ferrolho/internal/render"
 )
 
 func ks(ws, proj, env, name string) render.KeyedService {

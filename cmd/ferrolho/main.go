@@ -21,11 +21,11 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/damacenotech/ferrolho/internal/render"
-	"github.com/damacenotech/ferrolho/internal/renderimport"
-	"github.com/damacenotech/ferrolho/internal/touchid"
-	"github.com/damacenotech/ferrolho/internal/vault"
-	"github.com/damacenotech/ferrolho/internal/web"
+	"github.com/lvdamaceno/ferrolho/internal/render"
+	"github.com/lvdamaceno/ferrolho/internal/renderimport"
+	"github.com/lvdamaceno/ferrolho/internal/touchid"
+	"github.com/lvdamaceno/ferrolho/internal/vault"
+	"github.com/lvdamaceno/ferrolho/internal/web"
 )
 
 var version = "0.1.0"

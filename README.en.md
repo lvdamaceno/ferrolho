@@ -6,6 +6,8 @@
 Everything stays **on your machine** (nothing goes to the cloud), with a **browser UI** and a **command line**, in a single dependency-free program. Built to manage the environment variables of many hosting services ([Render](https://render.com), Vercel, Netlify, Heroku, Railway and more) without spreadsheets, scattered `.env` files or passwords in chat — and as a full password manager too (logins, cards, SSH keys, 2-step codes).
 
 > 🇧🇷 Versão em português: [README.md](README.md)
+>
+> 📖 **Online guide:** https://lvdamaceno.github.io/ferrolho/
 
 <p align="center"><img src="docs/screenshots/en-home.jpg" alt="Ferrolho home screen with project cards" width="860"></p>
 

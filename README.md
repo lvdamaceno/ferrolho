@@ -6,6 +6,8 @@
 Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navegador** e **linha de comando**, num único programa sem dependências. Feito para gerenciar as variáveis de vários serviços de hospedagem ([Render](https://render.com), Vercel, Netlify, Heroku, Railway e mais) sem planilhas, `.env` espalhados ou mensagens com senhas — e também como gerenciador de senhas completo (logins, cartões, chaves SSH, códigos de 2 etapas).
 
 > 🇬🇧 English version: [README.en.md](README.en.md)
+>
+> 📖 **Guia online:** https://lvdamaceno.github.io/ferrolho/
 
 <p align="center"><img src="docs/screenshots/pt-home.jpg" alt="Tela inicial do Ferrolho com projetos em cards" width="860"></p>
 

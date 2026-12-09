@@ -39,6 +39,9 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 - [Desenvolvimento](#desenvolvimento)
 - [Licença](#licença)
 
+## Por que o Ferrolho existe
+Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de terceiros e de pagar mensalidade só para guardar minhas próprias senhas e variáveis de ambiente. Aqui tudo fica num arquivo criptografado no **seu** computador, é **gratuito**, não pede **conta** nem internet, e o arquivo é seu para levar para onde quiser. Se você já se sentiu assim, ele foi feito para você.
+
 ## Para quem é
 - **Quem não é da área de TI:** abra a interface, crie uma senha mestra e use como um gerenciador de senhas organizado por projetos. Não precisa de terminal além de um comando para abrir.
 - **Quem é da área de TI:** CLI completa e scriptável (`get`, `set`, `run`, `export --json`…), injeção de variáveis em processos sem gravar em disco, sincronização com o Render (diff/pull/push) e log de auditoria.

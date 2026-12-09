@@ -144,7 +144,7 @@ h1.title{font-size:clamp(38px,6.5vw,72px);line-height:1.04;letter-spacing:-.035e
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:14px;font:700 16px inherit;text-decoration:none;border:1px solid var(--ln);background:var(--sf);color:var(--tx);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}.btn.primary{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 10px 30px var(--glow)}
-.shot{max-width:1100px;margin:34px auto 0;padding:0 24px}.frame{border-radius:18px;border:1px solid var(--ln);background:var(--sf);padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03) inset}
+.promise{margin:22px 0 0;color:var(--mu);font-size:14px;letter-spacing:.01em}.shot{max-width:1100px;margin:34px auto 0;padding:0 24px}.frame{border-radius:18px;border:1px solid var(--ln);background:var(--sf);padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.03) inset}
 .frame img{display:block;width:100%;height:auto;border-radius:10px}
 section.blk{max-width:1180px;margin:0 auto;padding:84px 24px 0}.blk h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;text-align:center;margin:0 0 12px}.blk .sub{text-align:center;color:var(--mu);max-width:640px;margin:0 auto 42px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
@@ -155,6 +155,9 @@ section.blk{max-width:1180px;margin:0 auto;padding:84px 24px 0}.blk h2{font-size
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:8px}
 .oss{max-width:1180px;margin:84px auto 0;padding:0 24px}.ossbox{border:1px solid var(--ln);border-radius:24px;padding:44px 28px;text-align:center;background:radial-gradient(70% 120% at 50% 0%,var(--glow),transparent 70%),var(--sf)}
 .ossbox h2{margin:0 0 10px;font-size:clamp(26px,3.6vw,36px);letter-spacing:-.02em}.ossbox p{color:var(--mu);max-width:640px;margin:0 auto 24px}
+.whybox{border:1px solid var(--ln);border-radius:24px;padding:40px 32px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 9%,var(--sf)),var(--sf))}
+.whybox h2{text-align:left;margin:0 0 14px}.story{font-size:clamp(18px,2.3vw,22px);line-height:1.6;max-width:820px;margin:0 0 28px}
+.whys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}.whys div{display:flex;flex-direction:column;gap:6px;padding-left:16px;border-left:3px solid var(--ac)}.whys b{font-size:16px}.whys span{color:var(--mu);font-size:15px}
 footer{max-width:1180px;margin:70px auto 0;padding:26px 24px 50px;border-top:1px solid var(--ln);color:var(--mu);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media (prefers-reduced-motion:no-preference){.hero>*{animation:up .7s both}.hero>*:nth-child(2){animation-delay:.08s}.hero>*:nth-child(3){animation-delay:.16s}.hero>*:nth-child(4){animation-delay:.24s}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 """
@@ -184,8 +187,17 @@ land = f"""<!DOCTYPE html>
 <p class="lead">{both("O Ferrolho é um cofre local, criptografado e open source para variáveis de ambiente, chaves e senhas. Sem nuvem, sem conta, sem telemetria.", "Ferrolho is a local, encrypted, open-source vault for environment variables, keys and passwords. No cloud, no account, no telemetry.")}</p>
 <div class="cta"><a class="btn primary" href="guide.html">{both("Abrir os guias →", "Open the guides →")}</a>
 <a class="btn" href="https://github.com/lvdamaceno/ferrolho">{both("Ver no GitHub", "View on GitHub")}</a></div>
+<p class="promise">{both("Grátis · Sem conta · Seus dados nunca saem do seu computador", "Free · No account · Your data never leaves your computer")}</p>
 </header>
 {shots("pt")}{shots("en")}
+
+<section class="blk why"><div class="whybox">
+<h2>{both("Por que o Ferrolho existe", "Why Ferrolho exists")}</h2>
+<p class="story">{both("Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de terceiros e de pagar mensalidade só para guardar minhas próprias senhas e variáveis de ambiente. Se você já se sentiu assim, ele foi feito para você.", "I built Ferrolho because I was tired of handing my data over to third-party systems and paying a subscription just to store my own passwords and environment variables. If you have felt the same, it was made for you.")}</p>
+<div class="whys"><div><b>{both("Seus dados, sua máquina", "Your data, your machine")}</b><span>{both("Tudo fica num arquivo criptografado no seu computador. Nada vai para servidores de ninguém.", "Everything lives in an encrypted file on your computer. Nothing goes to anyone's servers.")}</span></div>
+<div><b>{both("Sem mensalidade", "No subscription")}</b><span>{both("Gratuito e open source. Sem plano, sem limite de itens, sem cobrança por usuário.", "Free and open source. No plan, no item limits, no per-seat fees.")}</span></div>
+<div><b>{both("Sem conta, sem dependência", "No account, no lock-in")}</b><span>{both("Não precisa de cadastro nem de internet para usar. O arquivo é seu e você leva para onde quiser.", "No sign-up and no internet needed. The file is yours and you can take it anywhere.")}</span></div></div>
+</div></section>
 
 <section class="blk"><h2>{both("Tudo o que um cofre de equipe precisa", "Everything a team vault needs")}</h2>
 <p class="sub">{both("Pensado para quem cuida de vários serviços de hospedagem e não quer planilhas, .env espalhados ou senhas no chat.", "Built for people who run several hosting services and want no spreadsheets, scattered .env files or passwords in chat.")}</p>

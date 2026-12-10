@@ -36,7 +36,6 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleShortVersionString</key><string>${VERSION}</string>
 <key>CFBundleVersion</key><string>${VERSION}</string>
 <key>LSMinimumSystemVersion</key><string>11.0</string>
-<key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSFaceIDUsageDescription</key><string>Destravar o cofre com Touch ID</string>
 </dict></plist>
@@ -65,9 +64,11 @@ Faça assim:
 Alternativa pelo Terminal, se preferir:
    xattr -dr com.apple.quarantine /Applications/Ferrolho.app
 
-COMO ENCERRAR
-O app fica rodando em segundo plano, sem ícone no Dock. Para fechar de verdade:
-menu (três linhas, canto direito do app) > Sair do Ferrolho.
+COMO ENCERRAR E COMO VOLTAR
+O Ferrolho continua aberto mesmo depois de você fechar a aba do navegador (ele tem um
+ícone no Dock). Para voltar à interface, clique no ícone do Ferrolho no Dock ou abra o
+app de novo. Para fechar de verdade: botão direito no ícone do Dock > Sair, ou Cmd+Q
+com o app em primeiro plano, ou o menu (três linhas) dentro do app > Sair do Ferrolho.
 
 COMO USAR O FERROLHO PELO TERMINAL (opcional)
 O arquivo "ferrolho" (ao lado do app) é a linha de comando. Serve para scripts e

@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"github.com/lvdamaceno/ferrolho/internal/connector"
 	"github.com/lvdamaceno/ferrolho/internal/connimport"
 	"github.com/lvdamaceno/ferrolho/internal/importers"
+	"github.com/lvdamaceno/ferrolho/internal/macapp"
 	"github.com/lvdamaceno/ferrolho/internal/render"
 	"github.com/lvdamaceno/ferrolho/internal/renderimport"
 	"github.com/lvdamaceno/ferrolho/internal/share"
@@ -421,7 +423,10 @@ func cmdUI(path string, args []string) error {
 // cmdApp runs Ferrolho as a desktop app: one instance on a fixed local port,
 // opens the browser (or just focuses the running instance), no terminal needed.
 func cmdApp(path string) error {
-	const port = 47821
+	port := 47821
+	if p, err := strconv.Atoi(os.Getenv("FERROLHO_APP_PORT")); err == nil && p > 0 { // test hook
+		port = p
+	}
 	url := fmt.Sprintf("http://127.0.0.1:%d", port)
 	if ver, ok := runningVersion(url); ok {
 		if ver == version {
@@ -450,6 +455,14 @@ func cmdApp(path string) error {
 	defer stop()
 	s.Quit = stop
 	openBrowser(url)
+	if macapp.Available() {
+		// macOS: run a real application loop on the main thread so that clicking
+		// the app again (Finder/Dock) reopens the interface instead of failing.
+		s.Quit = func() { stop(); macapp.Quit() }
+		go func() { _ = s.Serve(ctx, ln); macapp.Quit() }()
+		macapp.Run(func() { openBrowser(url) })
+		return nil
+	}
 	return s.Serve(ctx, ln)
 }
 
@@ -498,6 +511,9 @@ func replaceRunning(url string) bool {
 }
 
 func openBrowser(url string) {
+	if os.Getenv("FERROLHO_NO_BROWSER") != "" { // test hook
+		return
+	}
 	var c *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":

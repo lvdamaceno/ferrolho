@@ -63,7 +63,7 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 
-The app opens the UI in your browser and reuses an already-running instance. To quit: *Menu ≡ → Quit Ferrolho* (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
+The app opens the UI in your browser and reuses an already-running instance. Closing the browser tab does **not** quit the app: on macOS it keeps an icon in the Dock (click it to get the interface back). To quit: *Menu ≡ → Quit Ferrolho*, or Dock → Quit / `Cmd+Q` on a Mac (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 
 ### Requirements
 - [Go](https://go.dev/dl/) **1.26 or newer** (build only).

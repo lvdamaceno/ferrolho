@@ -74,7 +74,7 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 
-O app abre a interface no navegador e reaproveita a instância já aberta. Para encerrar: *Menu ≡ → Sair do Ferrolho* (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
+O app abre a interface no navegador e reaproveita a instância já aberta. Fechar a aba do navegador **não** encerra o app: no macOS ele fica com um ícone no Dock (clique nele para voltar à interface). Para encerrar: *Menu ≡ → Sair do Ferrolho*, ou Dock → Sair / `Cmd+Q` no Mac (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 
 ### Requisitos
 - [Go](https://go.dev/dl/) **1.26 ou superior** (só para compilar).

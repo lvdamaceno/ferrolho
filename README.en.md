@@ -3,7 +3,7 @@
 # Ferrolho
 
 **A local, encrypted, open-source vault for environment variables, keys and secrets.**
-Everything stays **on your machine** (nothing goes to the cloud), with a **browser UI** and a **command line**, in a single dependency-free program. Built to manage the environment variables of many hosting services ([Render](https://render.com), Vercel, Netlify, Heroku, Railway and more) without spreadsheets, scattered `.env` files or passwords in chat — and as a full password manager too (logins, cards, SSH keys, 2-step codes).
+The vault is stored **on your computer**. You can create, unlock and use it offline through the browser UI or the CLI. Built to manage the environment variables of many hosting services ([Render](https://render.com), Vercel, Netlify, Heroku, Railway and more) without spreadsheets, scattered `.env` files or passwords in chat — and as a full password manager too (logins, cards, SSH keys, 2-step codes).
 
 > 🇧🇷 Versão em português: [README.md](README.md)
 >
@@ -37,20 +37,20 @@ Ferrolho was created for people who are tired of handing their data over to thir
 
 ## Features
 - 🔐 **Strong encryption:** Argon2id + XChaCha20-Poly1305. Even project and variable *names* are encrypted in the file.
-- 🏠 **100% local:** no account, no server, no telemetry. The UI only listens on `127.0.0.1`. No automatic connections: the only optional one is the version check, made when you **click** the app's version tag.
+- 🏠 **Local storage:** no account required. The UI listens on `127.0.0.1`. Optional online features include hosting connectors, breach checks and release checks.
 - 🗂 **Projects as cards:** a home screen with one card per project, grouped by workspace; inside a project, tabs per environment/service and "Secrets & notes".
 - 🕘 **Version history** for every value, with restore.
 - 🔎 **Global search** with `⌘K` / `Ctrl+K`.
 - ☁️ **Hosting connectors (you choose which to enable):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. Import everything in one click, diff, pull and push variables.
 - 🗝 **App and site passwords:** a **Passwords** tab on the home screen, apart from projects, with cards grouped by category (Email, Social networks, Internal tools, Banks, plus your own), username and site visible, one-click copy and open site. Brand icons (offline), copy password and **2FA code**, and a password health notice (weak, reused, old).
 - 📶 **Wi-Fi, cards and notes next to your passwords:** **Wi-Fi** sub-tab (with a **QR code** made on your computer so guests can connect), **Cards**, and **Notes & documents** (secure notes, documents, SSH keys, licenses).
-- 🧩 **Browser extension** (Chrome, Edge and Brave): fills usernames and passwords, fills/copies the 2FA code and saves new logins. It only talks to the app on your computer and only hands over a password when the site address matches the one you saved. See [Browser extension](#browser-extension).
+- 🧩 **Browser extension** (Chrome, Edge and Brave): fills usernames and passwords, fills/copies the 2FA code and saves new logins. It only talks to the app on your computer and offers logins based on the saved site. See [Browser extension](#browser-extension).
 - 🔑 **Item types:** login, card, identity, SSH key, license and secure note, with custom fields, **tags**, **favorites**, **attachments** and **2-step codes (TOTP)**.
 - 🩺 **Vault health:** weak, reused, old and expiring passwords; breach check (Have I Been Pwned) only when you ask; rotation reminders.
 - 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass, straight into the Passwords tab with the category you choose.
 - 🗄 **More than one vault, safely:** keep work and personal life in independent vaults, each with its **own master password and backups** (the open vault's name is always visible). To **hand a vault over to someone else** (e.g. when leaving a company), the wizard builds a **copy with a new password**, without history, audit log or tokens, and without touching your other vaults. See [Separate vaults and handing over a vault](#separate-vaults-and-handing-over-a-vault).
 - 🗑 **Trash** (30 days) and **automatic backups** with verification.
-- 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, lock on screen lock, configurable clipboard clearing.
+- 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, screen-lock detection on macOS builds with cgo, configurable clipboard clearing.
 - 📨 **Send and receive encrypted secrets** (to exchange with your team without pasting them into WhatsApp).
 - 👆 **Sign in without typing the password (optional):** Touch ID on macOS, **Windows Hello** (fingerprint, face or PIN) on Windows and **FIDO2 security key/passkey** (YubiKey 5 and similar) in Chrome, Edge and Brave. The master password always keeps working.
 - 📖 **In-app guide** (interface with pictures, and command line).
@@ -131,7 +131,7 @@ Click a card. The **environments** (or services) and **Secrets & notes** are **t
 
 <p align="center"><img src="docs/screenshots/en-project.jpg" alt="List of an environment's variables with the details panel" width="820"></p>
 
-Each row shows the **name**, the **hidden value** and when it changed. 👁 shows or hides the value, and the copy icon copies it (the clipboard is cleared after the time set in Settings). **Filter** searches by name. **New variable** opens the editor, with a *Generate* button for a strong value; multi-line values are accepted.
+Each row shows the **name**, the **hidden value** and when it changed. 👁 shows or hides the value, and the copy icon copies it (the open UI attempts to clear the clipboard after the delay set in Settings). **Filter** searches by name. **New variable** opens the editor, with a *Generate* button for a strong value; multi-line values are accepted.
 
 The environment's **⋯** menu has: link to a host, import `.env`, export `.env` and delete. When the environment is linked to a host, **View differences**, **Update from host** and **Push to host** appear.
 
@@ -261,7 +261,7 @@ The extension fills usernames and passwords on websites using the Ferrolho that 
 **How it protects you**
 - It only talks to `127.0.0.1:47821` (the app); it has no internet access of its own and uses no servers.
 - Pairing uses a one-time code (5 tries, 2 minutes). The app keeps only a hash of the token, bound to the extension's identity, and you can remove paired extensions from the same menu.
-- A password is only handed over if the tab address matches the one saved in the item (look-alikes such as `google.com.scam.com` are refused); `http` only works on `localhost`; nothing is filled in iframes.
+- A saved domain can also match its subdomains. Check the hostname before filling. The extension fills the main page over HTTPS and also supports HTTP on `localhost` and `127.0.0.1`.
 - Every use shows up in the audit log (never the values).
 
 ## CLI guide
@@ -325,7 +325,7 @@ Ferrolho has two ways to use the **same vault**: the interface (`ferrolho ui` or
 
 **A command always looks like:** `ferrolho COMMAND ARGUMENTS`. Many commands take a **TARGET**, which is `project/environment` (e.g. `myapp/production`). If you give only the project, the environment is `default`.
 
-**Master password:** asked in the terminal on every command (or Touch ID, if enabled). What you type does not appear on screen, which is normal. For safety there is no environment variable holding the password.
+**Master password:** asked in the terminal for commands that unlock the vault (or Touch ID, if enabled). What you type does not appear on screen, which is normal. For safety there is no environment variable holding the password.
 
 **A different vault:** put `--vault PATH` before the command, or set `FERROLHO_VAULT`. The default vault is `~/.ferrolho/vault.db`.
 
@@ -599,9 +599,9 @@ To exchange a password or key with someone **without leaving it exposed on Whats
 
 **Verify the recipient:** each address has a short *fingerprint* (e.g. `RG6C-2WB5`). Confirm by voice or another channel that the address really belongs to the person, so nobody swaps it on the way. Only the address owner can open the file; any modification is detected. Technical: X25519 + HKDF-SHA256 + XChaCha20-Poly1305, with an ephemeral key per message.
 
-> After saving it in Ferrolho, delete the message from WhatsApp.
+Anyone with your public address can create a valid message for you. Verify the sender separately and check the destination name before importing. A matching name can update an existing secret.
 
-> 🔗 **No install needed:** send and open secrets right in your browser at https://lvdamaceno.github.io/ferrolho/share.html (all local, no server).
+The [browser sharing page](https://lvdamaceno.github.io/ferrolho/share.html) loads from GitHub Pages and encrypts and decrypts locally. If you generate an identity there, its downloadable private key is a plain-text file. Anyone with that key can open messages saved for that address.
 
 ## Touch ID (macOS)
 ```bash
@@ -654,7 +654,7 @@ Copying the file and changing the password with `ferrolho passwd` also works, bu
 - **Import from other managers:** Bitwarden (JSON or CSV), 1Password, Chrome/Edge/Brave, LastPass and KeePass (CSV): `ferrolho import-from FILE` or *Menu ≡ → Import*. Duplicates are skipped. **Delete the exported file afterwards: it holds plain-text passwords.**
 - **Multiple vaults:** *Settings → Vaults* switches between `.db` files in `~/.ferrolho/` and creates new ones.
 - **Key file (second factor):** besides the password, the vault only opens with a file. Enable it in *Settings → Security* (or when creating the vault); CLI: `ferrolho keyfile new FILE`, `ferrolho keyfile enable FILE`, and pass `--keyfile FILE` (or `FERROLHO_KEYFILE`) to commands. Keep separate copies.
-- **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3 KEY`: 5 shares, any 3 recover; `ferrolho recovery-combine SHARE…`). Without the password, key file and recovery key, the data cannot be recovered.
+- **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3 KEY`: 5 shares, any 3 recover; `ferrolho recovery-combine SHARE…`). Without the password, key file and recovery key, the data cannot be recovered. The CLI accepts the key and shares as arguments, which your shell may save in its history. Use the local UI to keep them out of command history.
 - **Automatic backups:** encrypted copies in `~/.ferrolho/backups/` (every 24 h, keeping the last 10; adjustable). *Verify* proves a backup opens with the password. CLI: `ferrolho backup now|list|verify FILE`.
 - **Clipboard:** choose in *Settings* after how many seconds to clear it (10/30/60/never).
 
@@ -665,7 +665,7 @@ Summary (details and limits in [SECURITY.md](SECURITY.md)):
 - **Strong master password required:** at least 12 characters; repeated, sequential and common passwords are rejected. A long passphrase is best.
 - **Locks itself** when the Mac screen locks, the Mac sleeps, or after 10 idle minutes.
 - **Re-confirmation before viewing values:** even with the vault open, showing, copying or exporting values asks for the master password (or Touch ID) again after 5 minutes (`ferrolho ui --reauth 2m`; `0` disables).
-- No telemetry and no automatic connections. The only external connections are the APIs of the connectors you enable (with a token configured) and the version check against GitHub, made **only when you click** the app's version tag.
+- Hosting connectors authenticate to the selected provider and a push sends the selected environment’s values. A breach check sends Have I Been Pwned the first five hexadecimal characters of each queried password’s SHA-1 hash. Clicking the version tag contacts GitHub to check for a release.
 - **Limits:** it doesn't protect against an already-compromised computer (malware with access to your session while the vault is open) nor against a weak master password.
 
 Found a vulnerability? See how to report it in [SECURITY.md](SECURITY.md).

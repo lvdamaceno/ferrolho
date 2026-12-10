@@ -3,7 +3,7 @@
 # Ferrolho
 
 **Cofre local, criptografado e open source para variáveis de ambiente, chaves e segredos.**
-Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navegador** e **linha de comando**, num único programa sem dependências. Feito para gerenciar as variáveis de vários serviços de hospedagem ([Render](https://render.com), Vercel, Netlify, Heroku, Railway e mais) sem planilhas, `.env` espalhados ou mensagens com senhas — e também como gerenciador de senhas completo (logins, cartões, chaves SSH, códigos de 2 etapas).
+O cofre fica **no seu computador**. Você pode criá-lo, desbloqueá-lo e usá-lo offline pela interface no navegador ou pela linha de comando. Feito para gerenciar as variáveis de vários serviços de hospedagem ([Render](https://render.com), Vercel, Netlify, Heroku, Railway e mais) sem planilhas, `.env` espalhados ou mensagens com senhas — e também como gerenciador de senhas completo (logins, cartões, chaves SSH, códigos de 2 etapas).
 
 > 🇬🇧 English version: [README.en.md](README.en.md)
 >
@@ -50,20 +50,20 @@ O Ferrolho foi criado para quem está cansado de entregar seus dados para sistem
 
 ## Recursos
 - 🔐 **Criptografia forte:** Argon2id + XChaCha20-Poly1305. Até os *nomes* de projetos e variáveis ficam cifrados no arquivo.
-- 🏠 **100% local:** sem conta, sem servidor, sem telemetria. A interface só escuta em `127.0.0.1`. Nenhuma conexão automática: a única, opcional, é a checagem de versão quando você **clica** na tag de versão do app.
+- 🏠 **Armazenamento local:** dispensa conta. A interface escuta em `127.0.0.1`. Os recursos online opcionais incluem conectores de hospedagem, consulta de vazamentos e checagem de versão.
 - 🗂 **Projetos em cards:** tela inicial com um card por projeto, agrupados por workspace; dentro de cada projeto, abas por ambiente/serviço e "Segredos e notas".
 - 🕘 **Histórico de versões** de cada valor, com restaurar.
 - 🔎 **Busca global** com `⌘K` / `Ctrl+K`.
 - ☁️ **Conectores de hospedagem (você escolhe quais ativar):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Importar tudo com um clique, comparar (diff), trazer (pull) e enviar (push) variáveis.
 - 🗝 **Senhas de apps e sites:** aba **Senhas** na tela inicial, separada dos projetos, com cartões por categoria (E-mail, Redes sociais, Ferramentas internas, Bancos e as que você criar), ícones das marcas (offline), usuário e site visíveis, copiar senha e **código 2FA** e abrir o site com um clique, e um aviso de saúde das senhas (fracas, repetidas, antigas).
 - 📶 **Wi-Fi, cartões e notas junto das senhas:** sub-abas **Wi-Fi** (com **QR Code** gerado no seu computador para visitantes conectarem), **Cartões** e **Notas e documentos** (notas seguras, documentos, chaves SSH, licenças).
-- 🧩 **Extensão para o navegador** (Chrome, Edge e Brave): preenche usuário e senha, preenche/copia o código 2FA e salva logins novos. Fala só com o app no seu computador e só entrega a senha se o endereço do site for o mesmo que você salvou. Veja [Extensão do navegador](#extensão-do-navegador).
+- 🧩 **Extensão para o navegador** (Chrome, Edge e Brave): preenche usuário e senha, preenche/copia o código 2FA e salva logins novos. Fala só com o app no seu computador e oferece logins com base no site salvo. Veja [Extensão do navegador](#extensão-do-navegador).
 - 🔑 **Tipos de item:** login, cartão, identidade, chave SSH, licença e nota segura, com campos próprios, **etiquetas**, **favoritos**, **anexos** e **código de 2 etapas (TOTP)**.
 - 🩺 **Saúde do cofre:** senhas fracas, repetidas, antigas e expirando; verificação de vazamentos (Have I Been Pwned) só quando você pedir; lembretes de troca.
 - 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass, direto para a aba Senhas, escolhendo a categoria.
 - 🗄 **Mais de um cofre, com segurança:** separe trabalho e vida pessoal em cofres independentes, cada um com **senha mestra e backups próprios** (o nome do cofre aberto fica sempre visível). Para **entregar um cofre a outra pessoa** (ex.: ao sair da empresa), o assistente gera uma **cópia com senha nova**, sem histórico, auditoria nem tokens, e sem tocar nos seus outros cofres. Veja [Cofres separados e entrega de cofre](#cofres-separados-e-entrega-de-cofre).
 - 🗑 **Lixeira** (30 dias) e **backups automáticos** com verificação.
-- 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, trava ao bloquear a tela, limpeza configurável da área de transferência.
+- 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, detecção de bloqueio de tela no macOS compilado com cgo, limpeza configurável da área de transferência.
 - 📨 **Enviar e receber segredos criptografados** (para trocar com a equipe sem usar WhatsApp aberto).
 - 👆 **Entrar sem digitar a senha (opcional):** Touch ID no macOS, **Windows Hello** (digital, rosto ou PIN) no Windows e **chave de segurança/passkey FIDO2** (YubiKey 5 e similares) no Chrome, Edge e Brave. A senha mestra continua sempre funcionando.
 - 📖 **Guia dentro do app** (interface com imagens e linha de comando).
@@ -147,7 +147,7 @@ Clique num card. Os **ambientes** (ou serviços) e **Segredos e notas** são **a
 
 <p align="center"><img src="docs/screenshots/pt-project.jpg" alt="Listagem de variáveis de um ambiente com painel de detalhes" width="820"></p>
 
-Cada linha mostra o **nome**, o **valor oculto** e quando foi alterado. O 👁 mostra ou oculta o valor, e o ícone de copiar copia (a área de transferência é limpa depois do tempo definido em Configurações). **Filtrar** procura pelo nome. **Nova variável** abre o editor, com o botão *Gerar* para criar um valor forte; valores de várias linhas são aceitos.
+Cada linha mostra o **nome**, o **valor oculto** e quando foi alterado. O 👁 mostra ou oculta o valor, e o ícone de copiar copia (a interface aberta tenta limpar a área de transferência após o prazo definido em Configurações). **Filtrar** procura pelo nome. **Nova variável** abre o editor, com o botão *Gerar* para criar um valor forte; valores de várias linhas são aceitos.
 
 O menu **⋯** do ambiente tem: ligar a uma hospedagem, importar `.env`, exportar `.env` e excluir. Quando o ambiente está ligado a uma hospedagem, aparecem **Ver diferenças**, **Atualizar da hospedagem** e **Enviar à hospedagem**.
 
@@ -277,7 +277,7 @@ A extensão preenche usuário e senha nos sites usando o Ferrolho que está aber
 **Como ela protege você**
 - Só conversa com `127.0.0.1:47821` (o app); não tem acesso à internet por conta própria e não usa servidores.
 - O pareamento usa um código de uso único (5 tentativas, 2 minutos). O app guarda só o hash do token, preso à identidade da extensão, e você pode remover extensões pareadas no mesmo menu.
-- A senha só é entregue se o endereço da aba for o mesmo salvo no item (sites parecidos como `google.com.golpe.com` são recusados); `http` só vale em `localhost`; nada é preenchido em iframes.
+- Um domínio salvo pode corresponder também aos seus subdomínios. Confira o endereço antes de preencher. A extensão preenche a página principal por HTTPS e também aceita HTTP em `localhost` e `127.0.0.1`.
 - Cada uso aparece na auditoria (sem mostrar valores).
 
 ## Guia da linha de comando
@@ -347,7 +347,7 @@ O Ferrolho tem duas formas de uso que mexem no **mesmo cofre**: a interface (`fe
 
 **A forma geral de um comando é:** `ferrolho COMANDO ARGUMENTOS`. Vários comandos usam um **ALVO**, que é `projeto/ambiente` (ex.: `meuapp/production`). Se você der só o projeto, o ambiente usado é `default`.
 
-**Senha mestra:** é pedida no terminal a cada comando (ou o Touch ID, se ativado). O que você digita não aparece na tela, e isso é normal. Por segurança, não existe variável de ambiente com a senha.
+**Senha mestra:** é pedida no terminal para comandos que desbloqueiam o cofre (ou o Touch ID, se ativado). O que você digita não aparece na tela, e isso é normal. Por segurança, não existe variável de ambiente com a senha.
 
 **Outro cofre:** use `--vault CAMINHO` antes do comando, ou a variável `FERROLHO_VAULT`. O cofre padrão fica em `~/.ferrolho/vault.db`.
 
@@ -621,9 +621,9 @@ Para trocar uma senha ou chave com alguém **sem deixá-la exposta no WhatsApp**
 
 **Confira o destinatário:** cada endereço tem uma *impressão digital* curta (ex.: `RG6C-2WB5`). Confirme por voz ou em outro canal que o endereço é mesmo da pessoa, para ninguém trocá-lo no caminho. Só o dono do endereço abre o arquivo; qualquer alteração no arquivo é detectada. Técnica: X25519 + HKDF-SHA256 + XChaCha20-Poly1305, com chave efêmera por mensagem.
 
-> Depois de guardar no Ferrolho, apague a mensagem do WhatsApp.
+Qualquer pessoa com seu endereço público pode criar uma mensagem válida para você. Confirme o remetente por outro canal e confira o nome de destino antes de importar. Um nome já existente pode atualizar um segredo do cofre.
 
-> 🔗 **Sem instalar nada:** envie e abra segredos direto no navegador em https://lvdamaceno.github.io/ferrolho/share.html (tudo local, sem servidor).
+A [página de troca pelo navegador](https://lvdamaceno.github.io/ferrolho/share.html) é carregada do GitHub Pages e cifra e decifra localmente. Se você gerar uma identidade nela, o arquivo de chave privada oferecido para download é texto puro. Quem tiver essa chave poderá abrir mensagens guardadas para aquele endereço.
 
 ## Touch ID (macOS)
 ```bash
@@ -676,7 +676,7 @@ Copiar o arquivo e trocar a senha com `ferrolho passwd` também funciona, mas le
 - **Importar de outro gerenciador:** Bitwarden (JSON ou CSV), 1Password, Chrome/Edge/Brave, LastPass e KeePass (CSV): `ferrolho import-from ARQUIVO` ou *Menu ≡ → Importar*. Duplicados são ignorados. **Apague o arquivo exportado depois: ele tem senhas em texto puro.**
 - **Vários cofres:** *Configurações → Cofres* alterna entre arquivos `.db` da pasta `~/.ferrolho/` e cria novos.
 - **Arquivo-chave (segundo fator):** além da senha, o cofre só abre com um arquivo. Ative em *Configurações → Segurança* (ou na criação do cofre); CLI: `ferrolho keyfile new ARQ`, `ferrolho keyfile enable ARQ`, e use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos. Guarde cópias separadas do cofre.
-- **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3 CHAVE`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine PARTE…`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados.
+- **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3 CHAVE`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine PARTE…`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados. A CLI recebe a chave e as partes como argumentos, que podem ficar no histórico do terminal. Use a interface local para mantê-las fora desse histórico.
 - **Backups automáticos:** cópias criptografadas em `~/.ferrolho/backups/` (a cada 24 h, mantendo as 10 últimas; ajustável). *Verificar* prova que um backup abre com a senha. CLI: `ferrolho backup now|list|verify ARQ`.
 - **Área de transferência:** escolha em *Configurações* após quantos segundos limpar (10/30/60/nunca).
 
@@ -687,7 +687,7 @@ Resumo (detalhes e limites em [SECURITY.md](SECURITY.md)):
 - **Senha mestra forte obrigatória:** mínimo de 12 caracteres; recusa senhas repetidas, sequências e senhas comuns. Prefira uma frase longa.
 - **Trava sozinho** quando a tela do Mac é bloqueada, o Mac entra em repouso ou fica 10 min parado.
 - **Confirmação antes de ver valores:** mesmo com o cofre aberto, mostrar, copiar ou exportar valores pede a senha mestra (ou Touch ID) de novo após 5 minutos (`ferrolho ui --reauth 2m`; `0` desativa).
-- Sem telemetria e sem conexões automáticas. As únicas conexões externas são com as APIs dos conectores que você ativar (com token configurado) e a verificação de versão no GitHub, feita **somente quando você clica** na tag de versão do app.
+- Os conectores se autenticam no provedor escolhido, e o envio de um ambiente transmite seus valores. A consulta de vazamentos envia ao Have I Been Pwned os cinco primeiros caracteres hexadecimais do hash SHA-1 de cada senha consultada. Clicar na versão consulta o GitHub para verificar se há uma nova versão.
 - **Limites:** não protege contra um computador já comprometido (malware com acesso à sua sessão enquanto o cofre está aberto) nem contra uma senha mestra fraca.
 
 Encontrou uma vulnerabilidade? Veja como reportar em [SECURITY.md](SECURITY.md).

@@ -104,7 +104,11 @@ for arch in amd64 arm64; do
   cat > "$d/LEIA-ME.txt" <<TXT
 Ferrolho ${VERSION} (Windows)
 - Ferrolho.exe : duplo clique abre o aplicativo (sem janela de terminal; o navegador abre sozinho).
-  Para encerrar: menu (três linhas) > Sair do Ferrolho.
+  O app fica na bandeja do sistema (ícone do Ferrolho perto do relógio; se não aparecer, clique na seta ^).
+  Fechar a aba do navegador não encerra o app: clique no ícone da bandeja para voltar à interface.
+  Para encerrar: botão direito no ícone da bandeja > Sair do Ferrolho (ou menu três linhas > Sair do Ferrolho no app).
+  Para atualizar: encerre o app antes de substituir o Ferrolho.exe (se o Windows disser que o arquivo está em uso,
+  encerre "Ferrolho" no Gerenciador de Tarefas, aba Processos).
 - cli\\ferrolho.exe : linha de comando (abra o PowerShell na pasta cli e rode: .\\ferrolho.exe help).
 Se o Windows SmartScreen avisar, clique em "Mais informações" > "Executar assim mesmo" (o programa não é assinado).
 Touch ID/biometria não estão disponíveis no Windows nesta versão.

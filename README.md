@@ -56,7 +56,8 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - 🔑 **Tipos de item:** login, cartão, identidade, chave SSH, licença e nota segura, com campos próprios, **etiquetas**, **favoritos**, **anexos** e **código de 2 etapas (TOTP)**.
 - 🩺 **Saúde do cofre:** senhas fracas, repetidas, antigas e expirando; verificação de vazamentos (Have I Been Pwned) só quando você pedir; lembretes de troca.
 - 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass.
-- 🗑 **Lixeira** (30 dias), **backups automáticos** com verificação e **vários cofres**.
+- 🗄 **Mais de um cofre, com segurança:** separe trabalho e vida pessoal em cofres independentes, cada um com **senha mestra e backups próprios** (o nome do cofre aberto fica sempre visível). Para **entregar um cofre a outra pessoa** (ex.: ao sair da empresa), o assistente gera uma **cópia com senha nova**, sem histórico, auditoria nem tokens, e sem tocar nos seus outros cofres. Veja [Cofres separados e entrega de cofre](#cofres-separados-e-entrega-de-cofre).
+- 🗑 **Lixeira** (30 dias) e **backups automáticos** com verificação.
 - 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, trava ao bloquear a tela, limpeza configurável da área de transferência.
 - 📨 **Enviar e receber segredos criptografados** (para trocar com a equipe sem usar WhatsApp aberto).
 - 👆 **Touch ID** no macOS (opcional).
@@ -74,7 +75,7 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 
-O app abre a interface no navegador e reaproveita a instância já aberta. Fechar a aba do navegador **não** encerra o app: no macOS ele fica com um ícone no Dock (clique nele para voltar à interface). Para encerrar: *Menu ≡ → Sair do Ferrolho*, ou Dock → Sair / `Cmd+Q` no Mac (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
+O app abre a interface no navegador e reaproveita a instância já aberta. Fechar a aba do navegador **não** encerra o app: no macOS ele fica com um ícone no Dock e, no Windows, na bandeja do sistema (clique nele para voltar à interface). Para encerrar: *Menu ≡ → Sair do Ferrolho*, ou Dock → Sair (Mac) / bandeja → Sair (Windows) / `Cmd+Q` no Mac (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 
 ### Requisitos
 - [Go](https://go.dev/dl/) **1.26 ou superior** (só para compilar).

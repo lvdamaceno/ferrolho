@@ -33,6 +33,7 @@ import (
 	"github.com/lvdamaceno/ferrolho/internal/touchid"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
 	"github.com/lvdamaceno/ferrolho/internal/web"
+	"github.com/lvdamaceno/ferrolho/internal/wintray"
 )
 
 var version = "0.1.0"
@@ -461,6 +462,14 @@ func cmdApp(path string) error {
 		s.Quit = func() { stop(); macapp.Quit() }
 		go func() { _ = s.Serve(ctx, ln); macapp.Quit() }()
 		macapp.Run(func() { openBrowser(url) })
+		return nil
+	}
+	if wintray.Available() {
+		// Windows: the app has no window, so show an icon in the notification
+		// area with "Open" and "Quit".
+		s.Quit = func() { stop(); wintray.Quit() }
+		go func() { _ = s.Serve(ctx, ln); wintray.Quit() }()
+		wintray.Run(func() { openBrowser(url) }, stop)
 		return nil
 	}
 	return s.Serve(ctx, ln)

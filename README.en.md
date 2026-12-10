@@ -45,7 +45,8 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - 🔑 **Item types:** login, card, identity, SSH key, license and secure note, with custom fields, **tags**, **favorites**, **attachments** and **2-step codes (TOTP)**.
 - 🩺 **Vault health:** weak, reused, old and expiring passwords; breach check (Have I Been Pwned) only when you ask; rotation reminders.
 - 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass.
-- 🗑 **Trash** (30 days), **automatic backups** with verification and **multiple vaults**.
+- 🗄 **More than one vault, safely:** keep work and personal life in independent vaults, each with its **own master password and backups** (the open vault's name is always visible). To **hand a vault over to someone else** (e.g. when leaving a company), the wizard builds a **copy with a new password**, without history, audit log or tokens, and without touching your other vaults. See [Separate vaults and handing over a vault](#separate-vaults-and-handing-over-a-vault).
+- 🗑 **Trash** (30 days) and **automatic backups** with verification.
 - 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, lock on screen lock, configurable clipboard clearing.
 - 📨 **Send and receive encrypted secrets** (to exchange with your team without pasting them into WhatsApp).
 - 👆 Optional **Touch ID** on macOS.
@@ -63,7 +64,7 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 
-The app opens the UI in your browser and reuses an already-running instance. Closing the browser tab does **not** quit the app: on macOS it keeps an icon in the Dock (click it to get the interface back). To quit: *Menu ≡ → Quit Ferrolho*, or Dock → Quit / `Cmd+Q` on a Mac (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
+The app opens the UI in your browser and reuses an already-running instance. Closing the browser tab does **not** quit the app: it keeps an icon in the Dock on macOS and in the system tray on Windows (click it to get the interface back). To quit: *Menu ≡ → Quit Ferrolho*, or Dock → Quit / `Cmd+Q` on a Mac (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 
 ### Requirements
 - [Go](https://go.dev/dl/) **1.26 or newer** (build only).

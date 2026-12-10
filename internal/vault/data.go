@@ -43,7 +43,8 @@ type Settings struct {
 	RenderKeys   []RenderKey              `json:"render_keys,omitempty"`
 	Connectors   map[string]*ConnectorCfg `json:"connectors,omitempty"` // hosting connectors (everything except Render keys above)
 	Backup       BackupSettings           `json:"backup,omitempty"`
-	ShareKey     []byte                   `json:"share_key,omitempty"` // X25519 private key for receiving sealed secrets
+	ShareKey     []byte                   `json:"share_key,omitempty"`  // X25519 private key for receiving sealed secrets
+	Extensions   []ExtPair                `json:"extensions,omitempty"` // paired browser extensions
 }
 
 // ConnectorCfg is the user's choice for one hosting connector: whether it is
@@ -578,4 +579,14 @@ func (d *Data) RenderKeyFor(label string) (string, error) {
 		}
 	}
 	return "", errors.New("API key do Render não configurada")
+}
+
+// ExtPair is a browser extension the user paired with this vault. Only a hash of
+// its token is kept, together with the extension origin it must come from.
+type ExtPair struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	Origin    string    `json:"origin"`     // chrome-extension://<id> or moz-extension://<uuid>
+	TokenHash string    `json:"token_hash"` // hex SHA-256 of the bearer token
+	CreatedAt time.Time `json:"created_at"`
 }

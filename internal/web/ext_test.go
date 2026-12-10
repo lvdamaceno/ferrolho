@@ -1,0 +1,224 @@
+package web
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/lvdamaceno/ferrolho/internal/vault"
+)
+
+func TestMatchLogin(t *testing.T) {
+	cases := []struct {
+		page, saved string
+		want        bool
+	}{
+		{"https://mail.google.com/mail/u/0", "https://mail.google.com", true},
+		{"https://www.instagram.com/accounts/login", "instagram.com", true},
+		{"https://instagram.com/", "https://www.instagram.com", true},
+		{"https://accounts.google.com/signin", "google.com", true},           // subdomain of a registrable domain
+		{"https://app.empresa.com.br/login", "https://empresa.com.br", true}, // two-part suffix
+		{"https://google.com.evil.example/", "google.com", false},            // look-alike
+		{"https://evilgoogle.com/", "google.com", false},                     // not a subdomain
+		{"https://google.com@evil.example/", "google.com", false},
+		{"http://instagram.com/", "instagram.com", false}, // never on plain http
+		{"http://localhost:3000/", "http://localhost:3000", true},
+		{"http://localhost:4000/", "http://localhost:3000", false}, // another port
+		{"https://a.github.io/", "github.io", false},               // shared hosting: siblings belong to other people
+		{"https://x.rh.empresa.local/", "rh.empresa.local", false},
+		{"https://rh.empresa.local/", "rh.empresa.local", true},
+		{"https://empresa.local/", "rh.empresa.local", false}, // saved is deeper than the page
+		{"https://example.com:8443/", "example.com", false},   // page port differs
+		{"chrome://settings", "settings", false},
+		{"", "google.com", false},
+		{"https://google.com", "", false},
+	}
+	for _, c := range cases {
+		if got := matchLogin(c.page, c.saved); got != c.want {
+			t.Errorf("matchLogin(%q, %q) = %v, want %v", c.page, c.saved, got, c.want)
+		}
+	}
+}
+
+type testSrv struct {
+	t *testing.T
+	s *Server
+	h http.Handler
+}
+
+func newTestSrv(t *testing.T) *testSrv {
+	t.Helper()
+	s := New(filepath.Join(t.TempDir(), "v.db"), time.Hour)
+	s.host = "127.0.0.1:47821"
+	s.KDF = vault.KDFParams{Time: 1, MemoryKiB: 8, Threads: 1}
+	return &testSrv{t, s, s.handler()}
+}
+
+func (ts *testSrv) do(path, origin, token string, cookie *http.Cookie, body any) (*httptest.ResponseRecorder, map[string]any) {
+	b, _ := json.Marshal(body)
+	req := httptest.NewRequest("POST", path, bytes.NewReader(b))
+	req.Host = "127.0.0.1:47821"
+	req.Header.Set("X-Ferrolho", "1")
+	if origin != "" {
+		req.Header.Set("Origin", origin)
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if cookie != nil {
+		req.AddCookie(cookie)
+	}
+	rr := httptest.NewRecorder()
+	ts.h.ServeHTTP(rr, req)
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	return rr, out
+}
+
+func TestExtensionPairingAndFill(t *testing.T) {
+	ts := newTestSrv(t)
+	const ext = "chrome-extension://abcdefghijklmnop"
+	const pw = "Correct-Horse-Battery-Staple-42!"
+
+	rr, _ := ts.do("/api/setup", "http://127.0.0.1:47821", "", nil, map[string]any{"Password": pw})
+	if rr.Code != 200 {
+		t.Fatalf("setup: %d %s", rr.Code, rr.Body)
+	}
+	var cookie *http.Cookie
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == "ferrolho_session" {
+			cookie = c
+		}
+	}
+	if cookie == nil {
+		t.Fatal("no session cookie")
+	}
+	// a saved login
+	ts.s.mu.Lock()
+	v := ts.s.v
+	ts.s.mu.Unlock()
+	if err := v.Update(func(d *vault.Data) error {
+		if err := d.SetSecret(pwProject, "Instagram", "s3cr3t-pass"); err != nil {
+			return err
+		}
+		return d.SetMeta(pwProject, "", "Instagram", vault.MetaUpdate{Kind: "login", Fields: []vault.Field{{Name: "usuário", Value: "meu_user"}, {Name: "URL", Value: "https://www.instagram.com"}}})
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. a web page (https origin) can never use /ext/
+	if rr, _ := ts.do("/ext/status", "https://evil.example", "", nil, map[string]any{}); rr.Code != 403 {
+		t.Fatalf("web origin must be refused, got %d", rr.Code)
+	}
+	// 2. no pairing yet: status says unpaired, logins/fill refused
+	if _, out := ts.do("/ext/status", ext, "", nil, map[string]any{}); out["unlocked"] != true || out["paired"] != false {
+		t.Fatalf("status before pairing: %v", out)
+	}
+	if rr, _ := ts.do("/ext/logins", ext, strings.Repeat("a", 64), nil, map[string]any{"URL": "https://instagram.com"}); rr.Code != 401 {
+		t.Fatalf("unpaired logins must be 401, got %d", rr.Code)
+	}
+	// 3. wrong code, then the right one (single use)
+	ts.do("/api/ext/code", "http://127.0.0.1:47821", "", cookie, map[string]any{})
+	ts.s.mu.Lock()
+	code := ts.s.ext.code
+	ts.s.mu.Unlock()
+	if code == "" {
+		t.Fatal("no code generated")
+	}
+	if rr, _ := ts.do("/ext/pair", ext, "", nil, map[string]any{"Code": "00000000", "Name": "x"}); rr.Code != 403 {
+		t.Fatalf("wrong code must be refused, got %d", rr.Code)
+	}
+	rr, out := ts.do("/ext/pair", ext, "", nil, map[string]any{"Code": code, "Name": "Chrome"})
+	tok, _ := out["token"].(string)
+	if rr.Code != 200 || len(tok) < 32 {
+		t.Fatalf("pair: %d %v", rr.Code, out)
+	}
+	if rr, _ := ts.do("/ext/pair", ext, "", nil, map[string]any{"Code": code, "Name": "again"}); rr.Code != 403 {
+		t.Fatal("a code must work only once")
+	}
+	// 4. the token works only from the paired origin
+	if rr, _ := ts.do("/ext/logins", "chrome-extension://otherextension", tok, nil, map[string]any{"URL": "https://instagram.com"}); rr.Code != 401 {
+		t.Fatalf("token from another extension must be refused, got %d", rr.Code)
+	}
+	_, out = ts.do("/ext/logins", ext, tok, nil, map[string]any{"URL": "https://instagram.com/login"})
+	logins, _ := out["logins"].([]any)
+	if len(logins) != 1 {
+		t.Fatalf("expected 1 login, got %v", out)
+	}
+	if _, out = ts.do("/ext/logins", ext, tok, nil, map[string]any{"URL": "https://instagram.com.evil.example/"}); len(out["logins"].([]any)) != 0 {
+		t.Fatal("look-alike site must get nothing")
+	}
+	// 5. fill: right site gives the password, wrong site is refused
+	rr, out = ts.do("/ext/fill", ext, tok, nil, map[string]any{"Key": "Instagram", "URL": "https://www.instagram.com/"})
+	if rr.Code != 200 || out["password"] != "s3cr3t-pass" || out["user"] != "meu_user" {
+		t.Fatalf("fill: %d %v", rr.Code, out)
+	}
+	if rr, out = ts.do("/ext/fill", ext, tok, nil, map[string]any{"Key": "Instagram", "URL": "https://instagram.evil.example/"}); rr.Code != 403 || out["password"] != nil {
+		t.Fatalf("fill on a wrong site must be refused, got %d %v", rr.Code, out)
+	}
+	// 6. locked vault: nothing is served
+	ts.s.lock()
+	if rr, _ := ts.do("/ext/fill", ext, tok, nil, map[string]any{"Key": "Instagram", "URL": "https://instagram.com"}); rr.Code != 401 {
+		t.Fatalf("locked vault must be 401, got %d", rr.Code)
+	}
+}
+
+func TestExtensionSaveAndTOTP(t *testing.T) {
+	ts := newTestSrv(t)
+	const ext = "chrome-extension://abcdefghijklmnop"
+	rr, _ := ts.do("/api/setup", "http://127.0.0.1:47821", "", nil, map[string]any{"Password": "Correct-Horse-Battery-Staple-42!"})
+	var cookie *http.Cookie
+	for _, c := range rr.Result().Cookies() {
+		cookie = c
+	}
+	ts.do("/api/ext/code", "http://127.0.0.1:47821", "", cookie, map[string]any{})
+	ts.s.mu.Lock()
+	code, v := ts.s.ext.code, ts.s.v
+	ts.s.mu.Unlock()
+	_, out := ts.do("/ext/pair", ext, "", nil, map[string]any{"Code": code, "Name": "T"})
+	tok := out["token"].(string)
+
+	save := func(pass string, upd bool) string {
+		rr, o := ts.do("/ext/save", ext, tok, nil, map[string]any{"URL": "https://loja.exemplo.com/login", "User": "ana@x.com", "Password": pass, "Update": upd})
+		if rr.Code != 200 {
+			t.Fatalf("save: %d %s", rr.Code, rr.Body)
+		}
+		return o["status"].(string)
+	}
+	if s := save("senha-1-Forte!", false); s != "created" {
+		t.Fatal(s)
+	}
+	if s := save("senha-1-Forte!", false); s != "same" {
+		t.Fatal(s)
+	}
+	if s := save("senha-2-Forte!", false); s != "exists" {
+		t.Fatal("must ask before overwriting, got", s)
+	}
+	if s := save("senha-2-Forte!", true); s != "updated" {
+		t.Fatal(s)
+	}
+	_, o := ts.do("/ext/fill", ext, tok, nil, map[string]any{"Key": "loja.exemplo.com", "URL": "https://loja.exemplo.com/"})
+	if o["password"] != "senha-2-Forte!" || o["user"] != "ana@x.com" {
+		t.Fatalf("saved login not usable: %v", o)
+	}
+	// http pages can never save
+	if rr, _ := ts.do("/ext/save", ext, tok, nil, map[string]any{"URL": "http://loja.exemplo.com/", "Password": "x"}); rr.Code != 400 {
+		t.Fatalf("http save must be refused, got %d", rr.Code)
+	}
+	// 2FA code only for a matching page
+	_ = v.Update(func(d *vault.Data) error {
+		d.Projects[pwProject].Secrets["loja.exemplo.com"].TOTP = "JBSWY3DPEHPK3PXP"
+		return nil
+	})
+	if rr, o := ts.do("/ext/totp", ext, tok, nil, map[string]any{"Key": "loja.exemplo.com", "URL": "https://loja.exemplo.com/"}); rr.Code != 200 || len(o["code"].(string)) != 6 {
+		t.Fatalf("totp: %d %v", rr.Code, o)
+	}
+	if rr, _ := ts.do("/ext/totp", ext, tok, nil, map[string]any{"Key": "loja.exemplo.com", "URL": "https://evil.example/"}); rr.Code != 403 {
+		t.Fatalf("totp on wrong site must be 403, got %d", rr.Code)
+	}
+}

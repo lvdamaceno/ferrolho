@@ -26,6 +26,8 @@ Tudo fica **na sua máquina** (nada vai para a nuvem), com **interface no navega
 - [Instalação](#instalação)
 - [Primeiros passos](#primeiros-passos)
 - [Guia da interface (com imagens)](#guia-da-interface-com-imagens)
+- [Senhas, Wi-Fi e cartões](#senhas-wi-fi-e-cartões)
+- [Extensão do navegador](#extensão-do-navegador)
 - [Guia da linha de comando](#guia-da-linha-de-comando)
 - [Guia passo a passo do CLI](#guia-passo-a-passo-do-cli)
 - [Integração com o Render](#integração-com-o-render)
@@ -53,10 +55,12 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - 🕘 **Histórico de versões** de cada valor, com restaurar.
 - 🔎 **Busca global** com `⌘K` / `Ctrl+K`.
 - ☁️ **Conectores de hospedagem (você escolhe quais ativar):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Importar tudo com um clique, comparar (diff), trazer (pull) e enviar (push) variáveis.
-- 🗝 **Senhas de apps e sites:** aba **Senhas** na tela inicial, separada dos projetos, com cartões por categoria (E-mail, Redes sociais, Ferramentas internas, Bancos e as que você criar), usuário e site visíveis, copiar senha e abrir o site com um clique.
+- 🗝 **Senhas de apps e sites:** aba **Senhas** na tela inicial, separada dos projetos, com cartões por categoria (E-mail, Redes sociais, Ferramentas internas, Bancos e as que você criar), ícones das marcas (offline), usuário e site visíveis, copiar senha e **código 2FA** e abrir o site com um clique, e um aviso de saúde das senhas (fracas, repetidas, antigas).
+- 📶 **Wi-Fi, cartões e notas junto das senhas:** sub-abas **Wi-Fi** (com **QR Code** gerado no seu computador para visitantes conectarem), **Cartões** e **Notas e documentos** (notas seguras, documentos, chaves SSH, licenças).
+- 🧩 **Extensão para o navegador** (Chrome, Edge e Brave): preenche usuário e senha, preenche/copia o código 2FA e salva logins novos. Fala só com o app no seu computador e só entrega a senha se o endereço do site for o mesmo que você salvou. Veja [Extensão do navegador](#extensão-do-navegador).
 - 🔑 **Tipos de item:** login, cartão, identidade, chave SSH, licença e nota segura, com campos próprios, **etiquetas**, **favoritos**, **anexos** e **código de 2 etapas (TOTP)**.
 - 🩺 **Saúde do cofre:** senhas fracas, repetidas, antigas e expirando; verificação de vazamentos (Have I Been Pwned) só quando você pedir; lembretes de troca.
-- 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass.
+- 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass, direto para a aba Senhas, escolhendo a categoria.
 - 🗄 **Mais de um cofre, com segurança:** separe trabalho e vida pessoal em cofres independentes, cada um com **senha mestra e backups próprios** (o nome do cofre aberto fica sempre visível). Para **entregar um cofre a outra pessoa** (ex.: ao sair da empresa), o assistente gera uma **cópia com senha nova**, sem histórico, auditoria nem tokens, e sem tocar nos seus outros cofres. Veja [Cofres separados e entrega de cofre](#cofres-separados-e-entrega-de-cofre).
 - 🗑 **Lixeira** (30 dias) e **backups automáticos** com verificação.
 - 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, trava ao bloquear a tela, limpeza configurável da área de transferência.
@@ -234,6 +238,47 @@ O **Gerador** cria senhas fortes (tamanho de 8 a 64, com ou sem símbolos) e cop
 A **Auditoria** mostra quem fez o quê e quando: leituras, alterações, importações e envios. **Nunca grava os valores.**
 
 <p align="center"><img src="docs/screenshots/pt-audit.jpg" alt="Auditoria" width="820"></p>
+
+## Senhas, Wi-Fi e cartões
+
+A aba **Senhas** guarda a sua vida digital, separada dos projetos. Tudo fica cifrado no mesmo cofre.
+
+<p align="center"><img src="docs/screenshots/pt-passwords.jpg" alt="Aba Senhas com categorias e ícones de marcas" width="820"></p>
+
+- **Contas:** logins por categoria, com o ícone da marca (embutido no app, nada é baixado), usuário, site, código 2FA e favoritos. Um aviso no topo resume senhas fracas, repetidas e antigas e leva ao relatório completo.
+- **Wi-Fi:** nome da rede (SSID), tipo de segurança e senha. O botão de QR Code mostra um código que o celular lê para conectar; ele é gerado no seu computador e não é salvo nem enviado.
+- **Cartões** e **Notas e documentos:** cartão (titular, validade, CVV), notas seguras, documentos, chaves SSH e licenças.
+
+<p align="center"><img src="docs/screenshots/pt-wifi.jpg" alt="Redes Wi-Fi salvas" width="820"></p>
+
+**Importar:** menu ≡ → *Importar de outro gerenciador*. Escolha o formato (ou deixe em automático), cole ou envie o arquivo e use **Senhas** como destino para tudo cair na aba Senhas, com a categoria que você escolher.
+
+**Entregar só uma parte:** menu ≡ → *Entregar cofre* permite entregar o cofre inteiro, **só um projeto** ou **só as senhas de uma categoria**. Quando você escolhe uma parte, o resto do cofre, a lixeira, a auditoria e os conectores não saem.
+
+<p align="center"><img src="docs/screenshots/pt-handover.jpg" alt="Entregar cofre" width="820"></p>
+
+## Extensão do navegador
+
+A extensão preenche usuário e senha nos sites usando o Ferrolho que está aberto no seu computador. Funciona no **Chrome, Edge e Brave**. Por enquanto a instalação é manual (não passa por loja de extensões).
+
+**Instalar**
+1. Baixe `ferrolho-extension.zip` na [página de versões](https://github.com/lvdamaceno/ferrolho/releases/latest) e descompacte.
+2. Abra `chrome://extensions` (ou `edge://extensions`, `brave://extensions`) e ligue o **Modo do desenvolvedor**.
+3. Clique em **Carregar sem compactação** e escolha a pasta descompactada.
+
+**Parear** (uma vez)
+1. No Ferrolho, abra o menu ≡ → **Extensão do navegador** → **Gerar código de pareamento**.
+2. Clique no ícone do Ferrolho no navegador e digite o código. Ele vale 2 minutos e funciona uma única vez.
+
+<p align="center"><img src="docs/screenshots/pt-extension.jpg" alt="Pareamento da extensão" width="820"></p>
+
+**Usar:** abra a página de login, clique no ícone e em **Preencher**. Para sites com 2 etapas, o botão **2FA** preenche o código (ou o copia). Para salvar um login novo, digite no site, abra a extensão e clique em **Salvar login desta página**; se já existir o mesmo usuário com outra senha, ela pergunta antes de atualizar. O app precisa estar aberto e o cofre destravado.
+
+**Como ela protege você**
+- Só conversa com `127.0.0.1:47821` (o app); não tem acesso à internet por conta própria e não usa servidores.
+- O pareamento usa um código de uso único (5 tentativas, 2 minutos). O app guarda só o hash do token, preso à identidade da extensão, e você pode remover extensões pareadas no mesmo menu.
+- A senha só é entregue se o endereço da aba for o mesmo salvo no item (sites parecidos como `google.com.golpe.com` são recusados); `http` só vale em `localhost`; nada é preenchido em iframes.
+- Cada uso aparece na auditoria (sem mostrar valores).
 
 ## Guia da linha de comando
 
@@ -658,6 +703,10 @@ Encontrou uma vulnerabilidade? Veja como reportar em [SECURITY.md](SECURITY.md).
 | A interface mostra "Cofre travado" | Travou por inatividade (10 min). Destrave de novo. |
 | Porta ocupada | Use `ferrolho ui --port 0` (aleatória) ou outra porta. |
 | Dois `ferrolho ui` abertos | Evite: cada um mantém uma cópia do cofre em memória e o último a gravar vence. |
+
+## Versões
+
+O número da versão fica no arquivo `VERSION` e segue o [versionamento semântico](https://semver.org/lang/pt-BR/). O histórico está em [CHANGELOG.md](CHANGELOG.md).
 
 ## Desenvolvimento
 ```bash

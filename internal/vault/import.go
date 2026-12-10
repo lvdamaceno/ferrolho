@@ -12,12 +12,23 @@ import (
 // folder go to defaultProject. Identical entries (same name and value) are
 // skipped; a clash with a different value gets a numeric suffix.
 func (d *Data) ImportItems(items []importers.Item, defaultProject string) (added, skipped int, err error) {
+	return d.ImportInto(items, defaultProject, "")
+}
+
+// ImportInto is ImportItems with a password category. Importing into the
+// "Senhas" project puts everything there (folders of the other manager are
+// ignored) and tags the logins with the category.
+func (d *Data) ImportInto(items []importers.Item, defaultProject, category string) (added, skipped int, err error) {
 	if defaultProject == "" {
 		defaultProject = "Importados"
 	}
+	category = strings.TrimSpace(category)
+	if len([]rune(category)) > 40 {
+		return 0, 0, fmt.Errorf("categoria longa demais")
+	}
 	for _, it := range items {
 		project := safeSecretName(it.Folder)
-		if it.Folder == "" {
+		if it.Folder == "" || defaultProject == "Senhas" {
 			project = defaultProject
 		}
 		name := safeSecretName(it.Name)
@@ -50,6 +61,9 @@ func (d *Data) ImportItems(items []importers.Item, defaultProject string) (added
 		}
 		s := p.Secrets[unique]
 		s.Kind, s.Fields, s.Favorite = it.Kind, fields, it.Favorite
+		if project == "Senhas" && category != "" && it.Kind == "login" {
+			s.Category = category
+		}
 		if it.TOTP != "" {
 			if _, _, err := TOTPCode(it.TOTP, time.Now()); err == nil {
 				s.TOTP = strings.TrimSpace(it.TOTP)

@@ -33,8 +33,9 @@ import (
 var staticFS embed.FS
 
 type Server struct {
-	Path    string // vault path
-	Version string // app version, shown in the UI
+	ext     extState // browser extension pairing (guarded by mu)
+	Path    string   // vault path
+	Version string   // app version, shown in the UI
 	Idle    time.Duration
 	KDF     vault.KDFParams
 	// StaticDir, when set, serves the UI from disk instead of the embedded copy
@@ -150,6 +151,15 @@ func (s *Server) handler() http.Handler {
 	}
 
 	mux.HandleFunc("/api/state", s.state)
+	mux.HandleFunc("/api/ext/code", s.auth(s.extCodeUI))
+	mux.HandleFunc("/api/ext/list", s.auth(s.extListUI))
+	mux.HandleFunc("/api/ext/revoke", s.auth(s.extRevokeUI))
+	mux.HandleFunc("/ext/status", s.extStatus)
+	mux.HandleFunc("/ext/pair", s.extPair)
+	mux.HandleFunc("/ext/logins", s.extLogins)
+	mux.HandleFunc("/ext/fill", s.extFill)
+	mux.HandleFunc("/ext/totp", s.extTOTP)
+	mux.HandleFunc("/ext/save", s.extSave)
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/unlock", s.unlock)
 	mux.HandleFunc("/api/unlock-touchid", s.unlockTouchID)
@@ -217,7 +227,10 @@ func (s *Server) secure(next http.Handler) http.Handler {
 			return
 		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host {
+			o := r.Header.Get("Origin")
+			// Extensions call /ext/ from their own origin; the handlers check it and the token.
+			extOK := strings.HasPrefix(r.URL.Path, "/ext/") && isExtOrigin(o)
+			if o != "" && o != "http://"+r.Host && !extOK {
 				http.Error(w, "origem inválida", http.StatusForbidden)
 				return
 			}
@@ -389,9 +402,12 @@ type varInfo struct {
 	TOTP      bool      `json:"totp,omitempty"`
 	Files     int       `json:"files,omitempty"`
 	Category  string    `json:"category,omitempty"`
-	User      string    `json:"user,omitempty"` // visible "user/e-mail" field of a login
-	URL       string    `json:"url,omitempty"`  // visible "URL/site" field of a login
-	Due       bool      `json:"due,omitempty"`  // rotation overdue or expiring
+	User      string    `json:"user,omitempty"`     // visible "user/e-mail" field of a login
+	URL       string    `json:"url,omitempty"`      // visible "URL/site" field of a login
+	SSID      string    `json:"ssid,omitempty"`     // Wi-Fi network name (kind wifi)
+	Security  string    `json:"security,omitempty"` // Wi-Fi security type
+	Due       bool      `json:"due,omitempty"`      // rotation overdue or expiring
+	Sub       string    `json:"sub,omitempty"`      // non-secret summary of cards, identities, licenses and keys
 }
 
 func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
@@ -400,7 +416,7 @@ func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
 		due = true
 	}
 	user, link := loginHints(s)
-	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due, Category: s.Category, User: user, URL: link}
+	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due, Category: s.Category, User: user, URL: link, SSID: fieldValue(s, "ssid"), Sub: subOf(s), Security: fieldValue(s, "segurança", "seguranca", "security")}
 }
 
 func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
@@ -1226,4 +1242,35 @@ func loginHints(s *vault.Secret) (user, link string) {
 		link = ""
 	}
 	return
+}
+
+// fieldValue returns the first non-empty, non-hidden field with one of the names.
+func fieldValue(s *vault.Secret, names ...string) string {
+	for _, f := range s.Fields {
+		if f.Secret || f.Value == "" {
+			continue
+		}
+		n := strings.ToLower(strings.TrimSpace(f.Name))
+		for _, w := range names {
+			if n == w {
+				return f.Value
+			}
+		}
+	}
+	return ""
+}
+
+// subOf summarises an item that is not a login with its first visible fields
+// (cardholder, expiry...). Hidden fields and the main value never appear.
+func subOf(s *vault.Secret) string {
+	if s.Kind == "" || s.Kind == "login" || s.Kind == "wifi" || s.Kind == "note" {
+		return ""
+	}
+	var parts []string
+	for _, f := range s.Fields {
+		if !f.Secret && f.Value != "" && len(parts) < 2 {
+			parts = append(parts, f.Value)
+		}
+	}
+	return strings.Join(parts, " · ")
 }

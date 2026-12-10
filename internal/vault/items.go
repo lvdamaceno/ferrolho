@@ -17,7 +17,7 @@ const (
 	maxAttachItems = 5
 )
 
-var kinds = map[string]bool{"": true, "login": true, "card": true, "identity": true, "ssh": true, "license": true, "note": true}
+var kinds = map[string]bool{"": true, "login": true, "wifi": true, "card": true, "identity": true, "ssh": true, "license": true, "note": true}
 
 // ---------- item access ----------
 

@@ -10,10 +10,12 @@ import (
 // left out: the key used to receive sealed secrets (it belongs to the person
 // handing over) and the backup settings.
 type HandoverOptions struct {
-	DropHistory    bool // previous values of every secret
-	DropAudit      bool // the action log
-	DropTrash      bool // deleted items still kept for 30 days
-	DropConnectors bool // hosting API tokens (Render keys and connector accounts)
+	DropHistory    bool     // previous values of every secret
+	DropAudit      bool     // the action log
+	DropTrash      bool     // deleted items still kept for 30 days
+	DropConnectors bool     // hosting API tokens (Render keys and connector accounts)
+	Projects       []string // if set, only these projects are copied (nothing else leaves)
+	Category       string   // if set, from the "Senhas" project only the logins of this category are copied
 }
 
 // WriteHandoverCopy writes a new, separate vault file at dst holding a copy of
@@ -38,7 +40,43 @@ func (v *Vault) WriteHandoverCopy(dst, newPassword string, opt HandoverOptions, 
 		return err
 	}
 	cp.Settings.ShareKey = nil
+	cp.Settings.Extensions = nil // pairings belong to this computer, not to the recipient
 	cp.Settings.Backup = BackupSettings{}
+	if len(opt.Projects) > 0 || opt.Category != "" {
+		keep := map[string]bool{}
+		for _, n := range opt.Projects {
+			keep[n] = true
+		}
+		if opt.Category != "" {
+			keep["Senhas"] = true
+		}
+		for n := range cp.Projects {
+			if !keep[n] {
+				delete(cp.Projects, n)
+			}
+		}
+		if len(cp.Projects) == 0 {
+			return errors.New("nada para entregar com essa seleção")
+		}
+		if opt.Category != "" {
+			if p := cp.Projects["Senhas"]; p != nil {
+				for k, sec := range p.Secrets {
+					if sec.Category != opt.Category || sec.Kind == "wifi" {
+						delete(p.Secrets, k)
+					}
+				}
+				if len(p.Secrets) == 0 {
+					return errors.New("nenhuma senha nessa categoria")
+				}
+			}
+		}
+		// a partial copy never carries the rest of the vault along
+		if opt.Category == "" {
+			cp.Categories = nil
+		}
+		cp.Audit, cp.Trash = nil, nil
+		cp.Settings.RenderAPIKey, cp.Settings.RenderKeys, cp.Settings.Connectors = "", nil, nil
+	}
 	if opt.DropConnectors {
 		cp.Settings.RenderAPIKey = ""
 		cp.Settings.RenderKeys = nil

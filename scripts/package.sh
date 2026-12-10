@@ -4,10 +4,15 @@
 #   Ferrolho-macos.zip          Ferrolho.app (double-click) + `ferrolho` CLI, universal (Apple Silicon + Intel)
 #   ferrolho-windows-*.zip     Ferrolho.exe (double-click, no console) + ferrolho.exe (CLI)
 #   ferrolho-linux-*.tar.gz   ferrolho (CLI + `ferrolho app`) + .desktop launcher + icon
+#   ferrolho-extension.zip      browser extension (Chrome/Edge/Brave), load unpacked
 # Run on a Mac with the Xcode Command Line Tools (needed for the Touch ID build).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${1:-$(git describe --tags --always 2>/dev/null || echo 0.1.0)}"
+# Version: argument, else the VERSION file (single source of truth, semver).
+VERSION="${1:-v$(tr -d '[:space:]' < VERSION)}"
+case "$VERSION" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "versão inválida: $VERSION (use vMAJOR.MINOR.PATCH)"; exit 1;; esac
+FILEV="v$(tr -d '[:space:]' < VERSION)"
+[ "$VERSION" = "$FILEV" ] || { echo "aviso: o arquivo VERSION diz $FILEV mas você pediu $VERSION"; }
 LD="-s -w -X main.version=${VERSION}"
 OUT=dist; rm -rf "$OUT"; mkdir -p "$OUT/tmp"
 T="$OUT/tmp"
@@ -145,6 +150,13 @@ INST
   chmod +x "$d/install.sh"
   tar -C "$T/linux-$arch" -czf "$OUT/ferrolho-linux-$arch.tar.gz" "ferrolho-${VERSION}"
 done
+
+echo "== browser extension"
+X="$T/ferrolho-extension"; mkdir -p "$X"
+cp -R extension/. "$X/"
+# the extension carries the app version, so the two are easy to match
+sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION#v}\"/" "$X/manifest.json" && rm -f "$X/manifest.json.bak"
+( cd "$T" && zip -qr "../ferrolho-extension.zip" ferrolho-extension )
 
 rm -rf "$T"
 ( cd "$OUT" && shasum -a 256 * > SHA256SUMS.txt )

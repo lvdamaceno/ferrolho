@@ -1,0 +1,22 @@
+:root{color-scheme:light dark;--bg:#fff;--sf:#f4f5f9;--tx:#0f1222;--mu:#5b6075;--ln:#e3e5ee;--ac:#4f46e5;--er:#dc2626;--ok:#0f8a4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12131c;--sf:#1b1d29;--tx:#eceefa;--mu:#9aa0b8;--ln:#2a2d3d;--ac:#8b8bff;--er:#f87171;--ok:#34d399}}
+*{box-sizing:border-box}
+body{margin:0;width:340px;min-height:150px;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--ln)}
+header b{font-size:15px}.vault{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:2px 9px}
+main{padding:14px}
+footer{padding:9px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}footer:empty{display:none}
+footer button{all:unset;cursor:pointer;color:var(--mu);text-decoration:underline}footer button:hover{color:var(--tx)}
+h2{font-size:15px;margin:0 0 6px}p{margin:0 0 12px;color:var(--mu)}
+.card{display:flex;align-items:center;gap:11px;padding:10px 11px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;background:var(--sf)}
+.av{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.meta{min-width:0;flex:1}.meta b,.meta span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta span{font-size:12.5px;color:var(--mu)}
+button.pri,button.sec{font:inherit;font-weight:600;border-radius:10px;padding:8px 13px;cursor:pointer;border:1px solid transparent}
+button.pri{background:var(--ac);color:#fff}button.pri:hover{filter:brightness(1.08)}button.pri:disabled{opacity:.6;cursor:default}
+button.sec{background:none;border-color:var(--ln);color:var(--tx)}
+input{width:100%;font:700 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;text-align:center;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx);margin-bottom:10px}
+input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.msg{padding:10px 12px;border-radius:10px;font-size:13px;margin-top:10px}.msg.err{background:color-mix(in srgb,var(--er) 12%,transparent);color:var(--er)}.msg.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.big{font-size:30px;margin-bottom:6px}
+.card button.sec{padding:6px 9px;font-size:12px}
+main>button.sec{width:100%;margin-top:4px}

@@ -323,7 +323,7 @@ func (s *Server) healthBreach(w http.ResponseWriter, r *http.Request, v *vault.V
 // ---------- import from other managers ----------
 
 func (s *Server) importManager(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{ Format, Text, Project string }
+	var in struct{ Format, Text, Project, Category string }
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
 		return
@@ -334,7 +334,10 @@ func (s *Server) importManager(w http.ResponseWriter, r *http.Request, v *vault.
 		return
 	}
 	var added, skipped int
-	err = v.Update(func(d *vault.Data) (err error) { added, skipped, err = d.ImportItems(items, in.Project); return })
+	err = v.Update(func(d *vault.Data) (err error) {
+		added, skipped, err = d.ImportInto(items, in.Project, in.Category)
+		return
+	})
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
@@ -489,6 +492,8 @@ func (s *Server) handover(w http.ResponseWriter, r *http.Request, v *vault.Vault
 		DropAudit      bool
 		DropTrash      bool
 		DropConnectors bool
+		Project        string // only this project
+		Category       string // only the logins of this password category
 	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
@@ -504,7 +509,10 @@ func (s *Server) handover(w http.ResponseWriter, r *http.Request, v *vault.Vault
 	}
 	defer os.RemoveAll(dir)
 	dst := filepath.Join(dir, "entrega.db")
-	opt := vault.HandoverOptions{DropHistory: in.DropHistory, DropAudit: in.DropAudit, DropTrash: in.DropTrash, DropConnectors: in.DropConnectors}
+	opt := vault.HandoverOptions{DropHistory: in.DropHistory, DropAudit: in.DropAudit, DropTrash: in.DropTrash, DropConnectors: in.DropConnectors, Category: in.Category}
+	if in.Project != "" {
+		opt.Projects = []string{in.Project}
+	}
 	if err := v.WriteHandoverCopy(dst, in.Password, opt, s.KDF); err != nil {
 		jsonErr(w, 400, err.Error())
 		return

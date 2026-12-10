@@ -102,6 +102,29 @@ out = os.path.join(here, "..", "docs", "guide.html")
 open(out, "w", encoding="utf-8").write(page)
 print("wrote", os.path.normpath(out), len(page) // 1024, "KB")
 
+# ---- the in-app guide: same content (scripts/guide_content.py) and same pictures
+import shutil
+root = os.path.normpath(os.path.join(here, ".."))
+appjs = os.path.join(root, "internal", "web", "static", "app.js")
+data = json.dumps({"pt": {"cli": g.pt, "ui": g.ui_pt}, "en": {"cli": g.en, "ui": g.ui_en}}, ensure_ascii=False)
+src = open(appjs, encoding="utf-8").read()
+src2, n = re.subn(r"const CLI_GUIDE = \{.*?\};\n", lambda m: "const CLI_GUIDE = " + data + ";\n", src, count=1, flags=re.S)
+assert n == 1, "CLI_GUIDE not found in app.js"
+open(appjs, "w", encoding="utf-8").write(src2)
+shots = set()
+for lang, secs in (("pt", g.ui_pt), ("en", g.ui_en)):
+    for sec in secs:
+        for it in sec["items"]:
+            if it["t"] == "img":
+                shots.add(f"{lang}-{it['src']}.jpg")
+dst = os.path.join(root, "internal", "web", "static", "guide")
+os.makedirs(dst, exist_ok=True)
+for f in sorted(shots):
+    shutil.copyfile(os.path.join(root, "docs", "screenshots", f), os.path.join(dst, f))
+print("app guide:", len(shots), "pictures synced")
+if "--landing" not in sys.argv:
+    sys.exit(0)  # the landing page (docs/index.html) is maintained by hand now
+
 
 # ------------------------------------------------------------------ landing page
 SHOTS = {"pt": ("pt-home", "pt-project", "pt-secrets"), "en": ("en-home", "en-project", "en-secrets")}

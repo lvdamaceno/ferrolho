@@ -23,7 +23,7 @@ Everything stays **on your machine** (nothing goes to the cloud), with a **brows
 ## Contents
 - [Who it's for](#who-its-for) · [Features](#features) · [Install](#install) · [Getting started](#getting-started)
 - [Step-by-step CLI guide](#step-by-step-cli-guide)
-- [Interface guide (with pictures)](#interface-guide-with-pictures) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
+- [Interface guide (with pictures)](#interface-guide-with-pictures) · [Passwords, Wi-Fi and cards](#passwords-wi-fi-and-cards) · [Browser extension](#browser-extension) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
 - [Hosting connectors](#hosting-connectors) · [Send and receive secrets securely](#send-and-receive-secrets-securely) · [Organization and advanced security](#organization-and-advanced-security)
 - [Touch ID (macOS)](#touch-id-macos) · [Where data lives, backup & restore](#where-data-lives-backup--restore)
 - [Security](#security) · [Troubleshooting](#troubleshooting) · [Development](#development) · [License](#license)
@@ -42,10 +42,12 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - 🕘 **Version history** for every value, with restore.
 - 🔎 **Global search** with `⌘K` / `Ctrl+K`.
 - ☁️ **Hosting connectors (you choose which to enable):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. Import everything in one click, diff, pull and push variables.
-- 🗝 **App and site passwords:** a **Passwords** tab on the home screen, apart from projects, with cards grouped by category (Email, Social networks, Internal tools, Banks, plus your own), username and site visible, one-click copy and open site.
+- 🗝 **App and site passwords:** a **Passwords** tab on the home screen, apart from projects, with cards grouped by category (Email, Social networks, Internal tools, Banks, plus your own), username and site visible, one-click copy and open site. Brand icons (offline), copy password and **2FA code**, and a password health notice (weak, reused, old).
+- 📶 **Wi-Fi, cards and notes next to your passwords:** **Wi-Fi** sub-tab (with a **QR code** made on your computer so guests can connect), **Cards**, and **Notes & documents** (secure notes, documents, SSH keys, licenses).
+- 🧩 **Browser extension** (Chrome, Edge and Brave): fills usernames and passwords, fills/copies the 2FA code and saves new logins. It only talks to the app on your computer and only hands over a password when the site address matches the one you saved. See [Browser extension](#browser-extension).
 - 🔑 **Item types:** login, card, identity, SSH key, license and secure note, with custom fields, **tags**, **favorites**, **attachments** and **2-step codes (TOTP)**.
 - 🩺 **Vault health:** weak, reused, old and expiring passwords; breach check (Have I Been Pwned) only when you ask; rotation reminders.
-- 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass.
+- 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass, straight into the Passwords tab with the category you choose.
 - 🗄 **More than one vault, safely:** keep work and personal life in independent vaults, each with its **own master password and backups** (the open vault's name is always visible). To **hand a vault over to someone else** (e.g. when leaving a company), the wizard builds a **copy with a new password**, without history, audit log or tokens, and without touching your other vaults. See [Separate vaults and handing over a vault](#separate-vaults-and-handing-over-a-vault).
 - 🗑 **Trash** (30 days) and **automatic backups** with verification.
 - 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, lock on screen lock, configurable clipboard clearing.
@@ -220,6 +222,47 @@ The **Generator** creates strong passwords (length 8 to 64, with or without symb
 The **Audit** shows who did what and when: reads, changes, imports and sends. **It never records values.**
 
 <p align="center"><img src="docs/screenshots/en-audit.jpg" alt="Audit log" width="820"></p>
+
+## Passwords, Wi-Fi and cards
+
+The **Passwords** tab keeps your digital life apart from projects. Everything stays encrypted in the same vault.
+
+<p align="center"><img src="docs/screenshots/en-passwords.jpg" alt="Passwords tab with categories and brand icons" width="820"></p>
+
+- **Accounts:** logins by category, with the brand icon (built into the app, nothing is downloaded), username, site, 2FA code and favorites. A notice at the top sums up weak, reused and old passwords and opens the full report.
+- **Wi-Fi:** network name (SSID), security type and password. The QR button shows a code your phone can scan to connect; it is made on your computer and is neither saved nor sent.
+- **Cards** and **Notes & documents:** card (holder, expiry, CVV), secure notes, documents, SSH keys and licenses.
+
+<p align="center"><img src="docs/screenshots/en-wifi.jpg" alt="Saved Wi-Fi networks" width="820"></p>
+
+**Import:** Menu ≡ → *Import from another manager*. Pick the format (or leave it on automatic), paste or upload the file and use **Senhas** as the destination so everything lands in the Passwords tab, with the category you choose.
+
+**Hand over only a part:** Menu ≡ → *Hand over vault* lets you hand over the whole vault, **just one project**, or **just the passwords of one category**. When you pick a part, the rest of the vault, trash, audit log and connectors stay out.
+
+<p align="center"><img src="docs/screenshots/en-handover.jpg" alt="Hand over vault" width="820"></p>
+
+## Browser extension
+
+The extension fills usernames and passwords on websites using the Ferrolho that is open on your computer. It works on **Chrome, Edge and Brave**. For now it is installed manually (it is not on an extension store).
+
+**Install**
+1. Download `ferrolho-extension.zip` from the [releases page](https://github.com/lvdamaceno/ferrolho/releases/latest) and unzip it.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
+
+**Pair** (once)
+1. In Ferrolho, open Menu ≡ → **Browser extension** → **Generate pairing code**.
+2. Click the Ferrolho icon in the browser and type the code. It lasts 2 minutes and works only once.
+
+<p align="center"><img src="docs/screenshots/en-extension.jpg" alt="Extension pairing" width="820"></p>
+
+**Use:** open a login page, click the icon and **Fill**. For 2-step sites, the **2FA** button fills the code (or copies it). To save a new login, type it on the site, open the extension and click **Save the login on this page**; if the same username already exists with another password, it asks before updating. The app must be open and the vault unlocked.
+
+**How it protects you**
+- It only talks to `127.0.0.1:47821` (the app); it has no internet access of its own and uses no servers.
+- Pairing uses a one-time code (5 tries, 2 minutes). The app keeps only a hash of the token, bound to the extension's identity, and you can remove paired extensions from the same menu.
+- A password is only handed over if the tab address matches the one saved in the item (look-alikes such as `google.com.scam.com` are refused); `http` only works on `localhost`; nothing is filled in iframes.
+- Every use shows up in the audit log (never the values).
 
 ## CLI guide
 
@@ -638,6 +681,10 @@ Found a vulnerability? See how to report it in [SECURITY.md](SECURITY.md).
 | UI shows "Vault locked" | It locked after inactivity (10 min). Unlock again. |
 | Port in use | Use `ferrolho ui --port 0` (random) or another port. |
 | Two `ferrolho ui` open | Avoid it: each keeps a copy of the vault in memory and the last writer wins. |
+
+## Versions
+
+The version number lives in the `VERSION` file and follows [semantic versioning](https://semver.org/). History is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 ```bash

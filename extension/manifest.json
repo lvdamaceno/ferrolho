@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Ferrolho",
+  "short_name": "Ferrolho",
+  "version": "0.1.0",
+  "description": "Preenche usuário e senha nos sites com o Ferrolho, o cofre local e criptografado. Fala só com o app no seu computador. / Fills logins with Ferrolho, the local encrypted vault. Talks only to the app on your computer.",
+  "minimum_chrome_version": "102",
+  "action": {
+    "default_title": "Ferrolho",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"],
+  "host_permissions": ["http://127.0.0.1:47821/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

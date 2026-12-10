@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ferrolho — Enviar e receber segredos</title>
+<meta name="description" content="Envie e receba segredos criptografados direto no navegador, sem servidor. Compatível com o Ferrolho.">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--sf:#fff;--sf2:#eef0f6;--tx:#0e1220;--mu:#5b6478;--ln:#e3e6ef;--ac:#4f46e5;--ac2:#7c3aed;--ok:#0f8a4f;--er:#c62828}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07080d;--sf:#0f1219;--sf2:#161a24;--tx:#eef0f6;--mu:#98a1b3;--ln:#232836;--ac:#7c7bff;--ac2:#a78bfa;--ok:#4cd08a;--er:#ff7b7b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--tx)}
+body[data-l=pt] .en,body[data-l=en] .pt{display:none!important}
+nav{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto;padding:18px 20px}nav a.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:inherit}nav img{width:32px;height:32px;border-radius:9px}nav .sp{flex:1}
+.pill{border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:6px 13px;border-radius:99px;font:600 13px inherit;cursor:pointer}.pill.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:760px;margin:0 auto;padding:8px 20px 60px}h1{font-size:30px;letter-spacing:-.02em;margin:10px 0 6px}.lead{color:var(--mu);margin:0 0 18px}
+.trust{border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--mu);margin-bottom:18px}.trust b{color:var(--ok)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:11px;border-radius:12px;font:600 15px inherit;cursor:pointer}.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}
+.pane{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:20px}.pane[hidden]{display:none}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}label:first-child{margin-top:0}
+input,textarea{width:100%;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px 12px;font:14px ui-monospace,Menlo,Consolas,monospace}textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid var(--ln);background:var(--sf2);color:var(--tx);padding:9px 16px;border-radius:10px;font:600 14px inherit;cursor:pointer}.btn.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}
+.fp{font-size:13px;color:var(--ok);margin-top:4px;min-height:18px}.fp.bad{color:var(--er)}.msg{margin-top:10px;font-size:14px;min-height:18px}.msg.ok{color:var(--ok)}.msg.err{color:var(--er)}
+.warn{border-left:3px solid var(--er);padding:6px 12px;margin:12px 0;font-size:14px;color:var(--mu)}.hint{font-size:13px;color:var(--mu);margin:4px 0 0}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 20px 40px}footer a{color:inherit}
+</style></head>
+<body data-l="pt" id="app-share">
+<nav><a class="brand" href="index.html"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span><button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button></nav>
+<main>
+<h1><span class="pt">Enviar e receber segredos</span><span class="en">Send and receive secrets</span></h1>
+<p class="lead"><span class="pt">Criptografia de ponta a ponta, feita no seu navegador. Compatível com o app e a CLI do Ferrolho.</span><span class="en">End-to-end encryption, done in your browser. Compatible with the Ferrolho app and CLI.</span></p>
+<div class="trust"><b>🔒</b> <span class="pt">Esta página <b>não tem servidor</b> e a política de segurança (CSP) a impede de se conectar à internet: nada do que você digita sai do seu navegador. Mesmo assim, para segredos críticos, baixe a página (ou use o app) e abra offline.</span><span class="en">This page has <b>no server</b> and its security policy (CSP) blocks any network connection: nothing you type leaves your browser. For critical secrets, still download the page (or use the app) and open it offline.</span></div>
+
+<div class="tabs"><button class="on" data-tab="t-send"><span class="pt">Enviar</span><span class="en">Send</span></button><button data-tab="t-open"><span class="pt">Abrir</span><span class="en">Open</span></button><button data-tab="t-gen"><span class="pt">Criar meu endereço</span><span class="en">Create my address</span></button></div>
+
+<section class="pane" id="t-send">
+<label for="s-addr"><span class="pt">Endereço de quem vai receber</span><span class="en">Recipient's address</span></label>
+<input id="s-addr" placeholder="ferrolho1…" autocomplete="off" spellcheck="false">
+<div class="fp" id="s-fp"></div><p class="hint"><span class="pt">Confirme a impressão digital acima com a pessoa, por voz ou outro canal.</span><span class="en">Confirm the fingerprint above with the person, by voice or another channel.</span></p>
+<label for="s-name"><span class="pt">Nome (ex.: chave do banco)</span><span class="en">Name (e.g. bank key)</span></label><input id="s-name" autocomplete="off">
+<label for="s-val"><span class="pt">Segredo</span><span class="en">Secret</span></label><textarea id="s-val" autocomplete="off" spellcheck="false"></textarea>
+<label for="s-note"><span class="pt">Nota (opcional)</span><span class="en">Note (optional)</span></label><input id="s-note" autocomplete="off">
+<div class="row"><button class="btn p" id="seal"><span class="pt">Criptografar</span><span class="en">Encrypt</span></button></div><div class="msg" id="m-seal"></div>
+<div id="s-res" hidden><label for="s-out"><span class="pt">Texto criptografado (pode mandar por qualquer canal)</span><span class="en">Encrypted text (safe to send over any channel)</span></label><textarea id="s-out" readonly></textarea>
+<div class="row"><button class="btn" id="s-copy"><span class="pt">Copiar</span><span class="en">Copy</span></button><button class="btn" id="s-dl"><span class="pt">Baixar .ferrolho</span><span class="en">Download .ferrolho</span></button></div></div>
+</section>
+
+<section class="pane" id="t-open" hidden>
+<label for="o-sk"><span class="pt">Sua chave secreta (ferrolhosk1…)</span><span class="en">Your secret key (ferrolhosk1…)</span></label><input id="o-sk" type="password" placeholder="ferrolhosk1…" autocomplete="off" spellcheck="false">
+<label for="o-text"><span class="pt">Texto criptografado recebido</span><span class="en">Encrypted text received</span></label><textarea id="o-text" spellcheck="false" placeholder="-----BEGIN FERROLHO SECRET-----"></textarea>
+<div class="row"><input id="o-file" type="file" style="max-width:260px"></div>
+<div class="row"><button class="btn p" id="open"><span class="pt">Abrir</span><span class="en">Open</span></button><button class="btn" id="clear"><span class="pt">Limpar tudo</span><span class="en">Clear all</span></button></div><div class="msg" id="m-open"></div>
+<div id="o-res" hidden><label><span class="pt">Nome</span><span class="en">Name</span></label><div id="r-name"></div>
+<label for="r-val"><span class="pt">Segredo</span><span class="en">Secret</span></label><textarea id="r-val" readonly></textarea><div class="hint" id="r-note"></div><div class="hint" id="r-at"></div>
+<div class="row"><button class="btn" id="r-copy"><span class="pt">Copiar</span><span class="en">Copy</span></button></div></div>
+</section>
+
+<section class="pane" id="t-gen" hidden>
+<p class="hint" style="margin:0 0 10px"><span class="pt">Gera um par de chaves neste navegador. Nada é guardado: copie ou baixe a chave secreta agora.</span><span class="en">Generates a key pair in this browser. Nothing is stored: copy or download the secret key now.</span></p>
+<div class="row" style="margin-top:0"><button class="btn p" id="gen"><span class="pt">Gerar endereço</span><span class="en">Generate address</span></button></div><div class="msg" id="m-gen"></div>
+<div id="g-out" hidden>
+<label for="g-addr"><span class="pt">Endereço (pode divulgar)</span><span class="en">Address (safe to share)</span></label><input id="g-addr" readonly><div class="fp"><span class="pt">Impressão digital:</span><span class="en">Fingerprint:</span> <b id="g-fp"></b></div>
+<div class="row" style="margin-top:6px"><button class="btn" id="g-copy-addr"><span class="pt">Copiar endereço</span><span class="en">Copy address</span></button></div>
+<label for="g-sk"><span class="pt">Chave secreta (NUNCA compartilhe)</span><span class="en">Secret key (NEVER share)</span></label><input id="g-sk" readonly>
+<div class="warn"><span class="pt">Quem tiver esta chave abre tudo o que for enviado para este endereço. Guarde-a num gerenciador de senhas (como o Ferrolho). Se perder, não há como recuperar.</span><span class="en">Anyone with this key can open everything sent to this address. Keep it in a password manager (like Ferrolho). If lost, it cannot be recovered.</span></div>
+<div class="row"><button class="btn" id="g-copy-sk"><span class="pt">Copiar chave secreta</span><span class="en">Copy secret key</span></button><button class="btn" id="g-dl"><span class="pt">Baixar</span><span class="en">Download</span></button></div></div>
+</section>
+</main>
+<footer><span class="pt">Código aberto: <a href="https://github.com/lvdamaceno/ferrolho">GitHub</a> · X25519 + HKDF-SHA256 + XChaCha20-Poly1305 (bibliotecas auditadas @noble)</span><span class="en">Open source: <a href="https://github.com/lvdamaceno/ferrolho">GitHub</a> · X25519 + HKDF-SHA256 + XChaCha20-Poly1305 (audited @noble libraries)</span></footer>
+<script src="share-crypto.js" integrity="sha384-gzv/S7QsGnNxjKuzVaIaIQodsCMCK3J4x3GM/V5hoFmPz//Ogqvx3Xu6A0sqJqFc" crossorigin="anonymous"></script><script src="share.js" integrity="sha384-rymcQxm4LkuvOiy92+D9uSUhwNcS0JXVe4BrCpl0aDy9dhkhnnDf2+RksyhBgVZz" crossorigin="anonymous"></script>
+</body></html>

@@ -1,0 +1,8 @@
+{
+ "address": "ferrolho1axciy536aarqdlvb7v2iyhqpascv5lbmpchchobwsqfiou5isip2uka",
+ "secret": "ferrolhosk1tjk6r7jeo7i6b3q7sol652mwl2un7dwsat2hdhgqz7yzhcxxn6rn6ga",
+ "sealed": "-----BEGIN FERROLHO SECRET-----\nRlJTMbcTElmKnkZomwA/sXeXgvS5osMplVnN5g6pjTiANGpc3zFnAB8CrLvL2ePL\nTbMzVXfIgutmOlv9iVuHJtjh3+9iDVL/pCLZZeF7IuT24Vxsz6aGemP+ctbRuq2H\njpn5pc4zUY2STQfH8QPCA4lVr5DH+sHTv4BTg2ZVe5nO0P86UwhyIv6253OSx5BX\nqcSUZzsN9/zACHkF7MunlXbgmm9Hnciv/BgrxbFxBmlgcQQ=\n-----END FERROLHO SECRET-----\n",
+ "name": "chave do banco",
+ "value": "sênha-ção 🔑 123",
+ "note": "nota"
+}

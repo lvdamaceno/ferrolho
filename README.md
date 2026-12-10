@@ -576,6 +576,8 @@ Para trocar uma senha ou chave com alguém **sem deixá-la exposta no WhatsApp**
 
 > Depois de guardar no Ferrolho, apague a mensagem do WhatsApp.
 
+> 🔗 **Sem instalar nada:** envie e abra segredos direto no navegador em https://lvdamaceno.github.io/ferrolho/share.html (tudo local, sem servidor).
+
 ## Touch ID (macOS)
 ```bash
 ferrolho touchid on       # confirma a senha mestra uma vez e a guarda no Keychain

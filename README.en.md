@@ -556,6 +556,8 @@ To exchange a password or key with someone **without leaving it exposed on Whats
 
 > After saving it in Ferrolho, delete the message from WhatsApp.
 
+> 🔗 **No install needed:** send and open secrets right in your browser at https://lvdamaceno.github.io/ferrolho/share.html (all local, no server).
+
 ## Touch ID (macOS)
 ```bash
 ferrolho touchid on       # confirm the master password once; it is stored in the Keychain

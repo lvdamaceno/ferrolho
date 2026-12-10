@@ -29,7 +29,7 @@ Everything stays **on your machine** (nothing goes to the cloud), with a **brows
 - [Security](#security) · [Troubleshooting](#troubleshooting) · [Development](#development) · [License](#license)
 
 ## Why Ferrolho exists
-I built Ferrolho because I was tired of handing my data over to third-party systems and paying a subscription just to store my own passwords and environment variables. Here everything lives in an encrypted file on **your** computer, it is **free**, needs no **account** or internet, and the file is yours to take anywhere. If you have felt the same, it was made for you.
+Ferrolho was created for people who are tired of handing their data over to third-party systems and paying a subscription just to store their own passwords and environment variables. Here everything lives in an encrypted file on **your** computer, it is **free**, needs no **account** or internet, and the file is yours to take anywhere. If that sounds like you, it was made for you.
 
 ## Who it's for
 - **Non-technical users:** open the UI, create a master password and use it like a password manager organized by projects. No terminal needed beyond one command to open it.

@@ -234,7 +234,7 @@ land = f"""<!DOCTYPE html>
 <div class="why-l">
 <span class="eyebrow">{both("Por que o Ferrolho existe", "Why Ferrolho exists")}</span>
 <h2>{both("Seus dados não deveriam ser <span class='grad'>o preço</span> de guardar suas senhas.", "Your data shouldn't be <span class='grad'>the price</span> of storing your passwords.")}</h2>
-<p class="story">{both("Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de terceiros e de pagar mensalidade só para guardar minhas próprias senhas e variáveis de ambiente. Se você já se sentiu assim, ele foi feito para você.", "I built Ferrolho because I was tired of handing my data over to third-party systems and paying a subscription just to store my own passwords and environment variables. If you have felt the same, it was made for you.")}</p>
+<p class="story">{both("O Ferrolho foi criado para quem está cansado de entregar seus dados para sistemas de terceiros e de pagar mensalidade só para guardar as próprias senhas e variáveis de ambiente. Se você se identifica, ele foi feito para você.", "Ferrolho was created for people who are tired of handing their data over to third-party systems and paying a subscription just to store their own passwords and environment variables. If that sounds like you, it was made for you.")}</p>
 <div class="strikes"><s>{both("Cadastro", "Sign-up")}</s><s>{both("Nuvem de terceiros", "Third-party cloud")}</s><s>{both("Mensalidade", "Subscription")}</s><b>✓ Ferrolho</b></div>
 </div>
 <div class="why-r">

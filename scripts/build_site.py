@@ -15,6 +15,26 @@ def inline(x):
     return x
 
 
+def jpg_size(path):
+    """Width/height of a JPEG (so <img> reserves its space and anchors do not jump)."""
+    import struct
+    with open(path, "rb") as f:
+        f.read(2)
+        while True:
+            b = f.read(1)
+            while b and b != b"\xff":
+                b = f.read(1)
+            m = f.read(1)
+            while m == b"\xff":
+                m = f.read(1)
+            if m and 0xC0 <= m[0] <= 0xCF and m[0] not in (0xC4, 0xC8, 0xCC):
+                f.read(3)
+                h, w = struct.unpack(">HH", f.read(4))
+                return w, h
+            n = struct.unpack(">H", f.read(2))[0]
+            f.seek(n - 2, 1)
+
+
 def block(it, lang):
     k = it["t"]
     if k == "p":
@@ -25,7 +45,8 @@ def block(it, lang):
         return f"<pre><code>{html.escape(it['x'])}</code></pre>"
     if k == "img":
         s = f"screenshots/{lang}-{it['src']}.jpg"
-        return (f"<figure><a href='{s}'><img loading='lazy' src='{s}' alt='{html.escape(it['alt'])}'></a>"
+        w, h = jpg_size(os.path.join(here, "..", "docs", s))
+        return (f"<figure><a href='{s}'><img loading='lazy' src='{s}' width='{w}' height='{h}' alt='{html.escape(it['alt'])}'></a>"
                 f"<figcaption>{html.escape(it['alt'])}</figcaption></figure>")
     rows = "".join(f"<div class='row'><code>{html.escape(a)}</code><span>{inline(b)}</span></div>" for a, b in it["rows"])
     return f"<div class='tbl'>{rows}</div>"
@@ -252,8 +273,8 @@ land = f"""<!DOCTYPE html>
 
 <section class="blk"><h2>{both("Interface moderna e CLI completa", "Modern interface and full CLI")}</h2>
 <p class="sub">{both("Use pelo navegador ou pelo terminal: os dois mexem no mesmo cofre.", "Use it from the browser or the terminal: both work on the same vault.")}</p>
-<div class="duo pt"><div class="frame"><img loading="lazy" src="screenshots/pt-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/pt-secrets.jpg" alt=""></div></div>
-<div class="duo en"><div class="frame"><img loading="lazy" src="screenshots/en-project.jpg" alt=""></div><div class="frame"><img loading="lazy" src="screenshots/en-secrets.jpg" alt=""></div></div></section>
+<div class="duo pt"><div class="frame"><img loading="lazy" src="screenshots/pt-project.jpg" alt="" width="1100" height="673"></div><div class="frame"><img loading="lazy" src="screenshots/pt-secrets.jpg" alt="" width="1100" height="673"></div></div>
+<div class="duo en"><div class="frame"><img loading="lazy" src="screenshots/en-project.jpg" alt="" width="1100" height="673"></div><div class="frame"><img loading="lazy" src="screenshots/en-secrets.jpg" alt="" width="1100" height="673"></div></div></section>
 
 <section class="blk" id="download"><h2>{both("Baixe o Ferrolho", "Download Ferrolho")}</h2>
 <p class="sub">{both("Escolha o seu sistema, abra o arquivo e pronto: sem instalador e sem terminal.", "Pick your system, open the file and you're done: no installer and no terminal.")}</p>

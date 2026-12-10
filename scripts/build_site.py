@@ -87,6 +87,10 @@ pre{margin:0 0 16px;padding:14px;background:var(--sf2);border:1px solid var(--ln
 .tbl{border:1px solid var(--ln);border-radius:10px;background:var(--sf);margin:0 0 16px;overflow:hidden}.row{display:grid;grid-template-columns:minmax(150px,2fr) 3fr;gap:14px;padding:10px 14px;border-top:1px solid var(--ln);font-size:14px}.row:first-child{border:0}.row code{color:var(--ac);background:none;border:0;word-break:break-word}
 figure{margin:6px 0 20px}figure img{width:100%;height:auto;display:block;border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2)}figcaption{text-align:center;color:var(--mu);font-size:13px;margin-top:8px}
 @media (max-width:860px){.pane.show{display:block}aside{display:none}.row{grid-template-columns:1fr}}
+.tools{display:flex;align-items:center;gap:10px}.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+.ibtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--sf2);color:var(--tx);font-size:16px;cursor:pointer;text-decoration:none;padding:0}.ibtn:hover{border-color:var(--ac)}
+.seg{display:inline-flex;height:36px;padding:3px;border-radius:10px;background:var(--sf2);border:1px solid var(--ln)}.seg button{border:0;background:transparent;color:var(--mu);font:700 12px inherit;letter-spacing:.04em;padding:0 11px;border-radius:7px;cursor:pointer}.seg button.on{background:var(--sf);color:var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ibtn.shr{display:none}@media (max-width:620px){.ibtn.shr{display:inline-grid}.tools{gap:6px}}@media (max-width:620px){header{flex-wrap:nowrap;padding:12px 14px;gap:8px}}@media (max-width:420px){header .brand h1{display:none}}
 """
 
 JS = """
@@ -95,7 +99,7 @@ var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().inde
 function show(){
   document.documentElement.lang=L==='pt'?'pt-BR':'en';
   var x=TX[L];document.getElementById('t').textContent=x[0];document.getElementById('s').textContent=x[1];
-  document.getElementById('tui').textContent=x[2];document.getElementById('tcli').textContent=x[3];document.getElementById('repo').textContent=x[4];
+  document.getElementById('tui').textContent=x[2];document.getElementById('tcli').textContent=x[3];
   document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('show',p.dataset.lang===L&&p.dataset.tab===B)});
   document.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
   document.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===B)});
@@ -104,6 +108,11 @@ document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){L
 document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){B=b.dataset.t;show()}});
 show();
 function tg(){var d=document.documentElement;var n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('ft',n)}catch(e){}}document.querySelectorAll('[data-theme-btn]').forEach(function(x){x.onclick=tg});
+(function(){var b=document.querySelector('[data-share]');if(!b)return;var U='https://lvdamaceno.github.io/ferrolho/';
+var T={pt:['Ferrolho: cofre de senhas local e open source','Conheça o Ferrolho: guarde senhas, Wi-Fi, cartões e variáveis de ambiente em um cofre criptografado no seu computador. Sem conta, sem nuvem, sem telemetria.','Link copiado!'],en:['Ferrolho: a local, open-source password vault','Meet Ferrolho: keep passwords, Wi-Fi, cards and environment variables in an encrypted vault on your computer. No account, no cloud, no telemetry.','Link copied!']};
+b.addEventListener('click',function(e){e.preventDefault();var l=T[L==='en'?'en':'pt'];
+if(navigator.share){navigator.share({title:l[0],text:l[1],url:U}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(l[1]+' '+U).then(function(){alert(l[2])})}else{prompt('',U)}})})();
 """.replace("__TX__", json.dumps(TX, ensure_ascii=False))
 
 page = f"""<!DOCTYPE html>
@@ -111,9 +120,8 @@ page = f"""<!DOCTYPE html>
 <title>Ferrolho — Guia / Guide</title>
 <meta name="description" content="Guia do Ferrolho: cofre local e open source para variáveis de ambiente e segredos.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6365f1"><meta name="apple-mobile-web-app-title" content="Ferrolho"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
-<header><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
-<button class="btn on" data-l="pt">Português</button><button class="btn" data-l="en">English</button>
-<a class="btn" href="https://github.com/sponsors/lvdamaceno">♥ Sponsor</a><button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho" target="_blank" rel="noopener noreferrer">GitHub</a></header>
+<header><svg width="0" height="0" class="spr" aria-hidden="true" style="position:absolute"><defs><symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol></defs></svg><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
+<div class="tools"><a class="ibtn" href="https://github.com/lvdamaceno/ferrolho" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><svg class="i"><use href="#i-github"/></svg></a><a class="ibtn" href="index.html#contato" title="Contato / Contact" aria-label="Contato / Contact"><svg class="i"><use href="#i-mail"/></svg></a><a class="ibtn shr" href="#" data-share title="Compartilhar / Share" aria-label="Compartilhar / Share"><svg class="i"><use href="#i-share"/></svg></a><div class="seg" role="group" aria-label="Language"><button class="on" data-l="pt">PT</button><button data-l="en">EN</button></div><button class="ibtn" data-theme-btn title="Light / Dark" aria-label="Light / Dark">◐</button></div></header>
 <div class="hero"><h1 id="t"></h1><p id="s"></p>
 <div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button></div></div>
 {panes}

@@ -45,11 +45,52 @@ codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || echo "(aviso: codesig
 cp "$T/ferrolho-mac" "$T/mac/ferrolho"
 cat > "$T/mac/LEIA-ME.txt" <<TXT
 Ferrolho ${VERSION} (macOS)
-1. Arraste Ferrolho.app para a pasta Aplicativos e abra com duplo clique (o navegador abre sozinho).
-   Na primeira vez, se o macOS avisar que o app é de um desenvolvedor não identificado: clique com o botão
-   direito > Abrir > Abrir (ou Ajustes do Sistema > Privacidade e Segurança > Abrir mesmo assim).
-2. Para encerrar: Configurações > Sair do Ferrolho.
-3. Linha de comando (opcional): copie o arquivo "ferrolho" para /usr/local/bin e use "ferrolho help".
+
+COMO INSTALAR E ABRIR O APP
+1. Arraste Ferrolho.app para a pasta Aplicativos.
+   (Se o Finder disser que o item "está em uso", saia do Ferrolho primeiro:
+   abra o app, vá em Configurações > Sair do Ferrolho. Depois copie de novo.)
+2. Dê duplo clique em Ferrolho.app. O navegador abre sozinho com o cofre.
+
+SE O MAC AVISAR QUE NÃO PODE ABRIR (app "não assinado")
+O Ferrolho é gratuito e open source e ainda não tem a assinatura paga da Apple,
+então o macOS bloqueia a primeira abertura. Isso é esperado e acontece só uma vez.
+Faça assim:
+1. Dê duplo clique no Ferrolho.app e, no aviso, clique em OK (ou Concluído).
+2. Abra Ajustes do Sistema > Privacidade e Segurança.
+3. Role até a seção "Segurança". Aparece a mensagem sobre o "Ferrolho" ter sido
+   bloqueado: clique em "Abrir mesmo assim" e confirme com sua senha ou Touch ID.
+4. Abra o Ferrolho de novo. Nas próximas vezes abre normalmente.
+(Em versões mais antigas do macOS: clique com o botão direito no app > Abrir > Abrir.)
+Alternativa pelo Terminal, se preferir:
+   xattr -dr com.apple.quarantine /Applications/Ferrolho.app
+
+COMO ENCERRAR
+O app fica rodando em segundo plano, sem ícone no Dock. Para fechar de verdade:
+Configurações (dentro do app) > Sair do Ferrolho.
+
+COMO USAR O FERROLHO PELO TERMINAL (opcional)
+O arquivo "ferrolho" (ao lado do app) é a linha de comando. Serve para scripts e
+automação, e usa o mesmo cofre do app.
+1. Abra o Terminal na pasta onde você descompactou o zip.
+2. Libere o arquivo (mesmo aviso de "não assinado"):
+   xattr -d com.apple.quarantine ferrolho
+   chmod +x ferrolho
+3. Instale para usar de qualquer pasta:
+   sudo mkdir -p /usr/local/bin
+   sudo cp ferrolho /usr/local/bin/ferrolho
+4. Teste:
+   ferrolho version
+   ferrolho help
+Comandos úteis:
+   ferrolho ui                 abre a interface no navegador (sem o app)
+   ferrolho gen 24             gera uma senha forte de 24 caracteres
+   ferrolho get PROJETO/AMBIENTE CHAVE      mostra o valor de uma variável
+   ferrolho run PROJETO/AMBIENTE -- comando   roda um programa com as variáveis
+                               do ambiente, sem gravar arquivo .env no disco
+   ferrolho send --to ENDERECO --name "nome"   cria um segredo criptografado para enviar
+O cofre fica em ~/.ferrolho/vault.db e a senha mestra é pedida no terminal.
+Guia completo: https://lvdamaceno.github.io/ferrolho/guide.html
 TXT
 (cd "$T/mac" && zip -qry "../../Ferrolho-macos.zip" Ferrolho.app ferrolho LEIA-ME.txt)
 

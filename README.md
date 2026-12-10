@@ -65,7 +65,7 @@ O Ferrolho foi criado para quem está cansado de entregar seus dados para sistem
 - 🗑 **Lixeira** (30 dias) e **backups automáticos** com verificação.
 - 🛡 **Segurança avançada:** senha mestra forte obrigatória, **arquivo-chave** (segundo fator), **chave de recuperação** divisível entre pessoas (Shamir), pedido de senha antes de mostrar valores, trava ao bloquear a tela, limpeza configurável da área de transferência.
 - 📨 **Enviar e receber segredos criptografados** (para trocar com a equipe sem usar WhatsApp aberto).
-- 👆 **Touch ID** no macOS (opcional).
+- 👆 **Entrar sem digitar a senha (opcional):** Touch ID no macOS, **Windows Hello** (digital, rosto ou PIN) no Windows e **chave de segurança/passkey FIDO2** (YubiKey 5 e similares) no Chrome, Edge e Brave. A senha mestra continua sempre funcionando.
 - 📖 **Guia dentro do app** (interface com imagens e linha de comando).
 - 🧾 **Auditoria:** registro de leituras e alterações (nunca grava os valores).
 - 🌗 Tema claro/escuro e interface em **português e inglês**.

@@ -27,6 +27,7 @@ import (
 	"github.com/lvdamaceno/ferrolho/internal/share"
 	"github.com/lvdamaceno/ferrolho/internal/touchid"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
+	"github.com/lvdamaceno/ferrolho/internal/winhello"
 )
 
 //go:embed static
@@ -162,7 +163,12 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/ext/save", s.extSave)
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/unlock", s.unlock)
-	mux.HandleFunc("/api/unlock-touchid", s.unlockTouchID)
+	mux.HandleFunc("/api/unlock-touchid", s.quickUnlock("Touch ID", touchid.Enabled, touchid.Get, "ferrolho touchid on"))
+	mux.HandleFunc("/api/fido/info", s.fidoInfo)
+	mux.HandleFunc("/api/fido/enable", s.auth(s.fidoEnable))
+	mux.HandleFunc("/api/fido/disable", s.auth(s.fidoDisable))
+	mux.HandleFunc("/api/hello", s.auth(s.helloSet))
+	mux.HandleFunc("/api/unlock-hello", s.quickUnlock("Windows Hello", winhello.Enabled, winhello.Get, "ative de novo em Configurações"))
 	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" || !s.AppMode || s.Quit == nil {
 			jsonErr(w, 405, "indisponível")
@@ -286,7 +292,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	if vault.Exists(s.Path) {
 		kf, _ = vault.NeedsKeyFile(s.Path)
 	}
-	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "keyfile": kf,
+	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "hello": winhello.Enabled(s.Path), "hello_ok": winhello.Supported(), "fido": fidoEnabled(s.Path), "keyfile": kf,
 		"app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
@@ -356,40 +362,44 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]bool{"ok": true})
 }
 
-// unlockTouchID shows the macOS Touch ID prompt on this Mac, then unlocks.
-func (s *Server) unlockTouchID(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		jsonErr(w, 405, "método não permitido")
-		return
+// quickUnlock builds the handler of a biometric unlock (Touch ID, Windows Hello): the
+// system shows its own prompt, hands back the stored master password, and the
+// vault opens with the usual rate limit.
+func (s *Server) quickUnlock(name string, enabled func(string) bool, get func(string) (string, error), redo string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			jsonErr(w, 405, "método não permitido")
+			return
+		}
+		var tin struct{ Keyfile []byte }
+		_ = readJSON(r, &tin)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if !enabled(s.Path) {
+			jsonErr(w, 400, name+" não está ativado")
+			return
+		}
+		if wait := time.Until(s.nextTry); wait > 0 {
+			jsonErr(w, 429, fmt.Sprintf("aguarde %ds", int(wait.Seconds())+1))
+			return
+		}
+		pw, err := get(s.Path)
+		if err != nil {
+			jsonErr(w, 401, name+" não concluído: "+err.Error())
+			return
+		}
+		if s.v != nil {
+			s.v.Lock()
+			s.v = nil
+		}
+		v, err := vault.OpenWithKeyFile(s.Path, pw, tin.Keyfile)
+		if err != nil {
+			jsonErr(w, 401, err.Error()+" — "+redo)
+			return
+		}
+		s.startSession(w, v)
+		writeJSON(w, map[string]bool{"ok": true})
 	}
-	var tin struct{ Keyfile []byte }
-	_ = readJSON(r, &tin)
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if !touchid.Enabled(s.Path) {
-		jsonErr(w, 400, "Touch ID não está ativado (rode: ferrolho touchid on)")
-		return
-	}
-	if wait := time.Until(s.nextTry); wait > 0 {
-		jsonErr(w, 429, fmt.Sprintf("aguarde %ds", int(wait.Seconds())+1))
-		return
-	}
-	pw, err := touchid.Get(s.Path)
-	if err != nil {
-		jsonErr(w, 401, "Touch ID não concluído: "+err.Error())
-		return
-	}
-	if s.v != nil {
-		s.v.Lock()
-		s.v = nil
-	}
-	v, err := vault.OpenWithKeyFile(s.Path, pw, tin.Keyfile)
-	if err != nil {
-		jsonErr(w, 401, err.Error()+" — rode: ferrolho touchid on")
-		return
-	}
-	s.startSession(w, v)
-	writeJSON(w, map[string]bool{"ok": true})
 }
 
 type varInfo struct {

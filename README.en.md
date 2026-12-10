@@ -52,7 +52,7 @@ Ferrolho was created for people who are tired of handing their data over to thir
 - 🗑 **Trash** (30 days) and **automatic backups** with verification.
 - 🛡 **Advanced security:** mandatory strong master password, **key file** (second factor), **recovery key** splittable among people (Shamir), password prompt before showing values, lock on screen lock, configurable clipboard clearing.
 - 📨 **Send and receive encrypted secrets** (to exchange with your team without pasting them into WhatsApp).
-- 👆 Optional **Touch ID** on macOS.
+- 👆 **Sign in without typing the password (optional):** Touch ID on macOS, **Windows Hello** (fingerprint, face or PIN) on Windows and **FIDO2 security key/passkey** (YubiKey 5 and similar) in Chrome, Edge and Brave. The master password always keeps working.
 - 📖 **In-app guide** (interface with pictures, and command line).
 - 🧾 **Audit log** of reads and changes (never stores values).
 - 🌗 Light/dark theme and **Portuguese + English** UI.

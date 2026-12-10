@@ -16,6 +16,7 @@ import (
 	"github.com/lvdamaceno/ferrolho/internal/breach"
 	"github.com/lvdamaceno/ferrolho/internal/importers"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
+	"github.com/lvdamaceno/ferrolho/internal/winhello"
 )
 
 func (s *Server) registerExtras(mux *http.ServeMux) {
@@ -101,7 +102,8 @@ func (s *Server) unlockRecovery(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, err.Error())
 		return
 	}
-	if v.HasKeyFile() { // the lost key file is replaced by "none"; re-enable from Security if wanted
+	s.forgetQuickUnlock() // stored passwords of Windows Hello / security keys no longer match
+	if v.HasKeyFile() {   // the lost key file is replaced by "none"; re-enable from Security if wanted
 		if err := v.SetKeyFile(in.NewPassword, nil); err != nil {
 			v.Lock()
 			jsonErr(w, 400, err.Error())
@@ -413,7 +415,7 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request, v *vault.Vault)
 
 func (s *Server) security(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	if r.Method == "GET" {
-		writeJSON(w, map[string]bool{"keyfile": v.HasKeyFile(), "recovery": v.HasRecovery()})
+		writeJSON(w, map[string]bool{"keyfile": v.HasKeyFile(), "recovery": v.HasRecovery(), "hello": winhello.Enabled(s.Path), "hello_ok": winhello.Supported(), "fido": fidoEnabled(s.Path)})
 		return
 	}
 	var in struct {

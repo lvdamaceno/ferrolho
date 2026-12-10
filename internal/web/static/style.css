@@ -398,3 +398,4 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
 .pw-health{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 16px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#d97706 40%,var(--line));background:color-mix(in srgb,#d97706 9%,var(--surface));color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .pw-health svg{color:#d97706;flex:none}.pw-health .go{margin-left:auto;font-weight:600;color:var(--muted)}
 .qr-wrap{display:grid;justify-items:center;gap:6px}.qr-box{border-radius:14px;overflow:hidden;border:1px solid var(--line);line-height:0}
+.quick-btns{display:grid;gap:8px}

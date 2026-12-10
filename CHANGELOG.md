@@ -6,6 +6,10 @@ pacote da extensão e nos nomes dos arquivos. Novas funções = MINOR; correçõ
 compatibilidade com cofres ou comandos existentes = MAJOR (antes da 1.0, avisada aqui).
 Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca remove campos.
 
+## 0.5.0
+- **Entrar sem digitar a senha**: **Windows Hello** (digital, rosto ou PIN) no Windows e **chave de segurança/passkey FIDO2** (WebAuthn + PRF) no Chrome, Edge e Brave. Ativação em Configurações → Segurança; a senha mestra continua funcionando e trocas de senha desativam os atalhos.
+- Windows Hello é novo e ainda não foi testado em PCs Windows reais.
+
 ## 0.4.0
 - **Extensão para navegador** (Chrome, Edge, Brave; instalação manual): preenche usuário e senha, copia/preenche o código 2FA e salva logins novos ou atualiza senhas. Pareamento por código de uso único; a senha só sai se o endereço do site for o mesmo salvo.
 - **Senhas**: sub-abas Contas, Wi-Fi, Cartões e Notas e documentos; QR Code de Wi-Fi gerado localmente; botão de copiar o código 2FA nos cartões; aviso de saúde das senhas (fracas, repetidas, antigas).

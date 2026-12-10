@@ -63,7 +63,7 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 
-The app opens the UI in your browser and reuses an already-running instance. To quit: *Settings → Quit Ferrolho* (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
+The app opens the UI in your browser and reuses an already-running instance. To quit: *Menu ≡ → Quit Ferrolho* (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 
 ### Requirements
 - [Go](https://go.dev/dl/) **1.26 or newer** (build only).
@@ -163,7 +163,7 @@ The **Import** button on the home screen imports from every active connector at 
 
 <p align="center"><img src="docs/screenshots/en-import.jpg" alt="Import from active connectors" width="820"></p>
 
-There is also importing from **other managers** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) under **Settings → Import from another manager**: pick the format (or let it detect), paste or choose the file and name the project for items without a folder. Duplicates are skipped. Delete the exported file afterwards: it holds plain-text passwords.
+There is also importing from **other managers** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) under **Menu ≡ → Import from another manager**: pick the format (or let it detect), paste or choose the file and name the project for items without a folder. Duplicates are skipped. Delete the exported file afterwards: it holds plain-text passwords.
 
 ### 7. Sending and receiving secrets safely
 
@@ -177,7 +177,7 @@ To exchange a secret without exposing it on WhatsApp or email, click **Share** i
 
 ### 8. Vault health and reminders
 
-Under **Settings → Vault health** Ferrolho lists, **without showing values**, the **weak** passwords, those **reused** across items, the **old** ones (not changed for a long time) and items **expiring**. Clicking an item takes you to it.
+Under **Menu ≡ → Vault health** Ferrolho lists, **without showing values**, the **weak** passwords, those **reused** across items, the **old** ones (not changed for a long time) and items **expiring**. Clicking an item takes you to it.
 
 <p align="center"><img src="docs/screenshots/en-health.jpg" alt="Vault health report" width="820"></p>
 
@@ -185,7 +185,7 @@ Under **Settings → Vault health** Ferrolho lists, **without showing values**, 
 
 ### 9. Trash and backups
 
-Everything you delete goes to the **Trash** for 30 days. Under **Settings → Trash** you can **restore**, delete permanently or empty it.
+Everything you delete goes to the **Trash** for 30 days. Under **Menu ≡ → Trash** you can **restore**, delete permanently or empty it.
 
 <p align="center"><img src="docs/screenshots/en-trash.jpg" alt="Trash" width="820"></p>
 
@@ -578,14 +578,34 @@ Ferrolho isn't signed by Apple, so **after rebuilding**, macOS may ask for your 
 - **Forgot the password?** There is no recovery. Without the password the data is unrecoverable (that is how the vault protects you).
 - **Never commit `vault.db` or backups to repositories** — the project's `.gitignore` already ignores them.
 
+## Separate vaults and handing over a vault
+Want to keep work and personal things apart? Use **two vaults**: each is its own `.db` file with its **own master password**, and the vault name is shown in the top bar so you always know which one is open.
+
+1. **Create the personal vault:** *Settings → Vaults*, type a name (e.g. `personal`) and *Create vault*. Use a master password **different** from the work vault's.
+2. **Import:** the import window shows the **destination** vault (*Destination: vault "name"*). Switch vaults first, in *Settings → Vaults*, if it is another one.
+3. **Backups:** each vault has its own backups in `~/.ferrolho/backups/` (`vault-…` for `vault.db`, `personal-…` for `personal.db`).
+
+### Handing a vault over to someone else (e.g. when leaving a company)
+Use **Menu ≡ → Hand over vault**. Instead of giving away your original file, Ferrolho builds a **new copy** protected by a **new password** you choose for the recipient. Your vault, your password and your other vaults are not changed.
+
+1. Open the vault to hand over (its name is in the top bar).
+2. **Menu ≡ → Hand over vault.**
+3. Choose what is **left out** of the copy: version history, audit log, trash and, if you want, hosting tokens (Render, Vercel, etc.). The copy **never** includes your key for receiving secrets, the key file or the recovery key.
+4. Set the **new password** (at least 12 characters) and click *Generate handover copy*. A `<vault>-entrega.db` file is downloaded.
+5. Hand over **only that file**, never the `~/.ferrolho` folder (your other vaults and backups live there).
+6. Send the **password through a different channel** (e.g. the file by email, the password by message).
+7. Afterwards, **rotate the API keys and passwords** you do not want the person to keep using: they remain valid inside the copy.
+
+Copying the file and changing the password with `ferrolho passwd` also works, but it carries over the history, the audit log, the tokens and your key for receiving secrets: prefer the wizard.
+
 ## Organization and advanced security
 - **Item types:** when creating a secret pick *Login, Card, Identity, SSH key, License or Secure note*. Each type comes with ready-made fields (username, URL, expiry…), and you can add your own (hidden or not). **Details** opens the editor for type, tags, fields, TOTP, deadlines and attachments.
 - **Favorites and tags:** ⭐ marks favorites (listed first); tags help filtering (the filter also searches tags and type).
 - **2-step codes (TOTP):** paste the authenticator key (or the `otpauth://` link) in the item; the 6-digit code shows with a countdown. CLI: `ferrolho totp PROJECT NAME`.
 - **Attachments:** up to 5 files of 1 MiB per item (certificates, keys…), stored encrypted in the vault.
-- **Trash:** anything you delete stays 30 days in *Settings → Trash* and can be restored (`ferrolho trash list|restore|purge|empty`).
-- **Vault health:** *Settings → Vault health* (or `ferrolho health`) lists weak, reused and old passwords and expiring items, never showing values. **Rotation reminders:** set "change every N days" and/or an expiry date on the item. Optional: *Check for breaches* queries Have I Been Pwned sending only 5 hash characters (runs only when you click).
-- **Import from other managers:** Bitwarden (JSON or CSV), 1Password, Chrome/Edge/Brave, LastPass and KeePass (CSV): `ferrolho import-from FILE` or *Settings → Import*. Duplicates are skipped. **Delete the exported file afterwards: it holds plain-text passwords.**
+- **Trash:** anything you delete stays 30 days in *Menu ≡ → Trash* and can be restored (`ferrolho trash list|restore|purge|empty`).
+- **Vault health:** *Menu ≡ → Vault health* (or `ferrolho health`) lists weak, reused and old passwords and expiring items, never showing values. **Rotation reminders:** set "change every N days" and/or an expiry date on the item. Optional: *Check for breaches* queries Have I Been Pwned sending only 5 hash characters (runs only when you click).
+- **Import from other managers:** Bitwarden (JSON or CSV), 1Password, Chrome/Edge/Brave, LastPass and KeePass (CSV): `ferrolho import-from FILE` or *Menu ≡ → Import*. Duplicates are skipped. **Delete the exported file afterwards: it holds plain-text passwords.**
 - **Multiple vaults:** *Settings → Vaults* switches between `.db` files in `~/.ferrolho/` and creates new ones.
 - **Key file (second factor):** besides the password, the vault only opens with a file. Enable it in *Settings → Security* (or when creating the vault); CLI: `ferrolho keyfile new FILE`, `ferrolho keyfile enable FILE`, and pass `--keyfile FILE` (or `FERROLHO_KEYFILE`) to commands. Keep separate copies.
 - **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3 KEY`: 5 shares, any 3 recover; `ferrolho recovery-combine SHARE…`). Without the password, key file and recovery key, the data cannot be recovered.

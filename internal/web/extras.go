@@ -30,6 +30,7 @@ func (s *Server) registerExtras(mux *http.ServeMux) {
 	mux.HandleFunc("/api/import-manager", s.auth(s.importManager))
 	mux.HandleFunc("/api/backups", s.auth(s.backups))
 	mux.HandleFunc("/api/security", s.auth(s.security))
+	mux.HandleFunc("/api/vaults/handover", s.auth(s.handover))
 }
 
 // ---------- multiple vaults ----------
@@ -379,7 +380,7 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request, v *vault.Vault)
 				return nil
 			}))
 		case "verify":
-			if filepath.Base(in.Name) != in.Name {
+			if !vault.OwnsBackup(v.Path(), in.Name) {
 				jsonErr(w, 400, "nome inválido")
 				return
 			}
@@ -466,4 +467,45 @@ func (s *Server) security(w http.ResponseWriter, r *http.Request, v *vault.Vault
 	default:
 		jsonErr(w, 400, "ação desconhecida")
 	}
+}
+
+// ---------- vault handover ----------
+
+// handover builds a separate copy of the open vault, protected by a NEW password
+// chosen for the person receiving it, and returns it for download. The open
+// vault, its password, key file and recovery key are not touched.
+func (s *Server) handover(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct {
+		Password       string
+		DropHistory    bool
+		DropAudit      bool
+		DropTrash      bool
+		DropConnectors bool
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	if s.needReauth(w) {
+		return
+	}
+	dir, err := os.MkdirTemp("", "ferrolho-entrega-")
+	if err != nil {
+		jsonErr(w, 500, err.Error())
+		return
+	}
+	defer os.RemoveAll(dir)
+	dst := filepath.Join(dir, "entrega.db")
+	opt := vault.HandoverOptions{DropHistory: in.DropHistory, DropAudit: in.DropAudit, DropTrash: in.DropTrash, DropConnectors: in.DropConnectors}
+	if err := v.WriteHandoverCopy(dst, in.Password, opt, s.KDF); err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	raw, err := os.ReadFile(dst)
+	if err != nil {
+		jsonErr(w, 500, err.Error())
+		return
+	}
+	name := strings.TrimSuffix(filepath.Base(v.Path()), ".db") + "-entrega.db"
+	writeJSON(w, map[string]string{"name": name, "data": base64.StdEncoding.EncodeToString(raw)})
 }

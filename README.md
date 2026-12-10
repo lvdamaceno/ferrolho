@@ -74,7 +74,7 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 
-O app abre a interface no navegador e reaproveita a instância já aberta. Para encerrar: *Configurações → Sair do Ferrolho* (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
+O app abre a interface no navegador e reaproveita a instância já aberta. Para encerrar: *Menu ≡ → Sair do Ferrolho* (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 
 ### Requisitos
 - [Go](https://go.dev/dl/) **1.26 ou superior** (só para compilar).
@@ -177,7 +177,7 @@ O botão **Importar** da tela inicial faz a importação de uma vez em todos os 
 
 <p align="center"><img src="docs/screenshots/pt-import.jpg" alt="Importar dos conectores ativos" width="820"></p>
 
-Há também a importação de **outros gerenciadores** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) em **Configurações → Importar de outro gerenciador**: escolha o formato (ou deixe detectar), cole ou escolha o arquivo e informe o projeto para itens sem pasta. Duplicados são ignorados. Apague o arquivo exportado depois: ele tem senhas em texto puro.
+Há também a importação de **outros gerenciadores** (Bitwarden, 1Password, Chrome/Edge/Brave, LastPass, KeePass) em **Menu ≡ → Importar de outro gerenciador**: escolha o formato (ou deixe detectar), cole ou escolha o arquivo e informe o projeto para itens sem pasta. Duplicados são ignorados. Apague o arquivo exportado depois: ele tem senhas em texto puro.
 
 ### 7. Enviar e receber segredos com segurança
 
@@ -191,7 +191,7 @@ Para trocar um segredo sem expô-lo no WhatsApp ou e-mail, clique em **Enviar** 
 
 ### 8. Saúde do cofre e lembretes
 
-Em **Configurações → Saúde do cofre** o Ferrolho lista, **sem mostrar valores**, as senhas **fracas**, as **repetidas** em vários itens, as **antigas** (sem troca há muito tempo) e os itens **expirando**. Clicar num item leva até ele.
+Em **Menu ≡ → Saúde do cofre** o Ferrolho lista, **sem mostrar valores**, as senhas **fracas**, as **repetidas** em vários itens, as **antigas** (sem troca há muito tempo) e os itens **expirando**. Clicar num item leva até ele.
 
 <p align="center"><img src="docs/screenshots/pt-health.jpg" alt="Relatório de saúde do cofre" width="820"></p>
 
@@ -199,7 +199,7 @@ Em **Configurações → Saúde do cofre** o Ferrolho lista, **sem mostrar valor
 
 ### 9. Lixeira e backups
 
-Tudo que você apaga vai para a **Lixeira** e fica 30 dias. Em **Configurações → Lixeira** dá para **restaurar**, apagar definitivamente ou esvaziar.
+Tudo que você apaga vai para a **Lixeira** e fica 30 dias. Em **Menu ≡ → Lixeira** dá para **restaurar**, apagar definitivamente ou esvaziar.
 
 <p align="center"><img src="docs/screenshots/pt-trash.jpg" alt="Lixeira" width="820"></p>
 
@@ -598,14 +598,34 @@ O Ferrolho não é assinado pela Apple, então, **depois de recompilar**, o macO
 - **Esqueceu a senha?** Não há recuperação. Sem a senha, os dados são irrecuperáveis (é assim que o cofre protege você).
 - **Não envie o `vault.db` nem backups para repositórios** — o `.gitignore` do projeto já os ignora.
 
+## Cofres separados e entrega de cofre
+Quer manter coisas da empresa e coisas pessoais separadas? Use **dois cofres**: cada um é um arquivo `.db` com **senha mestra própria**, e o nome do cofre aparece na barra superior para você sempre saber em qual está.
+
+1. **Criar o cofre pessoal:** *Configurações → Cofres*, digite um nome (ex.: `pessoal`) e *Criar cofre*. Use uma senha mestra **diferente** da do cofre da empresa.
+2. **Importar:** a janela de importação mostra o cofre de **destino** (*Destino: cofre «nome»*). Troque de cofre antes, em *Configurações → Cofres*, se for outro.
+3. **Backups:** cada cofre tem os seus próprios backups em `~/.ferrolho/backups/` (`vault-…` para o `vault.db`, `pessoal-…` para o `pessoal.db`).
+
+### Entregar um cofre a outra pessoa (ex.: ao sair da empresa)
+Use **Menu ≡ → Entregar cofre**. Em vez de entregar o seu arquivo original, o Ferrolho gera uma **cópia nova**, protegida por uma **senha nova** que você escolhe para quem vai receber. O seu cofre, a sua senha e os outros cofres não são alterados.
+
+1. Abra o cofre que será entregue (o nome aparece na barra superior).
+2. **Menu ≡ → Entregar cofre.**
+3. Escolha o que **não** vai na cópia: histórico de versões, log de auditoria, lixeira e, se quiser, os tokens de hospedagem (Render, Vercel etc.). A cópia **nunca** leva a sua chave de recebimento de segredos, o arquivo-chave nem a chave de recuperação.
+4. Defina a **nova senha** (mínimo de 12 caracteres) e clique em *Gerar cópia para entrega*. Um arquivo `<cofre>-entrega.db` é baixado.
+5. Entregue **só esse arquivo**, nunca a pasta `~/.ferrolho` (nela ficam os seus outros cofres e os backups).
+6. Envie a **senha por outro canal** (por exemplo, o arquivo por e-mail e a senha por mensagem).
+7. Depois da entrega, **troque as chaves de API e senhas** que você não quer que a pessoa continue usando: elas seguem valendo dentro da cópia.
+
+Copiar o arquivo e trocar a senha com `ferrolho passwd` também funciona, mas leva junto o histórico, a auditoria, os tokens e a sua chave de recebimento de segredos: prefira o assistente.
+
 ## Organização e segurança avançada
 - **Tipos de item:** ao criar um segredo escolha *Login, Cartão, Identidade, Chave SSH, Licença ou Nota segura*. Cada tipo vem com campos prontos (usuário, URL, validade…), e você pode criar campos próprios (ocultos ou não). **Detalhes** abre o editor de tipo, etiquetas, campos, TOTP, prazos e anexos.
 - **Favoritos e etiquetas:** ⭐ marca favoritos (aparecem primeiro); etiquetas ajudam a filtrar (o filtro busca também por etiqueta e tipo).
 - **Código de 2 etapas (TOTP):** cole a chave do app autenticador (ou o link `otpauth://`) no item; o código de 6 dígitos aparece com contagem regressiva. CLI: `ferrolho totp PROJETO NOME`.
 - **Anexos:** até 5 arquivos de 1 MiB por item (certificados, chaves…), guardados criptografados no cofre.
-- **Lixeira:** o que você apaga fica 30 dias em *Configurações → Lixeira* e pode ser restaurado (`ferrolho trash list|restore|purge|empty`).
-- **Saúde do cofre:** *Configurações → Saúde do cofre* (ou `ferrolho health`) lista senhas fracas, repetidas, antigas e itens expirando, sem mostrar valores. **Lembrete de troca:** defina "trocar a cada N dias" e/ou uma data de expiração no item. Opcional: *Verificar vazamentos* consulta o Have I Been Pwned enviando apenas 5 caracteres do hash (só roda quando você clica).
-- **Importar de outro gerenciador:** Bitwarden (JSON ou CSV), 1Password, Chrome/Edge/Brave, LastPass e KeePass (CSV): `ferrolho import-from ARQUIVO` ou *Configurações → Importar*. Duplicados são ignorados. **Apague o arquivo exportado depois: ele tem senhas em texto puro.**
+- **Lixeira:** o que você apaga fica 30 dias em *Menu ≡ → Lixeira* e pode ser restaurado (`ferrolho trash list|restore|purge|empty`).
+- **Saúde do cofre:** *Menu ≡ → Saúde do cofre* (ou `ferrolho health`) lista senhas fracas, repetidas, antigas e itens expirando, sem mostrar valores. **Lembrete de troca:** defina "trocar a cada N dias" e/ou uma data de expiração no item. Opcional: *Verificar vazamentos* consulta o Have I Been Pwned enviando apenas 5 caracteres do hash (só roda quando você clica).
+- **Importar de outro gerenciador:** Bitwarden (JSON ou CSV), 1Password, Chrome/Edge/Brave, LastPass e KeePass (CSV): `ferrolho import-from ARQUIVO` ou *Menu ≡ → Importar*. Duplicados são ignorados. **Apague o arquivo exportado depois: ele tem senhas em texto puro.**
 - **Vários cofres:** *Configurações → Cofres* alterna entre arquivos `.db` da pasta `~/.ferrolho/` e cria novos.
 - **Arquivo-chave (segundo fator):** além da senha, o cofre só abre com um arquivo. Ative em *Configurações → Segurança* (ou na criação do cofre); CLI: `ferrolho keyfile new ARQ`, `ferrolho keyfile enable ARQ`, e use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos. Guarde cópias separadas do cofre.
 - **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3 CHAVE`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine PARTE…`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados.

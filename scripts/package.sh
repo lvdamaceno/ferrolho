@@ -49,7 +49,7 @@ Ferrolho ${VERSION} (macOS)
 COMO INSTALAR E ABRIR O APP
 1. Arraste Ferrolho.app para a pasta Aplicativos.
    (Se o Finder disser que o item "está em uso", saia do Ferrolho primeiro:
-   abra o app, vá em Configurações > Sair do Ferrolho. Depois copie de novo.)
+   abra o app, clique no menu (três linhas, canto direito) > Sair do Ferrolho. Depois copie de novo.)
 2. Dê duplo clique em Ferrolho.app. O navegador abre sozinho com o cofre.
 
 SE O MAC AVISAR QUE NÃO PODE ABRIR (app "não assinado")
@@ -67,7 +67,7 @@ Alternativa pelo Terminal, se preferir:
 
 COMO ENCERRAR
 O app fica rodando em segundo plano, sem ícone no Dock. Para fechar de verdade:
-Configurações (dentro do app) > Sair do Ferrolho.
+menu (três linhas, canto direito do app) > Sair do Ferrolho.
 
 COMO USAR O FERROLHO PELO TERMINAL (opcional)
 O arquivo "ferrolho" (ao lado do app) é a linha de comando. Serve para scripts e
@@ -103,7 +103,7 @@ for arch in amd64 arm64; do
   cat > "$d/LEIA-ME.txt" <<TXT
 Ferrolho ${VERSION} (Windows)
 - Ferrolho.exe : duplo clique abre o aplicativo (sem janela de terminal; o navegador abre sozinho).
-  Para encerrar: Configurações > Sair do Ferrolho.
+  Para encerrar: menu (três linhas) > Sair do Ferrolho.
 - cli\\ferrolho.exe : linha de comando (abra o PowerShell na pasta cli e rode: .\\ferrolho.exe help).
 Se o Windows SmartScreen avisar, clique em "Mais informações" > "Executar assim mesmo" (o programa não é assinado).
 Touch ID/biometria não estão disponíveis no Windows nesta versão.

@@ -30,7 +30,19 @@ const I18N = {
     connectors: 'Conectores', connHelp: 'Escolha quais plataformas de hospedagem o Ferrolho pode acessar. Conectores desligados nunca fazem conexão. Cada um usa um token que fica só no seu cofre criptografado.', connOn: 'Ativado', connOff: 'Desativado', connConfig: 'Configurar', connReadOnly: 'só envia (a plataforma não devolve valores)', connAccounts: 'Contas / tokens', connAddAccount: 'Adicionar token', connLabelPh: 'Rótulo (ex.: Pessoal, Empresa)', connTokenPh: 'Token de acesso', connCreateToken: 'Criar token na plataforma', connServices: 'Serviços', connList: 'Listar serviços', connImportAll: 'Importar todos', connNoAccounts: 'Nenhum token ainda.', connNoServices: 'Nenhum serviço encontrado.', connLinkPick: 'Ligar a qual plataforma?', connLinked: 'Ligado a', connPushNote: 'O envio só adiciona e altera variáveis; nada é apagado no destino.', connRemoteOnly: 'Só no destino (não serão apagadas)', connNoCompare: 'Esta plataforma não devolve valores, então não dá para comparar. Serão enviadas todas as variáveis deste ambiente.', connImported: 'Importado', connNone: 'Nenhum conector ativo. Ative um em Conectores.',
     verTip: 'Clique para verificar se há uma versão nova (conecta ao GitHub)', verChecking: 'Verificando…', verOk: 'Atualizado', verOld: '⬆ Atualizar para', verOldTip: 'Há uma versão nova: clique para baixar', verUnknown: 'Não foi possível comparar as versões (build de desenvolvimento).', verFail: 'Não foi possível verificar.',
     contactTitle: 'Fale com a gente', contactHelp: 'Achou um erro, precisa de um conector novo ou tem uma sugestão? Escreva para este e-mail:', copyEmail: 'Copiar e-mail',
-    menuTip: 'Menu: configurações, travar e sair',
+    menuTip: 'Menu: saúde, importar, backups, lixeira, entrega, configurações, travar e sair',
+    vaultChipTip: 'Cofre aberto agora. Troque em Configurações > Cofres.',
+    importDest: 'Destino: cofre «{v}».',
+    handover: 'Entregar cofre',
+    hoIntro: 'Cria uma CÓPIA separada do cofre «{v}» para entregar a outra pessoa, protegida por uma senha nova. O seu cofre, a sua senha e os outros cofres não são alterados.',
+    hoStep1: '1. O que vai na cópia', hoHistory: 'Remover o histórico de versões dos valores', hoAudit: 'Remover o log de auditoria', hoTrash: 'Remover a lixeira', hoConnectors: 'Remover os tokens de hospedagem (Render, Vercel etc.)',
+    hoStep2: '2. Senha da cópia', hoPwHelp: 'Escolha uma senha NOVA e forte para quem vai receber. Combine a entrega da senha por outro canal, não junto com o arquivo.', hoNewPw: 'Nova senha', hoNewPw2: 'Repita a nova senha', hoMismatch: 'As senhas não conferem.',
+    hoStep3: '3. Antes de entregar',
+    hoTip1: 'Entregue só o arquivo gerado, nunca a pasta ~/.ferrolho: nela ficam os seus outros cofres e os backups.',
+    hoTip2: 'Mande a senha por um canal diferente do arquivo (por exemplo, o arquivo por e-mail e a senha por mensagem).',
+    hoTip3: 'Chaves de API e senhas dentro do cofre continuam valendo: troque as que são suas ou que a pessoa não deva ter.',
+    hoTip4: 'A cópia não leva arquivo-chave, chave de recuperação nem a sua chave de recebimento de segredos.',
+    hoCreate: 'Gerar cópia para entrega', hoDone: 'Cópia gerada: {n}',
     contactShort: 'Contato', contactTip: 'Achou um erro, precisa de um conector novo ou tem uma sugestão? Fale com a gente', contactSubject: 'Ferrolho: contato',
     settings: 'Configurações', getApps: 'Baixar para Mac, Windows e Linux', sponsor: 'Apoiar', sponsorTip: 'Curtiu o Ferrolho? Ajude a mantê-lo crescendo', sponsorLine: 'Curtiu o Ferrolho? Ajude a mantê-lo crescendo.', sponsorBtn: 'Apoiar o projeto', pullHost: 'Atualizar da hospedagem', pushHost: 'Enviar à hospedagem', importShort: 'Importar', importNone: 'Nenhum conector ativo com conta. Ative um e adicione o token.', importEverythingHelp: 'Importa os serviços de todos os conectores ativos abaixo, como projetos e ambientes. Nada é alterado nas hospedagens.', importWriteOnly: 'Só enviam, não dá para importar: {names}.', importing: 'Importando de {name}…', importedTotal: '{n} de {t} serviços importados.', cliGuide: 'Guia', cliGuideShort: 'Guia', guideCli: 'Linha de comando (CLI)', guideUi: 'Interface (com imagens)', cliSearch: 'Buscar no guia…', guideZoom: 'Abrir em tamanho real', uiGuideFoot: 'Um passeio completo pela interface, com imagens.', cliGuideFoot: 'Dica: ferrolho help lista todos os comandos.', home: 'Início', shareShort: 'Troca segura', auditShort: 'Auditoria', generatorShort: 'Gerador', lockShort: 'Travar', noWorkspace: 'Sem workspace', homeSub: '{n} projetos', cardEnvs: '{n} ambientes', cardEnvs1: '{n} ambiente', cardVars1: '{n} variável', cardSecrets1: '{n} segredo', cardVars: '{n} variáveis', cardSecrets: '{n} segredos', cardLinked: '{n} conectado(s)', quitApp: 'Sair do Ferrolho', quitAsk: 'Fechar o Ferrolho? O cofre será travado.', quitDone: 'Ferrolho encerrado. Você pode fechar esta aba.', appearance: 'Aparência', dark: 'escuro', light: 'claro', never: 'nunca', clipboard: 'Limpar a área de transferência após', vaults: 'Cofres', switchVault: 'Cofre ativo', newVault: 'Criar cofre', vaultName: 'Nome do novo cofre', security: 'Segurança', keyfile: 'Arquivo-chave', keyfileHelp: 'Um segundo fator: além da senha, o cofre só abre com este arquivo. Guarde cópias em lugar separado.', keyfileEnable: 'Ativar', keyfileDisable: 'Desativar', keyfileChoose: 'Escolher arquivo-chave', keyfileCurrent: 'Arquivo-chave atual', keyfileGenerate: 'Gerar e baixar um novo', keyfileNeed: 'Escolha ou gere um arquivo-chave.', keyfileOnHelp: 'Confirme a senha mestra e escolha (ou gere) o arquivo-chave. Sem ele e sem a chave de recuperação, o cofre NÃO abre.', keyfileOffHelp: 'Confirme a senha mestra e o arquivo-chave atual para deixar de exigi-lo.', keyfileUse: 'Arquivo-chave', keyfileRequire: 'Exigir arquivo-chave (segundo fator)', recovery: 'Chave de recuperação', recoveryHelp: 'Uma chave longa, para imprimir e guardar fora do computador. Se você perder a senha ou o arquivo-chave, ela reabre o cofre. Pode ser dividida entre pessoas de confiança.', recoveryCreate: 'Criar', recoveryRenew: 'Gerar nova', recoveryRemove: 'Revogar', recoveryRemoveAsk: 'A chave atual deixará de funcionar.', recoveryWarn: 'Vamos gerar uma chave de recuperação. Ela aparece UMA vez: imprima ou anote e guarde em lugar seguro. Quem tiver esta chave abre o cofre sem a senha.', recoveryGenerate: 'Gerar chave', recoveryOnce: 'Esta chave não será mostrada de novo.', print: 'Baixar para imprimir', recoverySplit: 'Dividir entre pessoas', recoverySplitHelp: 'Divide a chave em partes: qualquer K delas recuperam o cofre; menos que K não revelam nada.', recoveryN: 'Total de partes', recoveryK: 'Partes necessárias', recoverySplitDo: 'Gerar partes', recoveryUse: 'Esqueci a senha ou o arquivo-chave', recoveryUseHelp: 'Informe a chave de recuperação (ou cole as partes) e defina uma nova senha forte.', recoveryKey: 'Chave de recuperação', recoverySharesAlt: 'ou as partes (uma por linha)', recoverySharesPh: 'FRP1-3-…', newPasswordPh: 'Nova senha mestra', tools: 'Ferramentas', health: 'Saúde do cofre', backups: 'Backups', trash: 'Lixeira', importFrom: 'Importar de outro gerenciador', confirm: 'Confirmar',
     backupsHelp: 'Cópias criptografadas do cofre, com rotação automática. Pasta:', backupAuto: 'Fazer backups automáticos', backupKeep: 'Quantos guardar', backupEvery: 'Intervalo mínimo (horas)', backupNow: 'Fazer backup agora', backupList: 'Backups existentes', backupNone: 'Nenhum backup ainda.', backupVerify: 'Verificar', backupVerifyHelp: 'Abre o backup com a senha para provar que está íntegro (nada é alterado).', backupOk: 'Backup íntegro: abre normalmente ({n} projetos).',
@@ -77,7 +89,19 @@ const I18N = {
     connectors: 'Connectors', connHelp: 'Choose which hosting platforms Ferrolho may access. Disabled connectors never connect. Each one uses a token stored only inside your encrypted vault.', connOn: 'Enabled', connOff: 'Disabled', connConfig: 'Configure', connReadOnly: 'send-only (the platform never returns values)', connAccounts: 'Accounts / tokens', connAddAccount: 'Add token', connLabelPh: 'Label (e.g. Personal, Company)', connTokenPh: 'Access token', connCreateToken: 'Create token on the platform', connServices: 'Services', connList: 'List services', connImportAll: 'Import all', connNoAccounts: 'No tokens yet.', connNoServices: 'No services found.', connLinkPick: 'Link to which platform?', connLinked: 'Linked to', connPushNote: 'Push only adds and updates variables; nothing is deleted at the destination.', connRemoteOnly: 'Only at the destination (will not be deleted)', connNoCompare: 'This platform never returns values, so we cannot compare. All variables of this environment will be sent.', connImported: 'Imported', connNone: 'No connector enabled. Enable one under Connectors.',
     verTip: 'Click to check for a newer version (connects to GitHub)', verChecking: 'Checking…', verOk: 'Up to date', verOld: '⬆ Update to', verOldTip: 'A new version is available: click to download', verUnknown: 'Could not compare versions (development build).', verFail: 'Could not check.',
     contactTitle: 'Get in touch', contactHelp: 'Found a bug, need a new connector or have a suggestion? Write to this email:', copyEmail: 'Copy email',
-    menuTip: 'Menu: settings, lock and quit',
+    menuTip: 'Menu: health, import, backups, trash, handover, settings, lock and quit',
+    vaultChipTip: 'Vault open right now. Switch in Settings > Vaults.',
+    importDest: 'Destination: vault "{v}".',
+    handover: 'Hand over vault',
+    hoIntro: 'Creates a separate COPY of vault "{v}" to give to someone else, protected by a new password. Your vault, your password and your other vaults are not changed.',
+    hoStep1: '1. What goes in the copy', hoHistory: 'Remove the value version history', hoAudit: 'Remove the audit log', hoTrash: 'Remove the trash', hoConnectors: 'Remove hosting tokens (Render, Vercel, etc.)',
+    hoStep2: '2. Copy password', hoPwHelp: 'Choose a NEW strong password for the recipient. Share it through a different channel than the file.', hoNewPw: 'New password', hoNewPw2: 'Repeat the new password', hoMismatch: 'Passwords do not match.',
+    hoStep3: '3. Before handing it over',
+    hoTip1: 'Hand over only the generated file, never the ~/.ferrolho folder: your other vaults and backups live there.',
+    hoTip2: 'Send the password through a different channel than the file (e.g. the file by email, the password by message).',
+    hoTip3: 'API keys and passwords inside the vault stay valid: rotate the ones that are yours or that the person should not have.',
+    hoTip4: 'The copy does not include a key file, a recovery key or your key for receiving secrets.',
+    hoCreate: 'Generate handover copy', hoDone: 'Copy generated: {n}',
     contactShort: 'Contact', contactTip: 'Found a bug, need a new connector or have a suggestion? Get in touch', contactSubject: 'Ferrolho: contact',
     settings: 'Settings', getApps: 'Download for Mac, Windows and Linux', sponsor: 'Sponsor', sponsorTip: 'Enjoying Ferrolho? Help keep it growing', sponsorLine: 'Enjoying Ferrolho? Help keep it growing.', sponsorBtn: 'Sponsor the project', pullHost: 'Update from host', pushHost: 'Push to host', importShort: 'Import', importNone: 'No active connector with an account. Enable one and add its token.', importEverythingHelp: 'Imports the services of every active connector below as projects and environments. Nothing is changed on the hosts.', importWriteOnly: 'Send-only, cannot import: {names}.', importing: 'Importing from {name}…', importedTotal: '{n} of {t} services imported.', cliGuide: 'Guide', cliGuideShort: 'Guide', guideCli: 'Command line (CLI)', guideUi: 'Interface (with pictures)', cliSearch: 'Search the guide…', guideZoom: 'Open full size', uiGuideFoot: 'A complete tour of the interface, with pictures.', cliGuideFoot: 'Tip: ferrolho help lists every command.', home: 'Home', shareShort: 'Secure swap', auditShort: 'Audit', generatorShort: 'Generator', lockShort: 'Lock', noWorkspace: 'No workspace', homeSub: '{n} projects', cardEnvs: '{n} environments', cardEnvs1: '{n} environment', cardVars1: '{n} variable', cardSecrets1: '{n} secret', cardVars: '{n} variables', cardSecrets: '{n} secrets', cardLinked: '{n} connected', quitApp: 'Quit Ferrolho', quitAsk: 'Close Ferrolho? The vault will be locked.', quitDone: 'Ferrolho has quit. You can close this tab.', appearance: 'Appearance', dark: 'dark', light: 'light', never: 'never', clipboard: 'Clear clipboard after', vaults: 'Vaults', switchVault: 'Active vault', newVault: 'Create vault', vaultName: 'New vault name', security: 'Security', keyfile: 'Key file', keyfileHelp: 'A second factor: besides the password, the vault only opens with this file. Keep copies somewhere separate.', keyfileEnable: 'Enable', keyfileDisable: 'Disable', keyfileChoose: 'Choose key file', keyfileCurrent: 'Current key file', keyfileGenerate: 'Generate and download a new one', keyfileNeed: 'Choose or generate a key file.', keyfileOnHelp: 'Confirm the master password and choose (or generate) the key file. Without it and without the recovery key, the vault will NOT open.', keyfileOffHelp: 'Confirm the master password and the current key file to stop requiring it.', keyfileUse: 'Key file', keyfileRequire: 'Require a key file (second factor)', recovery: 'Recovery key', recoveryHelp: 'A long key to print and keep away from the computer. If you lose the password or key file, it reopens the vault. It can be split among trusted people.', recoveryCreate: 'Create', recoveryRenew: 'Generate new', recoveryRemove: 'Revoke', recoveryRemoveAsk: 'The current key will stop working.', recoveryWarn: 'We will generate a recovery key. It is shown ONCE: print or write it down and store it safely. Anyone with this key can open the vault without the password.', recoveryGenerate: 'Generate key', recoveryOnce: 'This key will not be shown again.', print: 'Download to print', recoverySplit: 'Split among people', recoverySplitHelp: 'Splits the key into shares: any K of them recover the vault; fewer than K reveal nothing.', recoveryN: 'Total shares', recoveryK: 'Shares needed', recoverySplitDo: 'Generate shares', recoveryUse: 'I forgot the password or key file', recoveryUseHelp: 'Enter the recovery key (or paste the shares) and set a new strong password.', recoveryKey: 'Recovery key', recoverySharesAlt: 'or the shares (one per line)', recoverySharesPh: 'FRP1-3-…', newPasswordPh: 'New master password', tools: 'Tools', health: 'Vault health', backups: 'Backups', trash: 'Trash', importFrom: 'Import from another manager', confirm: 'Confirm',
     backupsHelp: 'Encrypted copies of the vault with automatic rotation. Folder:', backupAuto: 'Make automatic backups', backupKeep: 'How many to keep', backupEvery: 'Minimum interval (hours)', backupNow: 'Back up now', backupList: 'Existing backups', backupNone: 'No backups yet.', backupVerify: 'Verify', backupVerifyHelp: 'Opens the backup with the password to prove it is intact (nothing is changed).', backupOk: 'Backup is intact: opens normally ({n} projects).',
@@ -370,6 +394,7 @@ async function showAuth(o = {}) {
   S.unlocked = false; S.vals.clear(); S.detail = null; closeAllModals();
   if (S.totpTimer) { clearInterval(S.totpTimer); S.totpTimer = null; }
   const st = o.state || await api('state').catch(() => ({}));
+  if (st.vault) S.vault = st.vault;
   const setup = o.setup !== undefined ? o.setup : !st.exists;
   const touch = o.touch !== undefined ? o.touch : st.touchid;
   const msg = o.msg;
@@ -433,7 +458,7 @@ async function showAuth(o = {}) {
 
 async function boot() {
   const s = await api('state');
-  S.touchid = !!s.touchid; S.keyfile = !!s.keyfile; S.app = !!s.app; S.version = s.version || '';
+  S.touchid = !!s.touchid; S.keyfile = !!s.keyfile; S.app = !!s.app; S.version = s.version || ''; S.vault = s.vault || S.vault;
   if (s.unlocked) return enterMain();
   showAuth({ state: s });
 }
@@ -441,6 +466,7 @@ async function boot() {
 // ---------------------------------------------------------------- shell
 async function enterMain() {
   S.unlocked = true;
+  try { const st = await api('state'); S.vault = st.vault || S.vault; } catch (_) { /* keep last known */ }
   buildShell();
   await refresh();
 }
@@ -487,6 +513,7 @@ function buildShell() {
   const home = h('a', { class: 'brand', href: '#', title: t('home'), onclick: (e) => { e.preventDefault(); els.search.value = ''; S.side = ''; select(null); } }, logo());
   els.layout = h('div', { class: 'layout' },
     h('header', { class: 'topbar' }, home,
+      S.vault ? h('span', { class: 'vault-chip', title: t('vaultChipTip') }, icon('lock', 13), S.vault) : null,
       h('div', { class: 'search top-search' }, icon('search'), els.search, h('kbd', {}, '⌘K')),
       h('span', { class: 'grow' }),
       h('nav', { class: 'top-nav' },
@@ -968,12 +995,41 @@ async function linkConnectorService(c, project, env) {
 function accountMenuBtn() {
   const b = iconBtn('menu', t('menuTip'), () => {
     menu(b, [
+      { icon: 'check', label: t('health'), onclick: openHealth },
+      { icon: 'upload', label: t('importFrom'), onclick: openImportFrom },
+      { icon: 'download', label: t('backups'), onclick: openBackups },
+      { icon: 'trash', label: t('trash'), onclick: openTrash },
+      { icon: 'share', label: t('handover'), onclick: openHandover },
       { icon: 'gear', label: t('settings'), onclick: openSettings },
       { icon: 'lock', label: t('lock'), onclick: async () => { await api('lock', 'POST', {}).catch(() => {}); showAuth({ msg: ' ' }); } },
       S.app ? { icon: 'power', label: t('quitApp'), danger: true, onclick: quitApp } : null,
     ]);
   });
   return b;
+}
+
+// Handover: builds a separate copy of the open vault, locked with a NEW password
+// for the person receiving it. Nothing about the open vault changes.
+function openHandover() {
+  const chk = (label, on) => { const c = h('input', { type: 'checkbox' }); c.checked = on; return { c, el: h('label', { class: 'chk-line' }, c, h('span', {}, label)) }; };
+  const oHist = chk(t('hoHistory'), true), oAudit = chk(t('hoAudit'), true), oTrash = chk(t('hoTrash'), true), oConn = chk(t('hoConnectors'), false);
+  const pw = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: t('hoNewPw') });
+  const pw2 = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: t('hoNewPw2') });
+  const err = h('div', { class: 'err' });
+  modal({ title: t('handover') + ' · ' + (S.vault || ''), wide: true, center: true,
+    body: h('div', {},
+      h('div', { class: 'callout info' }, t('hoIntro', { v: S.vault || '' })),
+      h('h4', {}, t('hoStep1')), oHist.el, oAudit.el, oTrash.el, oConn.el,
+      h('h4', {}, t('hoStep2')), h('p', { class: 'help' }, t('hoPwHelp')), h('label', { class: 'field' }, pw), h('label', { class: 'field' }, pw2), err,
+      h('h4', {}, t('hoStep3')), h('ul', { class: 'help' }, ...['hoTip1', 'hoTip2', 'hoTip3', 'hoTip4'].map((k) => h('li', {}, t(k))))),
+    actions: (c) => [btn(t('cancel'), { onclick: c }), btn(t('hoCreate'), { cls: 'primary', ic: 'download', onclick: async () => {
+      err.textContent = '';
+      if (pw.value !== pw2.value) { err.textContent = t('hoMismatch'); return; }
+      try {
+        const r = await withReauth(() => api('vaults/handover', 'POST', { password: pw.value, dropHistory: oHist.c.checked, dropAudit: oAudit.c.checked, dropTrash: oTrash.c.checked, dropConnectors: oConn.c.checked }));
+        saveBlob(unb64(r.data), r.name); c(); toast(t('hoDone', { n: r.name }));
+      } catch (e) { err.textContent = e.message; }
+    } })] });
 }
 
 // Quit the desktop app (it keeps running in the background otherwise).
@@ -1388,12 +1444,7 @@ async function openSettings() {
           sc.recovery ? btn(t('recoveryRemove'), { cls: 'sm', onclick: async () => { if (await ask(t('confirmTitle'), t('recoveryRemoveAsk'), { ok: t('recoveryRemove') })) { await api('security', 'POST', { action: 'recovery-remove' }); draw(); } } }) : null),
         h('p', { class: 'help' }, t('recoveryHelp'))),
       sec(t('tools'), h('div', { class: 'row-flex wrap' },
-        btn(t('health'), { ic: 'check', onclick: () => { closeFn(); openHealth(); } }),
-        btn(t('backups'), { ic: 'download', onclick: () => { closeFn(); openBackups(); } }),
-        btn(t('trash'), { ic: 'trash', onclick: () => { closeFn(); openTrash(); } }),
-        btn(t('importFrom'), { ic: 'upload', onclick: () => { closeFn(); openImportFrom(); } }),
-        h('a', { class: 'btn', href: 'https://lvdamaceno.github.io/ferrolho/#download', target: '_blank', rel: 'noopener noreferrer' }, icon('download', 15), t('getApps')),
-        S.app ? btn(t('quitApp'), { ic: 'x', cls: 'danger', onclick: quitApp }) : null)),
+        h('a', { class: 'btn', href: 'https://lvdamaceno.github.io/ferrolho/#download', target: '_blank', rel: 'noopener noreferrer' }, icon('download', 15), t('getApps')))),
       h('div', { class: 'sponsor-box' }, icon('heart', 20), h('span', { class: 'grow' }, t('sponsorLine')), h('a', { class: 'btn sm sponsor', href: 'https://github.com/sponsors/lvdamaceno', target: '_blank', rel: 'noopener noreferrer' }, icon('heart', 14), t('sponsorBtn'))));
   };
   closeFn = modal({ title: t('settings'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: c })] });
@@ -1515,11 +1566,11 @@ function openImportFrom() {
   const proj = h('input', { class: 'input', value: 'Importados', placeholder: t('importProject') });
   const err = h('div', { class: 'err' }), ok = h('div', { class: 'help' });
   modal({ title: t('importFrom'), wide: true, center: true,
-    body: h('div', {}, h('p', { class: 'help' }, t('importFromHelp')), h('label', { class: 'field' }, h('span', {}, t('importFormat')), fmt), h('div', { class: 'field' }, text, file, h('div', { style: 'margin-top:10px' }, btn(t('shFile'), { ic: 'upload', onclick: () => file.click() }))),
+    body: h('div', {}, h('div', { class: 'callout info' }, icon('lock', 15), ' ', t('importDest', { v: S.vault || '—' })), h('p', { class: 'help' }, t('importFromHelp')), h('label', { class: 'field' }, h('span', {}, t('importFormat')), fmt), h('div', { class: 'field' }, text, file, h('div', { style: 'margin-top:10px' }, btn(t('shFile'), { ic: 'upload', onclick: () => file.click() }))),
       h('label', { class: 'field' }, h('span', {}, t('importProject')), proj), err, ok),
     actions: (c) => [btn(t('close'), { onclick: c }), btn(t('importRun'), { cls: 'primary', onclick: async () => {
       err.textContent = ok.textContent = '';
-      try { const r = await api('import-manager', 'POST', { format: fmt.value, text: text.value, project: proj.value.trim() }); text.value = ''; ok.textContent = t('importResult', { f: r.found, a: r.added, s: r.skipped }); await refresh(); } catch (e) { err.textContent = e.message; }
+      try { const r = await api('import-manager', 'POST', { format: fmt.value, text: text.value, project: proj.value.trim() }); text.value = ''; ok.textContent = t('importResult', { f: r.found, a: r.added, s: r.skipped }) + ' ' + t('importDest', { v: S.vault || '—' }); await refresh(); } catch (e) { err.textContent = e.message; }
     } })] });
 }
 

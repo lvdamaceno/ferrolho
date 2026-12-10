@@ -35,7 +35,31 @@ func (b BackupSettings) interval() time.Duration {
 // BackupDir is where automatic backups of the vault at path are kept.
 func BackupDir(path string) string { return filepath.Join(filepath.Dir(path), "backups") }
 
-const backupPrefix, backupSuffix = "vault-", ".db.bak"
+const backupSuffix = ".db.bak"
+
+// backupName builds a backup file name. Each vault keeps its own backups in the
+// shared folder, identified by the vault's file name ("vault-<time>.db.bak" for
+// vault.db, which is also the legacy format, "pessoal-<time>.db.bak" for pessoal.db).
+func backupName(vaultPath string, now time.Time) string {
+	return strings.TrimSuffix(filepath.Base(vaultPath), ".db") + "-" + now.Format("20060102-150405") + backupSuffix
+}
+
+// isBackupOf reports whether file name n is a backup of the vault at vaultPath.
+// The timestamp is matched exactly so that vault "a" never claims backups of "a-b".
+func isBackupOf(vaultPath, n string) bool {
+	pre := strings.TrimSuffix(filepath.Base(vaultPath), ".db") + "-"
+	if !strings.HasPrefix(n, pre) || !strings.HasSuffix(n, backupSuffix) {
+		return false
+	}
+	ts := strings.TrimSuffix(strings.TrimPrefix(n, pre), backupSuffix)
+	_, err := time.Parse("20060102-150405", ts)
+	return err == nil
+}
+
+// OwnsBackup reports whether name (a file in BackupDir) is a backup of the vault at vaultPath.
+func OwnsBackup(vaultPath, name string) bool {
+	return name == filepath.Base(name) && isBackupOf(vaultPath, name)
+}
 
 // ListBackups returns backup files of the vault at path, newest first.
 func ListBackups(path string) ([]string, error) {
@@ -48,7 +72,7 @@ func ListBackups(path string) ([]string, error) {
 	}
 	var out []string
 	for _, e := range ents {
-		if n := e.Name(); strings.HasPrefix(n, backupPrefix) && strings.HasSuffix(n, backupSuffix) {
+		if n := e.Name(); isBackupOf(path, n) {
 			out = append(out, filepath.Join(BackupDir(path), n))
 		}
 	}
@@ -109,7 +133,7 @@ func (v *Vault) backupNow(now time.Time, keep int) (string, error) {
 			return "", nil
 		}
 	}
-	dst := filepath.Join(dir, backupPrefix+now.Format("20060102-150405")+backupSuffix)
+	dst := filepath.Join(dir, backupName(v.path, now))
 	if err := os.WriteFile(dst, raw, 0o600); err != nil {
 		return "", err
 	}

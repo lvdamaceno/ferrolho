@@ -48,7 +48,7 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 
 ## Recursos
 - 🔐 **Criptografia forte:** Argon2id + XChaCha20-Poly1305. Até os *nomes* de projetos e variáveis ficam cifrados no arquivo.
-- 🏠 **100% local:** sem conta, sem servidor, sem telemetria. A interface só escuta em `127.0.0.1`.
+- 🏠 **100% local:** sem conta, sem servidor, sem telemetria. A interface só escuta em `127.0.0.1`. Nenhuma conexão automática: a única, opcional, é a checagem de versão quando você **clica** na tag de versão do app.
 - 🗂 **Projetos em cards:** tela inicial com um card por projeto, agrupados por workspace; dentro de cada projeto, abas por ambiente/serviço e "Segredos e notas".
 - 🕘 **Histórico de versões** de cada valor, com restaurar.
 - 🔎 **Busca global** com `⌘K` / `Ctrl+K`.
@@ -619,7 +619,7 @@ Resumo (detalhes e limites em [SECURITY.md](SECURITY.md)):
 - **Senha mestra forte obrigatória:** mínimo de 12 caracteres; recusa senhas repetidas, sequências e senhas comuns. Prefira uma frase longa.
 - **Trava sozinho** quando a tela do Mac é bloqueada, o Mac entra em repouso ou fica 10 min parado.
 - **Confirmação antes de ver valores:** mesmo com o cofre aberto, mostrar, copiar ou exportar valores pede a senha mestra (ou Touch ID) de novo após 5 minutos (`ferrolho ui --reauth 2m`; `0` desativa).
-- Sem telemetria. A única conexão externa é com a API do Render, e só se você configurar uma key.
+- Sem telemetria e sem conexões automáticas. As únicas conexões externas são com as APIs dos conectores que você ativar (com token configurado) e a verificação de versão no GitHub, feita **somente quando você clica** na tag de versão do app.
 - **Limites:** não protege contra um computador já comprometido (malware com acesso à sua sessão enquanto o cofre está aberto) nem contra uma senha mestra fraca.
 
 Encontrou uma vulnerabilidade? Veja como reportar em [SECURITY.md](SECURITY.md).

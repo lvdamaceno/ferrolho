@@ -17,7 +17,7 @@
 - Cookie de sessão aleatório `HttpOnly` + `SameSite=Strict`; trava sozinho por inatividade (padrão 10 min).
 - CSP estrita (`default-src 'none'`, sem scripts/estilos inline, sem recursos externos); DOM sempre montado com `textContent`.
 - Atraso crescente após senhas erradas. Valores só saem do servidor sob demanda e a cópia limpa a área de transferência em 30s.
-- Sem telemetria. A única conexão externa é à API do Render, e só se você configurar a API key.
+- Sem telemetria e sem conexões automáticas. As únicas conexões externas são às APIs dos conectores que você ativar (com token configurado) e a verificação de versão no GitHub, feita somente quando você clica na tag de versão do app.
 
 ## Touch ID (opcional, macOS)
 - Guarda a senha mestra no Keychain (`ThisDeviceOnly`) e só a libera após Touch ID/senha do Mac. Troca conveniência por segurança: quem usar seu Mac desbloqueado e passar na biometria abre o cofre. O arquivo vazado continua protegido pela senha mestra. Desative com `ferrolho touchid off`.

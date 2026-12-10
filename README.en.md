@@ -37,7 +37,7 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 
 ## Features
 - 🔐 **Strong encryption:** Argon2id + XChaCha20-Poly1305. Even project and variable *names* are encrypted in the file.
-- 🏠 **100% local:** no account, no server, no telemetry. The UI only listens on `127.0.0.1`.
+- 🏠 **100% local:** no account, no server, no telemetry. The UI only listens on `127.0.0.1`. No automatic connections: the only optional one is the version check, made when you **click** the app's version tag.
 - 🗂 **Projects as cards:** a home screen with one card per project, grouped by workspace; inside a project, tabs per environment/service and "Secrets & notes".
 - 🕘 **Version history** for every value, with restore.
 - 🔎 **Global search** with `⌘K` / `Ctrl+K`.
@@ -599,7 +599,7 @@ Summary (details and limits in [SECURITY.md](SECURITY.md)):
 - **Strong master password required:** at least 12 characters; repeated, sequential and common passwords are rejected. A long passphrase is best.
 - **Locks itself** when the Mac screen locks, the Mac sleeps, or after 10 idle minutes.
 - **Re-confirmation before viewing values:** even with the vault open, showing, copying or exporting values asks for the master password (or Touch ID) again after 5 minutes (`ferrolho ui --reauth 2m`; `0` disables).
-- No telemetry. The only external connection is Render's API, and only if you configure a key.
+- No telemetry and no automatic connections. The only external connections are the APIs of the connectors you enable (with a token configured) and the version check against GitHub, made **only when you click** the app's version tag.
 - **Limits:** it doesn't protect against an already-compromised computer (malware with access to your session while the vault is open) nor against a weak master password.
 
 Found a vulnerability? See how to report it in [SECURITY.md](SECURITY.md).

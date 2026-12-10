@@ -33,6 +33,7 @@ func (s *Server) registerExtras(mux *http.ServeMux) {
 	mux.HandleFunc("/api/security", s.auth(s.security))
 	mux.HandleFunc("/api/vaults/handover", s.auth(s.handover))
 	mux.HandleFunc("/api/workspace", s.auth(s.workspace))
+	mux.HandleFunc("/api/categories", s.auth(s.categories))
 	mux.HandleFunc("/api/project/move", s.auth(s.moveProject))
 }
 
@@ -224,8 +225,12 @@ func (s *Server) attachment(w http.ResponseWriter, r *http.Request, v *vault.Vau
 func (s *Server) trash(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	if r.Method == "GET" {
 		type row struct {
-			ID, Kind, Project, Env, Name string
-			DeletedAt                    time.Time `json:"deleted_at"`
+			ID        string    `json:"id"`
+			Kind      string    `json:"kind"`
+			Project   string    `json:"project"`
+			Env       string    `json:"env"`
+			Name      string    `json:"name"`
+			DeletedAt time.Time `json:"deleted_at"`
 		}
 		out := []row{}
 		_ = v.View(func(d *vault.Data) error {
@@ -550,4 +555,28 @@ func (s *Server) moveProject(w http.ResponseWriter, r *http.Request, v *vault.Va
 		return
 	}
 	respond(w, v.Update(func(d *vault.Data) error { return d.MoveProject(in.Project, in.Workspace) }))
+}
+
+// categories lists (GET) or replaces (POST) the password categories.
+func (s *Server) categories(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	if r.Method == "POST" {
+		var in struct {
+			List    []vault.Category
+			Renames map[string]string
+		}
+		if readJSON(r, &in) != nil {
+			jsonErr(w, 400, "requisição inválida")
+			return
+		}
+		if err := v.Update(func(d *vault.Data) error { return d.SetCategories(in.List, in.Renames) }); err != nil {
+			jsonErr(w, 400, err.Error())
+			return
+		}
+	}
+	var list []vault.Category
+	_ = v.View(func(d *vault.Data) error { list = append(list, d.Categories...); return nil })
+	if list == nil {
+		list = []vault.Category{}
+	}
+	writeJSON(w, map[string]any{"list": list})
 }

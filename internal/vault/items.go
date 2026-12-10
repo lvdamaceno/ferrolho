@@ -35,6 +35,7 @@ type MetaUpdate struct {
 	Fields     []Field    `json:"fields"`
 	Tags       []string   `json:"tags"`
 	Favorite   bool       `json:"favorite"`
+	Category   *string    `json:"category"` // nil keeps the current category
 	TOTP       string     `json:"totp"`
 	RotateDays int        `json:"rotate_days"`
 	ExpiresAt  *time.Time `json:"expires_at"`
@@ -85,6 +86,13 @@ func (d *Data) SetMeta(project, env, name string, m MetaUpdate) error {
 		}
 	}
 	it.Kind, it.Fields, it.Tags, it.Favorite = m.Kind, m.Fields, cleanTags(m.Tags), m.Favorite
+	if m.Category != nil {
+		cat := strings.TrimSpace(*m.Category)
+		if len([]rune(cat)) > maxCategoryName {
+			return errors.New("nome da categoria muito longo")
+		}
+		it.Category = cat
+	}
 	it.TOTP, it.RotateDays, it.ExpiresAt = strings.TrimSpace(m.TOTP), m.RotateDays, m.ExpiresAt
 	d.addAudit("item.meta", project+"/"+env+" "+name)
 	return nil

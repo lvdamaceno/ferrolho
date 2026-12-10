@@ -24,10 +24,11 @@ var keyRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.-]{0,127}$`)
 
 // Data is the decrypted content of the vault.
 type Data struct {
-	Projects map[string]*Project `json:"projects"`
-	Settings Settings            `json:"settings"`
-	Audit    []AuditEntry        `json:"audit"`
-	Trash    []TrashItem         `json:"trash,omitempty"`
+	Projects   map[string]*Project `json:"projects"`
+	Settings   Settings            `json:"settings"`
+	Audit      []AuditEntry        `json:"audit"`
+	Trash      []TrashItem         `json:"trash,omitempty"`
+	Categories []Category          `json:"categories,omitempty"`
 }
 
 // RenderKey is one Render API key. Render keys are scoped to a single
@@ -94,6 +95,7 @@ type Secret struct {
 	Fields      []Field      `json:"fields,omitempty"`
 	Tags        []string     `json:"tags,omitempty"`
 	Favorite    bool         `json:"favorite,omitempty"`
+	Category    string       `json:"category,omitempty"`    // password category (E-mail, Social...), see Data.Categories
 	TOTP        string       `json:"totp,omitempty"`        // base32 seed or otpauth:// URI
 	RotateDays  int          `json:"rotate_days,omitempty"` // remind to change every N days
 	ExpiresAt   *time.Time   `json:"expires_at,omitempty"`

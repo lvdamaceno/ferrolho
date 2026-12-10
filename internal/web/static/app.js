@@ -32,6 +32,9 @@ const I18N = {
     contactTitle: 'Fale com a gente', contactHelp: 'Achou um erro, precisa de um conector novo ou tem uma sugestão? Escreva para este e-mail:', copyEmail: 'Copiar e-mail',
     wsMenu: 'Opções do workspace', wsRename: 'Renomear workspace', wsRenameHelp: 'Se já existir um workspace com esse nome, os dois viram um só.', wsUngroup: 'Desfazer workspace (manter projetos)', wsDelete: 'Excluir workspace e projetos', moveProject: 'Mover para outro workspace', wsDone: 'Workspace atualizado.',
     wsUngroupConfirm: 'Desfazer o workspace «{w}»? Os {n} projetos continuam no cofre, em «Sem workspace».', wsDeleteConfirm: 'Excluir o workspace «{w}» e os {n} projetos dentro dele, com todas as variáveis? Eles vão para a lixeira e podem ser restaurados por 30 dias.', wsDeleted: '{n} projetos enviados para a lixeira.',
+    pwPassword: 'Senha', passwords: 'Senhas', pwSub: '{n} senhas salvas', pwNew: 'Nova senha', pwCategories: 'Categorias', pwCategory: 'Categoria', pwNoCat: 'Sem categoria', pwSite: 'Site ou app (URL)', pwUser: 'Usuário ou e-mail', pwUserPh: 'nome@exemplo.com', pwNamePh: 'Ex.: Gmail pessoal', pwNameHelp: 'No nome use letras, números, espaço, ponto, _ e -.', pwNeed: 'Informe o nome e a senha.', pwExists: 'Já existe uma senha com esse nome.', pwNoUser: 'sem usuário',
+    pwCopy: 'Copiar senha', pwOpenSite: 'Abrir o site', pwEmptyTitle: 'Guarde aqui as senhas de apps e sites', pwEmptyText: 'E-mail, redes sociais, ferramentas internas… tudo criptografado no seu computador, separado dos projetos.',
+    pwCatHelp: 'Crie, renomeie ou apague categorias. Ao renomear, as senhas dela vão junto; ao apagar, elas ficam em «Sem categoria».', pwCatName: 'Nome da categoria', pwAddCat: 'Nova categoria', pwColor: 'Cor', pwIcon: 'Ícone',
     wsFrom: 'Importado do {c}',
     wsLabel: 'Workspace', wsNew: '+ Novo workspace…', wsNewName: 'Nome do novo workspace (ex.: Empresa, Pessoal)', wsHelp: 'O workspace agrupa projetos (ex.: empresa, pessoal, um cliente). Escolha um existente, nenhum, ou crie um novo.', wsNameNeeded: 'Digite o nome do novo workspace.', projectExists: 'Já existe um projeto com esse nome.',
     wsCollapse: 'Recolher este workspace', wsExpand: 'Expandir este workspace', wsCollapseAll: 'Recolher todos', wsExpandAll: 'Expandir todos', wsAddProject: 'Novo projeto em «{w}»',
@@ -96,6 +99,9 @@ const I18N = {
     contactTitle: 'Get in touch', contactHelp: 'Found a bug, need a new connector or have a suggestion? Write to this email:', copyEmail: 'Copy email',
     wsMenu: 'Workspace options', wsRename: 'Rename workspace', wsRenameHelp: 'If a workspace with this name already exists, the two become one.', wsUngroup: 'Dissolve workspace (keep projects)', wsDelete: 'Delete workspace and projects', moveProject: 'Move to another workspace', wsDone: 'Workspace updated.',
     wsUngroupConfirm: 'Dissolve workspace "{w}"? Its {n} projects stay in the vault, under "No workspace".', wsDeleteConfirm: 'Delete workspace "{w}" and the {n} projects inside it, with all their variables? They go to the trash and can be restored for 30 days.', wsDeleted: '{n} projects moved to the trash.',
+    pwPassword: 'Password', passwords: 'Passwords', pwSub: '{n} saved passwords', pwNew: 'New password', pwCategories: 'Categories', pwCategory: 'Category', pwNoCat: 'No category', pwSite: 'Site or app (URL)', pwUser: 'Username or email', pwUserPh: 'name@example.com', pwNamePh: 'e.g. Personal Gmail', pwNameHelp: 'In the name use letters, numbers, space, dot, _ and -.', pwNeed: 'Enter the name and the password.', pwExists: 'A password with this name already exists.', pwNoUser: 'no username',
+    pwCopy: 'Copy password', pwOpenSite: 'Open the site', pwEmptyTitle: 'Keep your app and site passwords here', pwEmptyText: 'Email, social networks, internal tools… all encrypted on your computer, kept apart from projects.',
+    pwCatHelp: 'Create, rename or delete categories. Renaming moves its passwords along; deleting leaves them under "No category".', pwCatName: 'Category name', pwAddCat: 'New category', pwColor: 'Color', pwIcon: 'Icon',
     wsFrom: 'Imported from {c}',
     wsLabel: 'Workspace', wsNew: '+ New workspace…', wsNewName: 'New workspace name (e.g. Company, Personal)', wsHelp: 'A workspace groups projects (e.g. company, personal, a client). Pick an existing one, none, or create a new one.', wsNameNeeded: 'Type the new workspace name.', projectExists: 'A project with this name already exists.',
     wsCollapse: 'Collapse this workspace', wsExpand: 'Expand this workspace', wsCollapseAll: 'Collapse all', wsExpandAll: 'Expand all', wsAddProject: 'New project in "{w}"',
@@ -179,6 +185,7 @@ const ICONS = {
   folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z',
   layers: 'M12 2l10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5',
   check: 'M20 6L9 17l-5-5',
+  users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8', landmark: 'M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2L3 7h18z', globe: 'M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18', tag: 'M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8zM7.5 7.5h.01', external: 'M15 3h6v6M10 14L21 3M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6',
   chevronDown: 'M6 9l6 6 6-6', chevronRight: 'M9 6l6 6-6 6', chevronsDownUp: 'M7 20l5-5 5 5M7 4l5 5 5-5', chevronsUpDown: 'M7 15l5 5 5-5M7 9l5-5 5 5',
   building: 'M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 9h2a2 2 0 012 2v10M3 21h18M8 7h4M8 11h4M8 15h4',
   terminal: 'M4 17l6-6-6-6M12 19h8',
@@ -477,6 +484,7 @@ async function boot() {
 // ---------------------------------------------------------------- shell
 async function enterMain() {
   S.unlocked = true;
+  S.home = localStorage.getItem('fl-home') === 'passwords' ? 'passwords' : 'projects';
   try { const st = await api('state'); S.vault = st.vault || S.vault; } catch (_) { /* keep last known */ }
   buildShell();
   await refresh();
@@ -484,6 +492,7 @@ async function enterMain() {
 
 async function refresh() {
   S.tree = await api('tree');
+  try { S.cats = (await api('categories')).list || []; } catch (_) { S.cats = S.cats || []; }
   if (S.sel && !curProject()) S.sel = null;
   if (S.sel && S.sel.env && !curEnv()) S.sel = { project: S.sel.project, secrets: true };
   renderSidebar(); renderContent(); renderDetail();
@@ -578,10 +587,12 @@ function renderContent() {
 
 // Home: projects as cards, grouped by workspace (Project.group).
 function homeView() {
+  if (S.home === 'passwords') return passwordsView();
   const q = S.side;
+  const tree = S.tree.filter((p) => p.name !== PW);
   const match = (p) => !q || p.name.toLowerCase().includes(q) || (p.group || '').toLowerCase().includes(q) || p.envs.some((e) => e.name.toLowerCase().includes(q));
   const groups = new Map();
-  for (const p of S.tree.filter(match)) { const g = p.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+  for (const p of tree.filter(match)) { const g = p.group || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
   const order = [...groups.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
   // Collapsed workspaces are remembered; while searching everything stays open.
   if (!S.collapsed) { try { S.collapsed = new Set(JSON.parse(localStorage.getItem('fl-collapsed') || '[]')); } catch (_) { S.collapsed = new Set(); } }
@@ -609,9 +620,9 @@ function homeView() {
       h('button', { class: 'pg-add', title: t('wsAddProject', { w: g || t('noWorkspace') }), 'aria-label': t('wsAddProject', { w: g || t('noWorkspace') }), onclick: () => newProject(g) }, icon('plus', 14)),
       g ? wsMenuBtn(g, groups.get(g).length) : null),
     isCol(g) ? null : h('div', { class: 'cards' }, groups.get(g).map(card))));
-  return h('div', { class: 'page home' },
+  return h('div', { class: 'page home' }, homeTabs(),
     h('div', { class: 'page-head' },
-      h('div', { class: 'title' }, h('h1', {}, t('projects')), h('div', { class: 'meta' }, h('span', { class: 'muted' }, t('homeSub', { n: S.tree.length })))),
+      h('div', { class: 'title' }, h('h1', {}, t('projects')), h('div', { class: 'meta' }, h('span', { class: 'muted' }, t('homeSub', { n: tree.length })))),
       h('div', { class: 'actions' }, order.length && !q ? btn(t(allCol ? 'wsExpandAll' : 'wsCollapseAll'), { ic: allCol ? 'chevronsUpDown' : 'chevronsDownUp', onclick: () => { if (allCol) col.clear(); else order.forEach((g) => col.add(g)); saveCol(); } }) : null, btn(t('importShort'), { ic: 'download', onclick: importEverything }), btn(t('newProject'), { cls: 'primary', ic: 'plus', onclick: newProject }))),
     sections.length ? sections : h('div', { class: 'empty' }, h('h3', {}, t('noMatch'))),
     !q ? h('div', { class: 'cards add-row' }, newCard) : null);
@@ -817,6 +828,180 @@ async function editItem(ctx, kind, key) {
         catch (e) { err.textContent = e.message; }
       } })],
   });
+}
+
+
+// ---------------------------------------------------------------- passwords (apps and sites)
+// Saved logins live in the reserved project PW as login-type secrets, grouped by category.
+const PW = 'Senhas';
+const CAT_ICONS = ['mail', 'users', 'building', 'landmark', 'globe', 'key', 'cloud', 'terminal', 'tag', 'folder', 'lock', 'star'];
+function defaultCats() {
+  return lang === 'en'
+    ? [['Email', 'mail', '#2563eb'], ['Social networks', 'users', '#db2777'], ['Internal tools', 'building', '#7c3aed'], ['Banks', 'landmark', '#059669'], ['Other', 'tag', '#64748b']]
+    : [['E-mail', 'mail', '#2563eb'], ['Redes sociais', 'users', '#db2777'], ['Ferramentas internas', 'building', '#7c3aed'], ['Bancos', 'landmark', '#059669'], ['Outros', 'tag', '#64748b']];
+}
+const pwCats = () => (S.cats && S.cats.length ? S.cats : defaultCats().map(([name, icon, color]) => ({ name, icon, color })));
+const NOCAT = { name: '', icon: 'tag', color: '#94a3b8' };
+
+function homeTabs() {
+  const tab = (id, ic, label, n) => h('button', { class: 'home-tab' + (S.home === id ? ' on' : ''), onclick: () => { S.home = id; try { localStorage.setItem('fl-home', id); } catch (_) { /* ignore */ } renderContent(); } },
+    icon(ic, 16), label, h('span', { class: 'n' }, n));
+  const pw = S.tree.find((p) => p.name === PW);
+  return h('div', { class: 'home-tabs', role: 'tablist' },
+    tab('projects', 'layers', t('projects'), S.tree.filter((p) => p.name !== PW).length),
+    tab('passwords', 'key', t('passwords'), pw ? pw.secrets.length : 0));
+}
+
+const siteUrl = (u) => { u = (u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; return /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? 'https://' + u : ''; };
+const siteHost = (u) => { try { return new URL(siteUrl(u)).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+
+// Recognizes a well-known site/app from its URL, or from the item's name, using the
+// glyphs bundled in brands.js. Everything is local: no icon is ever downloaded.
+const TLD_WORDS = new Set(['com', 'net', 'org', 'io', 'app', 'dev', 'co', 'br', 'uk', 'gov', 'edu', 'ai', 'me', 'tv', 'us', 'info', 'biz', 'ly', 'so', 'sh', 'xyz', 'cloud', 'online', 'site', 'pt', 'es', 'fr', 'de', 'it', 'jp', 'cn', 'in', 'mx', 'ar', 'www']);
+function brandOf(it) {
+  if (typeof BRANDS === 'undefined') return null;
+  const norm = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pick = (w) => (BRANDS[w] ? w : BRAND_ALIASES[w] || '');
+  let slug = '', color = '';
+  const host = norm(siteHost(it.url));
+  if (host) {
+    const parts = host.split('.');
+    for (let k = 0; k < parts.length - 1 && !slug; k++) slug = BRAND_HOSTS[parts.slice(k).join('.')] || '';
+    const core = parts.filter((x) => !TLD_WORDS.has(x));
+    const label = core[core.length - 1] || '';
+    if (!slug) slug = pick(label);
+    if (!slug) color = core.map((x) => BRAND_COLORS[x]).find(Boolean) || '';
+  }
+  if (!slug) {
+    for (const w of norm(it.key).split(/[^a-z0-9]+/).filter((x) => x.length >= 3)) {
+      slug = pick(w);
+      if (slug) break;
+      if (!color && BRAND_COLORS[w]) color = BRAND_COLORS[w];
+    }
+  }
+  if (slug) return { title: BRANDS[slug][0], hex: BRANDS[slug][1], path: BRANDS[slug][2], size: BRANDS[slug][3] || 24 };
+  return color ? { hex: color } : null;
+}
+// The card avatar: the brand glyph on its color, or the initial on the category color.
+function brandAvatar(it) {
+  const b = brandOf(it);
+  const initial = (it.key.trim()[0] || '?').toUpperCase();
+  if (!b) return h('span', { class: 'kc-av' }, initial);
+  const n = parseInt(b.hex, 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  const el = h('span', { class: 'kc-av brand', style: '--bg:#' + b.hex + ';--fg:' + (lum > 0.72 ? '#111' : '#fff'), title: b.title || '' }, b.path ? null : initial);
+  if (b.path) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + b.size + ' ' + b.size); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'brand-glyph');
+    const path = document.createElementNS(SVGNS, 'path'); path.setAttribute('d', b.path);
+    svg.append(path); el.append(svg);
+  }
+  return el;
+}
+
+function passwordsView() {
+  const q = S.side;
+  const proj = S.tree.find((p) => p.name === PW);
+  const all = proj ? proj.secrets : [];
+  const items = all.filter((i) => !q || [i.key, i.user, i.url, i.category].some((x) => (x || '').toLowerCase().includes(q)));
+  const cats = pwCats(), known = new Set(cats.map((c) => c.name));
+  const groups = new Map(cats.map((c) => [c.name, []]));
+  const loose = [];
+  for (const i of items) (i.category && known.has(i.category) ? groups.get(i.category) : loose).push(i);
+  const byName = (a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.key.localeCompare(b.key);
+  if (!S.collapsed) { try { S.collapsed = new Set(JSON.parse(localStorage.getItem('fl-collapsed') || '[]')); } catch (_) { S.collapsed = new Set(); } }
+  const col = S.collapsed, isCol = (k) => !q && col.has('pw:' + k);
+  const toggle = (k) => { col.has('pw:' + k) ? col.delete('pw:' + k) : col.add('pw:' + k); try { localStorage.setItem('fl-collapsed', JSON.stringify([...col])); } catch (_) { /* ignore */ } renderContent(); };
+  const ctx = { project: PW, env: '' };
+
+  const card = (i, c) => {
+    const href = siteUrl(i.url);
+    const copyPw = async (e) => { e.stopPropagation(); try { const d = await reveal(ctx, i.key); await copyText(d.value); } catch (er) { toast(er.message, true); } };
+    const fav = async (e) => { e.stopPropagation(); try { const d = await reveal(ctx, i.key); await api('meta', 'POST', { project: PW, env: '', key: i.key, meta: { kind: d.kind || '', fields: d.fields || [], tags: d.tags || [], favorite: !d.favorite, totp: d.totp || '', rotate_days: d.rotate_days || 0, expires_at: d.expires_at || null } }); await refresh(); } catch (er) { toast(er.message, true); } };
+    return h('div', { class: 'kcard', tabindex: 0, role: 'button', title: i.key, style: '--cc:' + (c.color || '#64748b'),
+        onclick: () => select({ project: PW, secrets: true }, i.key),
+        onkeydown: (e) => { if (e.key === 'Enter') select({ project: PW, secrets: true }, i.key); } },
+      brandAvatar(i),
+      h('span', { class: 'kc-main' },
+        h('span', { class: 'kc-name' }, i.favorite ? h('span', { class: 'star' }, icon('star', 12)) : null, i.key),
+        h('span', { class: 'kc-sub' }, i.user || siteHost(i.url) || t('pwNoUser')),
+        i.user && siteHost(i.url) ? h('span', { class: 'kc-host' }, siteHost(i.url)) : null),
+      h('span', { class: 'kc-act' },
+        iconBtn('copy', t('pwCopy'), copyPw),
+        href ? h('a', { class: 'btn icon', href, target: '_blank', rel: 'noopener noreferrer', title: t('pwOpenSite'), 'aria-label': t('pwOpenSite'), onclick: (e) => e.stopPropagation() }, icon('external', 16)) : null,
+        iconBtn('star', t('favorite'), fav)));
+  };
+  const section = (c, list, key) => h('section', { class: 'pgroup' + (isCol(key) ? ' collapsed' : ''), style: '--cc:' + (c.color || '#64748b') },
+    h('h3', { class: 'pgroup-title' },
+      h('button', { class: 'pg-toggle', 'aria-expanded': String(!isCol(key)), title: t(isCol(key) ? 'wsExpand' : 'wsCollapse'), onclick: () => toggle(key) },
+        icon(isCol(key) ? 'chevronRight' : 'chevronDown', 15), h('span', { class: 'cat-ic' }, icon(c.icon || 'tag', 14)), c.name || t('pwNoCat'), h('span', { class: 'n' }, list.length))),
+    isCol(key) ? null : h('div', { class: 'kcards' }, list.sort(byName).map((i) => card(i, c))));
+
+  const sections = [...cats.filter((c) => groups.get(c.name).length).map((c) => section(c, groups.get(c.name), c.name)), loose.length ? section(NOCAT, loose, '') : null].filter(Boolean);
+  const empty = !all.length
+    ? h('div', { class: 'empty pw-empty' }, h('div', { class: 'big' }, icon('key')), h('h3', {}, t('pwEmptyTitle')), h('p', {}, t('pwEmptyText')),
+        h('div', { class: 'pw-chips' }, ...cats.map((c) => h('span', { class: 'chip', style: '--cc:' + (c.color || '#64748b') }, icon(c.icon || 'tag', 13), c.name))),
+        h('div', { class: 'actions' }, btn(t('pwNew'), { cls: 'primary', ic: 'plus', onclick: newPassword })))
+    : (!items.length ? h('div', { class: 'empty' }, h('h3', {}, t('noMatch'))) : null);
+  return h('div', { class: 'page home' }, homeTabs(),
+    h('div', { class: 'page-head' },
+      h('div', { class: 'title' }, h('h1', {}, t('passwords')), h('div', { class: 'meta' }, h('span', { class: 'muted' }, t('pwSub', { n: all.length })))),
+      h('div', { class: 'actions' }, btn(t('pwCategories'), { ic: 'tag', onclick: manageCategories }), btn(t('pwNew'), { cls: 'primary', ic: 'plus', onclick: () => newPassword() }))),
+    sections, empty);
+}
+
+// New saved password: name, category, site, user and password in one dialog.
+function newPassword(preCat) {
+  const cats = pwCats();
+  const name = h('input', { class: 'input', placeholder: t('pwNamePh'), maxlength: 64 });
+  const cat = h('select', { class: 'input' }, cats.map((c) => h('option', { value: c.name }, c.name)));
+  if (typeof preCat === 'string' && cats.some((c) => c.name === preCat)) cat.value = preCat;
+  const url = h('input', { class: 'input', placeholder: 'https://', inputmode: 'url', autocomplete: 'off' });
+  const user = h('input', { class: 'input', placeholder: t('pwUserPh'), autocomplete: 'off' });
+  const pw = h('input', { class: 'input mono', type: 'password', autocomplete: 'new-password', placeholder: t('pwPassword') });
+  const bar = h('div', { class: 'pw-bar' }, h('i'));
+  const eye = iconBtn('eye', t('show'), () => { pw.type = pw.type === 'password' ? 'text' : 'password'; });
+  pw.addEventListener('input', () => { bar.dataset.s = strength(pw.value); });
+  const err = h('div', { class: 'err' });
+  const go = async (close) => {
+    err.textContent = '';
+    const nm = name.value.trim();
+    if (!nm || !pw.value) { err.textContent = t('pwNeed'); return; }
+    if ((S.tree.find((p) => p.name === PW) || { secrets: [] }).secrets.some((x) => x.key === nm)) { err.textContent = t('pwExists'); return; }
+    try {
+      await api('secret', 'POST', { project: PW, name: nm, value: pw.value });
+      await api('meta', 'POST', { project: PW, env: '', key: nm, meta: { kind: 'login', fields: [{ name: 'usuário', value: user.value.trim() }, { name: 'URL', value: url.value.trim() }], tags: [], favorite: false, totp: '', rotate_days: 0, expires_at: null, category: cat.value } });
+      close(); S.home = 'passwords'; await refresh(); toast(t('saved'));
+    } catch (e) { err.textContent = e.message; }
+  };
+  modal({ title: t('pwNew'), wide: true, center: true,
+    body: h('div', {},
+      h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('name')), name), h('label', { class: 'field' }, h('span', {}, t('pwCategory')), cat)),
+      h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('pwSite')), url), h('label', { class: 'field' }, h('span', {}, t('pwUser')), user)),
+      h('label', { class: 'field' }, h('span', {}, t('pwPassword')), h('div', { class: 'row-flex' }, pw, eye), bar),
+      h('p', { class: 'help' }, t('pwNameHelp')), err),
+    actions: (close) => { [name, url, user, pw].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(close); }));
+      return [btn(t('generate'), { ic: 'sparkle', cls: 'ghost', onclick: async () => { try { pw.value = (await api('generate?length=20&symbols=1')).password; pw.type = 'text'; bar.dataset.s = strength(pw.value); } catch (e) { err.textContent = e.message; } } }),
+        h('span', { class: 'grow' }), btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: () => go(close) })]; } });
+}
+
+// Create, rename, recolor and delete categories. Renaming moves the passwords along.
+function manageCategories() {
+  const rows = pwCats().map((c) => ({ orig: c.name, name: c.name, icon: c.icon || 'tag', color: c.color || '#64748b' }));
+  const box = h('div', { class: 'cat-edit' });
+  const err = h('div', { class: 'err' });
+  const draw = () => box.replaceChildren(...rows.map((r, i) => {
+    const color = h('input', { type: 'color', value: r.color, 'aria-label': t('pwColor') }); color.addEventListener('input', () => { r.color = color.value; });
+    const name = h('input', { class: 'input', value: r.name, maxlength: 40, placeholder: t('pwCatName') }); name.addEventListener('input', () => { r.name = name.value; });
+    const ic = h('select', { class: 'input cat-ic-sel', 'aria-label': t('pwIcon') }, CAT_ICONS.map((k) => h('option', { value: k }, k))); ic.value = CAT_ICONS.includes(r.icon) ? r.icon : 'tag'; ic.addEventListener('change', () => { r.icon = ic.value; });
+    return h('div', { class: 'field-row cat-row' }, color, name, ic, iconBtn('x', t('del'), () => { rows.splice(i, 1); draw(); }));
+  }), btn(t('pwAddCat'), { ic: 'plus', cls: 'sm', onclick: () => { rows.push({ orig: '', name: '', icon: 'tag', color: '#64748b' }); draw(); } }));
+  draw();
+  modal({ title: t('pwCategories'), wide: true, center: true, body: h('div', {}, h('p', { class: 'help' }, t('pwCatHelp')), box, err),
+    actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: async () => {
+      const list = rows.map((r) => ({ name: r.name.trim(), icon: r.icon, color: r.color })).filter((r) => r.name);
+      const renames = {}; rows.forEach((r) => { if (r.orig && r.name.trim() && r.orig !== r.name.trim()) renames[r.orig] = r.name.trim(); });
+      try { await api('categories', 'POST', { list, renames }); close(); await refresh(); toast(t('saved')); } catch (e) { err.textContent = e.message; }
+    } })] });
 }
 
 // Workspace chooser shared by 'new project' and 'move project'.
@@ -1456,6 +1641,9 @@ async function editMeta(ctx, it) {
     drawFields();
   });
   const tags = h('input', { class: 'input', placeholder: t('tagsPh'), value: (d.tags || []).join(', ') });
+  const isPw = ctx.project === PW && !ctx.env;
+  const catSel = h('select', { class: 'input' }, [['', t('pwNoCat')], ...pwCats().map((c) => [c.name, c.name])].map(([v, l]) => h('option', { value: v }, l)));
+  catSel.value = d.category || '';
   const fav = h('input', { type: 'checkbox' }); fav.checked = !!d.favorite;
   const totp = h('input', { class: 'input mono', type: 'password', placeholder: t('totpPh'), value: d.totp || '', autocomplete: 'off' });
   const rot = h('input', { class: 'input', type: 'number', min: 0, max: 3650, placeholder: '0', value: d.rotate_days || 0 });
@@ -1464,13 +1652,14 @@ async function editMeta(ctx, it) {
   modal({ title: t('editDetails') + ' · ' + it.key, wide: true, center: true,
     body: h('div', {},
       h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, t('kindLabel')), kindSel), h('label', { class: 'field' }, h('span', {}, t('tags')), tags)),
+      isPw ? h('label', { class: 'field' }, h('span', {}, t('pwCategory')), catSel) : null,
       h('label', { class: 'chk-line' }, fav, h('span', {}, t('favorite'))),
       h('div', { class: 'sect' }, h('h4', {}, t('fields')), fieldBox),
       h('div', { class: 'form-grid2' }, h('label', { class: 'field' }, h('span', {}, 'TOTP'), totp), h('label', { class: 'field' }, h('span', {}, t('rotateDays')), rot)),
       h('label', { class: 'field' }, h('span', {}, t('expires')), exp), err),
     actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: async () => {
       try {
-        await api('meta', 'POST', { project: ctx.project, env: ctx.env, key: it.key, meta: { kind: kindSel.value, fields: fields.filter((f) => f.name.trim()), tags: tags.value.split(','), favorite: fav.checked, totp: totp.value.trim(), rotate_days: +rot.value || 0, expires_at: exp.value ? new Date(exp.value + 'T12:00:00Z').toISOString() : null } });
+        await api('meta', 'POST', { project: ctx.project, env: ctx.env, key: it.key, meta: { kind: kindSel.value, fields: fields.filter((f) => f.name.trim()), tags: tags.value.split(','), favorite: fav.checked, category: isPw ? catSel.value : undefined, totp: totp.value.trim(), rotate_days: +rot.value || 0, expires_at: exp.value ? new Date(exp.value + 'T12:00:00Z').toISOString() : null } });
         close(); await refresh(); toast(t('saved'));
       } catch (e) { err.textContent = e.message; }
     } })] });
@@ -1623,11 +1812,11 @@ async function openTrash() {
   const draw = async () => {
     const list = await api('trash');
     body.replaceChildren(h('p', { class: 'help' }, t('trashHelp')),
-      list.length ? [h('div', { class: 'list' }, list.map((x) => h('div', { class: 'svc' }, icon('trash'), h('span', { class: 'nm grow' }, [x.project, x.env, x.name].filter(Boolean).join(' / ') + ' · ' + x.kind), h('span', { class: 'faint' }, ago(x.deleted_at)),
-        btn(t('restore'), { cls: 'sm', onclick: async () => { try { await api('trash', 'POST', { action: 'restore', id: x.ID }); await refresh(); draw(); } catch (e) { toast(e.message, true); } } }),
-        iconBtn('x', t('trashPurge'), async () => { try { await api('trash', 'POST', { action: 'purge', id: x.ID }); draw(); } catch (e) { toast(e.message, true); } })))),
+      ...(list.length ? [h('div', { class: 'list' }, list.map((x) => h('div', { class: 'svc' }, icon('trash'), h('span', { class: 'nm grow' }, [x.project, x.env, x.name].filter(Boolean).join(' / ') + ' · ' + x.kind), h('span', { class: 'faint' }, ago(x.deleted_at)),
+        btn(t('restore'), { cls: 'sm', onclick: async () => { try { await api('trash', 'POST', { action: 'restore', id: x.id }); await refresh(); draw(); } catch (e) { toast(e.message, true); } } }),
+        iconBtn('x', t('trashPurge'), async () => { try { await api('trash', 'POST', { action: 'purge', id: x.id }); draw(); } catch (e) { toast(e.message, true); } })))),
         h('div', { style: 'margin-top:10px' }, btn(t('trashEmpty'), { cls: 'danger', onclick: async () => { if (await ask(t('confirmTitle'), t('trashEmptyAsk'), { ok: t('trashEmpty') })) { await api('trash', 'POST', { action: 'empty' }); draw(); } } }))]
-        : h('p', { class: 'help' }, t('trashNone')));
+        : [h('p', { class: 'help' }, t('trashNone'))]));
   };
   await draw();
 }

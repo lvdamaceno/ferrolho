@@ -388,7 +388,10 @@ type varInfo struct {
 	Tags      []string  `json:"tags,omitempty"`
 	TOTP      bool      `json:"totp,omitempty"`
 	Files     int       `json:"files,omitempty"`
-	Due       bool      `json:"due,omitempty"` // rotation overdue or expiring
+	Category  string    `json:"category,omitempty"`
+	User      string    `json:"user,omitempty"` // visible "user/e-mail" field of a login
+	URL       string    `json:"url,omitempty"`  // visible "URL/site" field of a login
+	Due       bool      `json:"due,omitempty"`  // rotation overdue or expiring
 }
 
 func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
@@ -396,7 +399,8 @@ func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
 	if s.RotateDays > 0 && now.Sub(s.UpdatedAt) >= time.Duration(s.RotateDays)*24*time.Hour {
 		due = true
 	}
-	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due}
+	user, link := loginHints(s)
+	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due, Category: s.Category, User: user, URL: link}
 }
 
 func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
@@ -1195,4 +1199,31 @@ func (s *Server) connectorPush(w http.ResponseWriter, r *http.Request, v *vault.
 		return nil
 	})
 	writeJSON(w, map[string]bool{"ok": true})
+}
+
+// loginHints picks the non-secret user and URL fields of an item so the password
+// cards can show them without revealing anything.
+func loginHints(s *vault.Secret) (user, link string) {
+	for _, f := range s.Fields {
+		if f.Secret || f.Value == "" {
+			continue
+		}
+		switch strings.ToLower(strings.TrimSpace(f.Name)) {
+		case "usuário", "usuario", "user", "username", "e-mail", "email", "login":
+			if user == "" {
+				user = f.Value
+			}
+		case "url", "site", "link", "website":
+			if link == "" {
+				link = f.Value
+			}
+		}
+	}
+	if len(user) > 200 {
+		user = user[:200]
+	}
+	if len(link) > 500 {
+		link = ""
+	}
+	return
 }

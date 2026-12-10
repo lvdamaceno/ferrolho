@@ -42,6 +42,7 @@ I built Ferrolho because I was tired of handing my data over to third-party syst
 - 🕘 **Version history** for every value, with restore.
 - 🔎 **Global search** with `⌘K` / `Ctrl+K`.
 - ☁️ **Hosting connectors (you choose which to enable):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. Import everything in one click, diff, pull and push variables.
+- 🗝 **App and site passwords:** a **Passwords** tab on the home screen, apart from projects, with cards grouped by category (Email, Social networks, Internal tools, Banks, plus your own), username and site visible, one-click copy and open site.
 - 🔑 **Item types:** login, card, identity, SSH key, license and secure note, with custom fields, **tags**, **favorites**, **attachments** and **2-step codes (TOTP)**.
 - 🩺 **Vault health:** weak, reused, old and expiring passwords; breach check (Have I Been Pwned) only when you ask; rotation reminders.
 - 📥 **Import from other managers:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass and KeePass.

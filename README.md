@@ -53,6 +53,7 @@ Criei o Ferrolho porque estava cansado de entregar meus dados para sistemas de t
 - 🕘 **Histórico de versões** de cada valor, com restaurar.
 - 🔎 **Busca global** com `⌘K` / `Ctrl+K`.
 - ☁️ **Conectores de hospedagem (você escolhe quais ativar):** Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Importar tudo com um clique, comparar (diff), trazer (pull) e enviar (push) variáveis.
+- 🗝 **Senhas de apps e sites:** aba **Senhas** na tela inicial, separada dos projetos, com cartões por categoria (E-mail, Redes sociais, Ferramentas internas, Bancos e as que você criar), usuário e site visíveis, copiar senha e abrir o site com um clique.
 - 🔑 **Tipos de item:** login, cartão, identidade, chave SSH, licença e nota segura, com campos próprios, **etiquetas**, **favoritos**, **anexos** e **código de 2 etapas (TOTP)**.
 - 🩺 **Saúde do cofre:** senhas fracas, repetidas, antigas e expirando; verificação de vazamentos (Have I Been Pwned) só quando você pedir; lembretes de troca.
 - 📥 **Importar de outros gerenciadores:** Bitwarden, 1Password, Chrome/Edge/Brave, LastPass e KeePass.

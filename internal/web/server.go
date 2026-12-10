@@ -585,9 +585,14 @@ func (s *Server) secretHandler(w http.ResponseWriter, r *http.Request, v *vault.
 }
 
 func (s *Server) envHandler(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{ Project, Env string }
+	var in struct{ Project, Env, Workspace string }
 	if readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	in.Workspace = strings.TrimSpace(in.Workspace)
+	if len([]rune(in.Workspace)) > 100 {
+		jsonErr(w, 400, "nome do workspace muito longo (máximo 100 caracteres)")
 		return
 	}
 	var err error
@@ -595,7 +600,11 @@ func (s *Server) envHandler(w http.ResponseWriter, r *http.Request, v *vault.Vau
 	case "POST":
 		err = v.Update(func(d *vault.Data) error {
 			if in.Env == "" {
-				_, e := d.EnsureProject(in.Project)
+				_, existed := d.Projects[in.Project]
+				p, e := d.EnsureProject(in.Project)
+				if e == nil && !existed && in.Workspace != "" {
+					p.Group = in.Workspace // only for a brand new project
+				}
 				return e
 			}
 			_, e := d.EnsureEnv(in.Project, in.Env)

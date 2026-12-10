@@ -348,3 +348,9 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
 .vtag.old{color:#b45309;border-color:color-mix(in srgb,#d97706 50%,var(--line));background:color-mix(in srgb,#d97706 12%,transparent)}
 .vault-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .vault-chip svg{opacity:.8}
+.pgroup-title{justify-content:flex-start}
+.pg-toggle{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 8px;margin:-4px -8px;border-radius:8px;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.pg-toggle:hover{background:var(--surface-2)}
+.pg-add{display:inline-grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:none;color:var(--faint);cursor:pointer;margin-left:2px}
+.pg-add:hover{background:var(--surface-2);color:var(--text)}
+.pgroup.collapsed{margin-bottom:10px}.pgroup.collapsed .pgroup-title{margin-bottom:0}

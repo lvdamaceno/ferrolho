@@ -54,6 +54,7 @@ TXT
 (cd "$T/mac" && zip -qry "../../Ferrolho-macos.zip" Ferrolho.app ferrolho LEIA-ME.txt)
 
 echo "== Windows"
+scripts/winres.sh "$VERSION"
 for arch in amd64 arm64; do
   d="$T/win-$arch"; mkdir -p "$d/cli"
   CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath -ldflags "$LD" -o "$d/cli/ferrolho.exe" ./cmd/ferrolho

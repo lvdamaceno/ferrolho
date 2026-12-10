@@ -27,3 +27,7 @@ CLAUDE.md
 *.keyfile
 backups/
 dist/
+
+# gerados por scripts/winres.sh
+cmd/ferrolho/versioninfo.json
+cmd/ferrolho/*.syso

@@ -1,0 +1,57 @@
+name: windows-build
+
+# Build verificável do Windows a partir do código do repositório.
+# Gera os .exe (amd64 e arm64) como artefato. A assinatura pela SignPath
+# Foundation entra no passo marcado abaixo, depois que a candidatura for aprovada.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Testes
+        run: go test ./...
+      - name: Recursos de versão do Windows
+        run: scripts/winres.sh "${GITHUB_REF_NAME}"
+      - name: Build
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            d="out/win-$arch"; mkdir -p "$d/cli"
+            LD="-s -w -X main.version=${VERSION}"
+            CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath -ldflags "$LD" -o "$d/cli/ferrolho.exe" ./cmd/ferrolho
+            CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath -ldflags "$LD -H=windowsgui -X main.defaultApp=1" -o "$d/Ferrolho.exe" ./cmd/ferrolho
+          done
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: out/
+
+      # --- Assinatura (ativar após a aprovação da SignPath Foundation) ---
+      # 1. Instale o app da SignPath no GitHub e crie o projeto/política no SignPath.
+      # 2. Guarde o token em Settings > Secrets > SIGNPATH_API_TOKEN.
+      # 3. Preencha organization-id, project-slug e signing-policy-slug e descomente:
+      # - uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: "<ID_DA_ORGANIZACAO>"
+      #     project-slug: ferrolho
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: out-signed

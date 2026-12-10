@@ -401,6 +401,7 @@ func cmdUI(path string, args []string) error {
 	reauth := fs.Duration("reauth", 5*time.Minute, "pedir a senha de novo para ver valores após este tempo (0 desativa)")
 	_ = fs.Parse(args)
 	s := web.New(path, *idle)
+	s.Version = version
 	s.StaticDir = *static
 	s.Reauth = *reauth
 	ln, err := s.Listen(*port)
@@ -427,6 +428,7 @@ func cmdApp(path string) error {
 		return nil
 	}
 	s := web.New(path, 10*time.Minute)
+	s.Version = version
 	s.AppMode = true
 	ln, err := s.Listen(port)
 	if err != nil {

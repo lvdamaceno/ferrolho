@@ -33,9 +33,10 @@ import (
 var staticFS embed.FS
 
 type Server struct {
-	Path string // vault path
-	Idle time.Duration
-	KDF  vault.KDFParams
+	Path    string // vault path
+	Version string // app version, shown in the UI
+	Idle    time.Duration
+	KDF     vault.KDFParams
 	// StaticDir, when set, serves the UI from disk instead of the embedded copy
 	// (development: edit the files and just refresh the page).
 	StaticDir string
@@ -165,6 +166,7 @@ func (s *Server) handler() http.Handler {
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
 	mux.HandleFunc("/api/reauth", s.auth(s.reauth))
+	mux.HandleFunc("/api/update-check", s.auth(func(w http.ResponseWriter, r *http.Request, v *vault.Vault) { s.updateCheck(w, r) }))
 	mux.HandleFunc("/api/share/address", s.auth(s.shareAddress))
 	mux.HandleFunc("/api/share/send", s.auth(s.shareSend))
 	mux.HandleFunc("/api/share/receive", s.auth(s.shareReceive))
@@ -272,7 +274,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		kf, _ = vault.NeedsKeyFile(s.Path)
 	}
 	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "keyfile": kf,
-		"app": s.AppMode, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
+		"app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {

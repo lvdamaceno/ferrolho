@@ -342,3 +342,7 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
 .btn.sponsor svg{fill:currentColor}
 .sponsor-box{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid color-mix(in srgb,#db2777 30%,var(--line));border-radius:var(--radius);background:color-mix(in srgb,#db2777 6%,transparent);margin-top:6px}
 .sponsor-box .grow{flex:1;font-size:13.5px}
+.vtag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted,#6b7280);text-decoration:none;white-space:nowrap;cursor:pointer}
+.vtag:hover{border-color:var(--accent,#4f46e5);color:var(--text,inherit)}
+.vtag.ok{color:#0f8a4f;border-color:color-mix(in srgb,#0f8a4f 40%,var(--line));background:color-mix(in srgb,#0f8a4f 8%,transparent)}
+.vtag.old{color:#b45309;border-color:color-mix(in srgb,#d97706 50%,var(--line));background:color-mix(in srgb,#d97706 12%,transparent)}

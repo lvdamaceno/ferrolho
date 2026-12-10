@@ -18,16 +18,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0   # traz as tags para calcular a versão
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
       - name: Testes
         run: go test ./...
+      - name: Versão
+        run: echo "VERSION=$(git describe --tags --always)" >> "$GITHUB_ENV"
       - name: Recursos de versão do Windows
-        run: scripts/winres.sh "${GITHUB_REF_NAME}"
+        run: scripts/winres.sh "$VERSION"
       - name: Build
-        env:
-          VERSION: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           for arch in amd64 arm64; do

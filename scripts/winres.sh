@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 V="${1:-0.0.0}"; V="${V#v}"; BASE="${V%%-*}"
+[[ "$BASE" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || BASE=0.0.0   # ex.: "main" em execução manual
 IFS=. read -r MA MI PA <<<"$BASE"; MA=${MA:-0}; MI=${MI:-0}; PA=${PA:-0}
 cat > cmd/ferrolho/versioninfo.json <<JSON
 {

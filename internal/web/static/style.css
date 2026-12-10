@@ -354,3 +354,4 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
 .pg-add{display:inline-grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:none;color:var(--faint);cursor:pointer;margin-left:2px}
 .pg-add:hover{background:var(--surface-2);color:var(--text)}
 .pgroup.collapsed{margin-bottom:10px}.pgroup.collapsed .pgroup-title{margin-bottom:0}
+.ws-src{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 8px;border-radius:99px;color:#0f8a4f;background:color-mix(in srgb,#0f8a4f 10%,transparent);border:1px solid color-mix(in srgb,#0f8a4f 28%,var(--line))}

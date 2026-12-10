@@ -30,6 +30,9 @@ const I18N = {
     connectors: 'Conectores', connHelp: 'Escolha quais plataformas de hospedagem o Ferrolho pode acessar. Conectores desligados nunca fazem conexão. Cada um usa um token que fica só no seu cofre criptografado.', connOn: 'Ativado', connOff: 'Desativado', connConfig: 'Configurar', connReadOnly: 'só envia (a plataforma não devolve valores)', connAccounts: 'Contas / tokens', connAddAccount: 'Adicionar token', connLabelPh: 'Rótulo (ex.: Pessoal, Empresa)', connTokenPh: 'Token de acesso', connCreateToken: 'Criar token na plataforma', connServices: 'Serviços', connList: 'Listar serviços', connImportAll: 'Importar todos', connNoAccounts: 'Nenhum token ainda.', connNoServices: 'Nenhum serviço encontrado.', connLinkPick: 'Ligar a qual plataforma?', connLinked: 'Ligado a', connPushNote: 'O envio só adiciona e altera variáveis; nada é apagado no destino.', connRemoteOnly: 'Só no destino (não serão apagadas)', connNoCompare: 'Esta plataforma não devolve valores, então não dá para comparar. Serão enviadas todas as variáveis deste ambiente.', connImported: 'Importado', connNone: 'Nenhum conector ativo. Ative um em Conectores.',
     verTip: 'Clique para verificar se há uma versão nova (conecta ao GitHub)', verChecking: 'Verificando…', verOk: 'Atualizado', verOld: '⬆ Atualizar para', verOldTip: 'Há uma versão nova: clique para baixar', verUnknown: 'Não foi possível comparar as versões (build de desenvolvimento).', verFail: 'Não foi possível verificar.',
     contactTitle: 'Fale com a gente', contactHelp: 'Achou um erro, precisa de um conector novo ou tem uma sugestão? Escreva para este e-mail:', copyEmail: 'Copiar e-mail',
+    wsMenu: 'Opções do workspace', wsRename: 'Renomear workspace', wsRenameHelp: 'Se já existir um workspace com esse nome, os dois viram um só.', wsUngroup: 'Desfazer workspace (manter projetos)', wsDelete: 'Excluir workspace e projetos', moveProject: 'Mover para outro workspace', wsDone: 'Workspace atualizado.',
+    wsUngroupConfirm: 'Desfazer o workspace «{w}»? Os {n} projetos continuam no cofre, em «Sem workspace».', wsDeleteConfirm: 'Excluir o workspace «{w}» e os {n} projetos dentro dele, com todas as variáveis? Eles vão para a lixeira e podem ser restaurados por 30 dias.', wsDeleted: '{n} projetos enviados para a lixeira.',
+    wsFrom: 'Importado do {c}',
     wsLabel: 'Workspace', wsNew: '+ Novo workspace…', wsNewName: 'Nome do novo workspace (ex.: Empresa, Pessoal)', wsHelp: 'O workspace agrupa projetos (ex.: empresa, pessoal, um cliente). Escolha um existente, nenhum, ou crie um novo.', wsNameNeeded: 'Digite o nome do novo workspace.', projectExists: 'Já existe um projeto com esse nome.',
     wsCollapse: 'Recolher este workspace', wsExpand: 'Expandir este workspace', wsCollapseAll: 'Recolher todos', wsExpandAll: 'Expandir todos', wsAddProject: 'Novo projeto em «{w}»',
     menuTip: 'Menu: saúde, importar, backups, lixeira, entrega, configurações, travar e sair',
@@ -91,6 +94,9 @@ const I18N = {
     connectors: 'Connectors', connHelp: 'Choose which hosting platforms Ferrolho may access. Disabled connectors never connect. Each one uses a token stored only inside your encrypted vault.', connOn: 'Enabled', connOff: 'Disabled', connConfig: 'Configure', connReadOnly: 'send-only (the platform never returns values)', connAccounts: 'Accounts / tokens', connAddAccount: 'Add token', connLabelPh: 'Label (e.g. Personal, Company)', connTokenPh: 'Access token', connCreateToken: 'Create token on the platform', connServices: 'Services', connList: 'List services', connImportAll: 'Import all', connNoAccounts: 'No tokens yet.', connNoServices: 'No services found.', connLinkPick: 'Link to which platform?', connLinked: 'Linked to', connPushNote: 'Push only adds and updates variables; nothing is deleted at the destination.', connRemoteOnly: 'Only at the destination (will not be deleted)', connNoCompare: 'This platform never returns values, so we cannot compare. All variables of this environment will be sent.', connImported: 'Imported', connNone: 'No connector enabled. Enable one under Connectors.',
     verTip: 'Click to check for a newer version (connects to GitHub)', verChecking: 'Checking…', verOk: 'Up to date', verOld: '⬆ Update to', verOldTip: 'A new version is available: click to download', verUnknown: 'Could not compare versions (development build).', verFail: 'Could not check.',
     contactTitle: 'Get in touch', contactHelp: 'Found a bug, need a new connector or have a suggestion? Write to this email:', copyEmail: 'Copy email',
+    wsMenu: 'Workspace options', wsRename: 'Rename workspace', wsRenameHelp: 'If a workspace with this name already exists, the two become one.', wsUngroup: 'Dissolve workspace (keep projects)', wsDelete: 'Delete workspace and projects', moveProject: 'Move to another workspace', wsDone: 'Workspace updated.',
+    wsUngroupConfirm: 'Dissolve workspace "{w}"? Its {n} projects stay in the vault, under "No workspace".', wsDeleteConfirm: 'Delete workspace "{w}" and the {n} projects inside it, with all their variables? They go to the trash and can be restored for 30 days.', wsDeleted: '{n} projects moved to the trash.',
+    wsFrom: 'Imported from {c}',
     wsLabel: 'Workspace', wsNew: '+ New workspace…', wsNewName: 'New workspace name (e.g. Company, Personal)', wsHelp: 'A workspace groups projects (e.g. company, personal, a client). Pick an existing one, none, or create a new one.', wsNameNeeded: 'Type the new workspace name.', projectExists: 'A project with this name already exists.',
     wsCollapse: 'Collapse this workspace', wsExpand: 'Expand this workspace', wsCollapseAll: 'Collapse all', wsExpandAll: 'Expand all', wsAddProject: 'New project in "{w}"',
     menuTip: 'Menu: health, import, backups, trash, handover, settings, lock and quit',
@@ -581,6 +587,9 @@ function homeView() {
   if (!S.collapsed) { try { S.collapsed = new Set(JSON.parse(localStorage.getItem('fl-collapsed') || '[]')); } catch (_) { S.collapsed = new Set(); } }
   const col = S.collapsed, isCol = (g) => !q && col.has(g);
   const saveCol = () => { try { localStorage.setItem('fl-collapsed', JSON.stringify([...col])); } catch (_) { /* ignore */ } renderContent(); };
+  // Connectors the projects of a group were imported from / are linked to (e.g. Render).
+  const connName = (id) => (id === 'render' ? 'Render' : ((typeof CONNS !== 'undefined' && CONNS.find((c) => c.id === id)) || { name: id.charAt(0).toUpperCase() + id.slice(1) }).name);
+  const connsOf = (list) => [...new Set(list.flatMap((p) => p.envs.map((e) => (e.render_service_id ? 'render' : e.link ? e.link.connector : '')).filter(Boolean)))].map(connName).sort();
   const allCol = order.length > 0 && order.every((g) => col.has(g));
   const card = (p) => {
     const nVars = p.envs.reduce((n, e) => n + e.vars.length, 0);
@@ -596,7 +605,9 @@ function homeView() {
     h('h3', { class: 'pgroup-title' },
       h('button', { class: 'pg-toggle', 'aria-expanded': String(!isCol(g)), title: t(isCol(g) ? 'wsExpand' : 'wsCollapse'), onclick: () => { col.has(g) ? col.delete(g) : col.add(g); saveCol(); } },
         icon(isCol(g) ? 'chevronRight' : 'chevronDown', 15), g ? icon('building', 15) : icon('folder', 15), g || t('noWorkspace'), h('span', { class: 'n' }, groups.get(g).length)),
-      h('button', { class: 'pg-add', title: t('wsAddProject', { w: g || t('noWorkspace') }), 'aria-label': t('wsAddProject', { w: g || t('noWorkspace') }), onclick: () => newProject(g) }, icon('plus', 14))),
+      ...connsOf(groups.get(g)).map((c) => h('span', { class: 'ws-src', title: t('wsFrom', { c }) }, icon('cloud', 12), c)),
+      h('button', { class: 'pg-add', title: t('wsAddProject', { w: g || t('noWorkspace') }), 'aria-label': t('wsAddProject', { w: g || t('noWorkspace') }), onclick: () => newProject(g) }, icon('plus', 14)),
+      g ? wsMenuBtn(g, groups.get(g).length) : null),
     isCol(g) ? null : h('div', { class: 'cards' }, groups.get(g).map(card))));
   return h('div', { class: 'page home' },
     h('div', { class: 'page-head' },
@@ -647,6 +658,7 @@ function listView({ ctx, title, items, kind, env }) {
     isVar ? { icon: 'cloud', label: t('link'), onclick: () => pickConnector(ctx.project, ctx.env) } : null,
     isVar ? { icon: 'download', label: t('importEnv'), onclick: () => importEnv(ctx.project, ctx.env) } : null,
     isVar ? { icon: 'upload', label: t('exportEnv'), onclick: () => exportEnv(ctx.project, ctx.env) } : null,
+    { icon: 'folder', label: t('moveProject'), onclick: () => moveProject(ctx.project) },
     { icon: 'trash', label: t('del') + ' ' + (isVar ? ctx.env : ctx.project), danger: true,
       onclick: async () => {
         try {
@@ -807,26 +819,83 @@ async function editItem(ctx, kind, key) {
   });
 }
 
-function newProject(defGroup) {
+// Workspace chooser shared by 'new project' and 'move project'.
+function wsPicker(pre) {
   const known = [...new Set(S.tree.map((p) => p.group || '').filter(Boolean))].sort((x, y) => x.localeCompare(y));
-  const pre = typeof defGroup === 'string' && known.includes(defGroup) ? defGroup : '';
-  const n = h('input', { class: 'input', placeholder: t('projectName') });
-  const ws = h('select', { class: 'input' }, [['', t('noWorkspace')], ...known.map((g) => [g, g]), ['__new', t('wsNew')]].map(([v, l]) => h('option', { value: v }, l)));
-  ws.value = pre;
+  const sel = h('select', { class: 'input' }, [['', t('noWorkspace')], ...known.map((g) => [g, g]), ['__new', t('wsNew')]].map(([v, l]) => h('option', { value: v }, l)));
+  sel.value = known.includes(pre) ? pre : '';
   const wn = h('input', { class: 'input', placeholder: t('wsNewName'), style: 'margin-top:8px;display:none' });
-  ws.addEventListener('change', () => { const nw = ws.value === '__new'; wn.style.display = nw ? '' : 'none'; if (nw) wn.focus(); });
+  sel.addEventListener('change', () => { const nw = sel.value === '__new'; wn.style.display = nw ? '' : 'none'; if (nw) wn.focus(); });
+  const node = h('label', { class: 'field' }, h('span', {}, t('wsLabel')), sel, wn, h('div', { class: 'help' }, t('wsHelp')));
+  // value() returns the chosen workspace, or null (and focuses the field) when a new name is missing.
+  const value = () => { if (sel.value !== '__new') return sel.value; const w = wn.value.trim(); if (!w) { wn.focus(); return null; } return w; };
+  return { node, value, inputs: [wn] };
+}
+
+function newProject(defGroup) {
+  const n = h('input', { class: 'input', placeholder: t('projectName') });
+  const wp = wsPicker(typeof defGroup === 'string' ? defGroup : '');
   const err = h('div', { class: 'err' });
   const go = async (close) => {
     err.textContent = '';
     const nm = n.value.trim();
-    const w = ws.value === '__new' ? wn.value.trim() : ws.value;
-    if (ws.value === '__new' && !w) { err.textContent = t('wsNameNeeded'); wn.focus(); return; }
+    const w = wp.value();
+    if (w === null) { err.textContent = t('wsNameNeeded'); return; }
     if (S.tree.some((p) => p.name === nm)) { err.textContent = t('projectExists'); return; }
     try { await api('env', 'POST', { project: nm, env: '', workspace: w }); S.open.add(nm); S.sel = { project: nm, secrets: true }; S.detail = null; close(); refresh(); } catch (e) { err.textContent = e.message; }
   };
-  modal({ title: t('newProject'), body: h('div', {}, h('label', { class: 'field' }, h('span', {}, t('projectName')), n),
-      h('label', { class: 'field' }, h('span', {}, t('wsLabel')), ws, wn, h('div', { class: 'help' }, t('wsHelp'))), err),
-    actions: (close) => { [n, wn].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(close); })); return [btn(t('cancel'), { onclick: close }), btn(t('create'), { cls: 'primary', onclick: () => go(close) })]; } });
+  modal({ title: t('newProject'), body: h('div', {}, h('label', { class: 'field' }, h('span', {}, t('projectName')), n), wp.node, err),
+    actions: (close) => { [n, ...wp.inputs].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(close); })); return [btn(t('cancel'), { onclick: close }), btn(t('create'), { cls: 'primary', onclick: () => go(close) })]; } });
+}
+
+// Move one project to another workspace (or none).
+function moveProject(project) {
+  const cur = (S.tree.find((p) => p.name === project) || {}).group || '';
+  const wp = wsPicker(cur);
+  const err = h('div', { class: 'err' });
+  modal({ title: t('moveProject') + ' · ' + project, body: h('div', {}, wp.node, err),
+    actions: (close) => [btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: async () => {
+      const w = wp.value();
+      if (w === null) { err.textContent = t('wsNameNeeded'); return; }
+      try { await api('project/move', 'POST', { project, workspace: w }); close(); await refresh(); toast(t('wsDone')); } catch (e) { err.textContent = e.message; }
+    } })] });
+}
+
+// Options of one workspace: rename, dissolve (keep projects) or delete (projects go to the trash).
+function wsMenuBtn(g, n) {
+  const b = h('button', { class: 'pg-add', title: t('wsMenu'), 'aria-label': t('wsMenu') }, icon('dots', 14));
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu(b, [
+      { icon: 'edit', label: t('wsRename'), onclick: () => renameWorkspace(g) },
+      { icon: 'folder', label: t('wsUngroup'), onclick: async () => {
+        if (!(await ask(t('confirmTitle'), t('wsUngroupConfirm', { w: g, n })))) return;
+        try { await api('workspace', 'POST', { action: 'ungroup', name: g }); dropCollapsed(g); await refresh(); toast(t('wsDone')); } catch (er) { toast(er.message, true); }
+      } },
+      { icon: 'trash', label: t('wsDelete'), danger: true, onclick: async () => {
+        if (!(await ask(t('confirmTitle'), t('wsDeleteConfirm', { w: g, n })))) return;
+        try { await api('workspace', 'POST', { action: 'delete', name: g }); dropCollapsed(g); S.sel = null; await refresh(); toast(t('wsDeleted', { n })); } catch (er) { toast(er.message, true); }
+      } },
+    ]);
+  });
+  return b;
+}
+function dropCollapsed(g) { if (S.collapsed && S.collapsed.delete(g)) { try { localStorage.setItem('fl-collapsed', JSON.stringify([...S.collapsed])); } catch (_) { /* ignore */ } } }
+
+function renameWorkspace(g) {
+  const n = h('input', { class: 'input', value: g });
+  const err = h('div', { class: 'err' });
+  const go = async (close) => {
+    const to = n.value.trim();
+    if (!to || to === g) { close(); return; }
+    try {
+      await api('workspace', 'POST', { action: 'rename', name: g, to });
+      if (S.collapsed && S.collapsed.has(g)) { dropCollapsed(g); S.collapsed.add(to); try { localStorage.setItem('fl-collapsed', JSON.stringify([...S.collapsed])); } catch (_) { /* ignore */ } }
+      close(); await refresh(); toast(t('wsDone'));
+    } catch (e) { err.textContent = e.message; }
+  };
+  modal({ title: t('wsRename') + ' · ' + g, body: h('div', {}, h('label', { class: 'field' }, h('span', {}, t('wsLabel')), n), h('div', { class: 'help' }, t('wsRenameHelp')), err),
+    actions: (close) => { n.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(close); }); setTimeout(() => { n.focus(); n.select(); }, 30); return [btn(t('cancel'), { onclick: close }), btn(t('save'), { cls: 'primary', onclick: () => go(close) })]; } });
 }
 
 function newEnv(project) {

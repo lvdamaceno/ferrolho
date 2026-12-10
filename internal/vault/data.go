@@ -67,10 +67,13 @@ type Link struct {
 }
 
 type Project struct {
-	Group   string             `json:"group,omitempty"` // parent folder in the UI, e.g. the Render workspace
-	Envs    map[string]*Env    `json:"envs"`
-	Secrets map[string]*Secret `json:"secrets"` // free-form: tokens, keys, notes, PEMs
-	Notes   string             `json:"notes,omitempty"`
+	Group string `json:"group,omitempty"` // parent folder in the UI, e.g. the Render workspace
+	// Ungrouped keeps a project out of any workspace even when one could be inferred
+	// from its Render links (see Workspace).
+	Ungrouped bool               `json:"ungrouped,omitempty"`
+	Envs      map[string]*Env    `json:"envs"`
+	Secrets   map[string]*Secret `json:"secrets"` // free-form: tokens, keys, notes, PEMs
+	Notes     string             `json:"notes,omitempty"`
 }
 
 type Env struct {

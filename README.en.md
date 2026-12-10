@@ -601,6 +601,7 @@ Copying the file and changing the password with `ferrolho passwd` also works, bu
 
 ## Organization and advanced security
 - **Item types:** when creating a secret pick *Login, Card, Identity, SSH key, License or Secure note*. Each type comes with ready-made fields (username, URL, expiry…), and you can add your own (hidden or not). **Details** opens the editor for type, tags, fields, TOTP, deadlines and attachments.
+- **Workspaces:** group projects (e.g. company, personal). When creating a project pick or create a workspace; the **⋯** menu of each workspace lets you **rename** (merging with one of the same name), **dissolve** (projects stay under *No workspace*) or **delete** it with its projects (they go to the trash for 30 days). On any project, *Move to another workspace*. Each group can be collapsed and expanded.
 - **Favorites and tags:** ⭐ marks favorites (listed first); tags help filtering (the filter also searches tags and type).
 - **2-step codes (TOTP):** paste the authenticator key (or the `otpauth://` link) in the item; the 6-digit code shows with a countdown. CLI: `ferrolho totp PROJECT NAME`.
 - **Attachments:** up to 5 files of 1 MiB per item (certificates, keys…), stored encrypted in the vault.

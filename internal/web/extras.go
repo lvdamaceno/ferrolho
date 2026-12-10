@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -31,6 +32,8 @@ func (s *Server) registerExtras(mux *http.ServeMux) {
 	mux.HandleFunc("/api/backups", s.auth(s.backups))
 	mux.HandleFunc("/api/security", s.auth(s.security))
 	mux.HandleFunc("/api/vaults/handover", s.auth(s.handover))
+	mux.HandleFunc("/api/workspace", s.auth(s.workspace))
+	mux.HandleFunc("/api/project/move", s.auth(s.moveProject))
 }
 
 // ---------- multiple vaults ----------
@@ -508,4 +511,43 @@ func (s *Server) handover(w http.ResponseWriter, r *http.Request, v *vault.Vault
 	}
 	name := strings.TrimSuffix(filepath.Base(v.Path()), ".db") + "-entrega.db"
 	writeJSON(w, map[string]string{"name": name, "data": base64.StdEncoding.EncodeToString(raw)})
+}
+
+// workspace renames, dissolves or deletes a workspace (a label shared by projects).
+func (s *Server) workspace(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ Action, Name, To string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	var n int
+	err := v.Update(func(d *vault.Data) error {
+		var e error
+		switch in.Action {
+		case "rename":
+			n, e = d.RenameWorkspace(in.Name, in.To)
+		case "ungroup":
+			n, e = d.UngroupWorkspace(in.Name)
+		case "delete":
+			n, e = d.DeleteWorkspace(in.Name)
+		default:
+			e = errors.New("ação inválida")
+		}
+		return e
+	})
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true, "projects": n})
+}
+
+// moveProject changes the workspace a project is shown under.
+func (s *Server) moveProject(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ Project, Workspace string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error { return d.MoveProject(in.Project, in.Workspace) }))
 }

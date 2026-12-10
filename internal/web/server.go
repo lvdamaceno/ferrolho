@@ -419,18 +419,7 @@ func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	_ = v.View(func(d *vault.Data) error {
 		for _, pn := range vault.SortedKeys(d.Projects) {
 			p := d.Projects[pn]
-			po := projOut{Name: pn, Group: p.Group, Envs: []envOut{}, Secrets: []varInfo{}}
-			if po.Group == "" { // data imported before groups existed: infer the workspace
-				ws := ""
-				for _, e := range p.Envs {
-					if e.RenderWorkspace == "" || (ws != "" && ws != e.RenderWorkspace) {
-						ws = ""
-						break
-					}
-					ws = e.RenderWorkspace
-				}
-				po.Group = ws
-			}
+			po := projOut{Name: pn, Group: p.Workspace(), Envs: []envOut{}, Secrets: []varInfo{}}
 			for _, en := range vault.SortedKeys(p.Envs) {
 				e := p.Envs[en]
 				eo := envOut{Name: en, RenderServiceID: e.RenderServiceID, RenderWorkspace: e.RenderWorkspace, RenderKeyLabel: e.RenderKeyLabel, Link: e.Link, Vars: []varInfo{}}

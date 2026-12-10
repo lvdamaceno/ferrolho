@@ -621,6 +621,7 @@ Copiar o arquivo e trocar a senha com `ferrolho passwd` também funciona, mas le
 
 ## Organização e segurança avançada
 - **Tipos de item:** ao criar um segredo escolha *Login, Cartão, Identidade, Chave SSH, Licença ou Nota segura*. Cada tipo vem com campos prontos (usuário, URL, validade…), e você pode criar campos próprios (ocultos ou não). **Detalhes** abre o editor de tipo, etiquetas, campos, TOTP, prazos e anexos.
+- **Workspaces:** agrupam projetos (ex.: empresa, pessoal). Ao criar um projeto escolha ou crie um workspace; no menu **⋯** de cada workspace você pode **renomear** (juntando com outro de mesmo nome), **desfazer** (os projetos ficam em *Sem workspace*) ou **excluir** com os projetos (eles vão para a lixeira por 30 dias). Em qualquer projeto, *Mover para outro workspace*. Dá para recolher e expandir cada grupo.
 - **Favoritos e etiquetas:** ⭐ marca favoritos (aparecem primeiro); etiquetas ajudam a filtrar (o filtro busca também por etiqueta e tipo).
 - **Código de 2 etapas (TOTP):** cole a chave do app autenticador (ou o link `otpauth://`) no item; o código de 6 dígitos aparece com contagem regressiva. CLI: `ferrolho totp PROJETO NOME`.
 - **Anexos:** até 5 arquivos de 1 MiB por item (certificados, chaves…), guardados criptografados no cofre.

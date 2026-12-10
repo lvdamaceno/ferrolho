@@ -89,7 +89,7 @@ page = f"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ferrolho — Guia / Guide</title>
 <meta name="description" content="Guia do Ferrolho: cofre local e open source para variáveis de ambiente e segredos.">
-<link rel="icon" href="icon.png"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6365f1"><meta name="apple-mobile-web-app-title" content="Ferrolho"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
 <header><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
 <button class="btn on" data-l="pt">Português</button><button class="btn" data-l="en">English</button>
 <a class="btn" href="https://github.com/sponsors/lvdamaceno">♥ Sponsor</a><button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
@@ -214,7 +214,7 @@ land = f"""<!DOCTYPE html>
 <title>Ferrolho — cofre local e open source para segredos</title>
 <meta name="description" content="Ferrolho: cofre local, criptografado e open source para variáveis de ambiente, chaves e senhas. Interface no navegador, linha de comando e conectores de hospedagem.">
 <meta property="og:title" content="Ferrolho"><meta property="og:description" content="Local, encrypted, open-source vault for environment variables, keys and secrets.">
-<link rel="icon" href="icon.png"><script>{THEME_JS}</script><style>{LCSS}</style></head>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6365f1"><meta name="apple-mobile-web-app-title" content="Ferrolho"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>{THEME_JS}</script><style>{LCSS}</style></head>
 <body data-l="pt"><div class="bg"></div>
 <nav class="top"><a class="brand" href="./"><img src="icon.png" alt="">Ferrolho</a><span class="sp"></span>
 <button class="pill" data-l-btn="pt">PT</button><button class="pill" data-l-btn="en">EN</button><button class="pill" data-theme-btn title="Light / Dark">◐</button>

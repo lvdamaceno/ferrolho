@@ -1,9 +1,9 @@
 # Code signing policy / Política de assinatura de código
 
-> **Status:** applying for a free certificate from the SignPath Foundation. Until it is approved, the Windows build is **not signed** (see the README for the first launch). This page will be updated when signing starts.
-> **Situação:** candidatura a um certificado gratuito da SignPath Foundation em andamento. Até ser aprovada, o build do Windows **não é assinado** (veja o README para a primeira abertura). Esta página será atualizada quando a assinatura começar.
+> **Status:** code signing is **planned but not yet requested**: no certificate has been applied for or issued, and the Windows and macOS builds are **not signed** (see the README for the first launch). This page documents the policy that will apply once signing starts, and will be updated then.
+> **Situação:** a assinatura de código está **planejada, mas ainda não foi solicitada**: nenhum certificado foi pedido ou emitido, e os builds do Windows e do macOS **não são assinados** (veja o README para a primeira abertura). Esta página documenta a política que valerá quando a assinatura começar e será atualizada nessa ocasião.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) *(applies once the application is approved / vale após a aprovação)*.
+Planned option: free code signing for open-source projects by [SignPath Foundation](https://signpath.org), not yet requested. / Opção prevista: assinatura gratuita para projetos open source pela [SignPath Foundation](https://signpath.org), ainda não solicitada.
 
 ## Team roles / Papéis da equipe
 - **Committers and reviewers / Autores e revisores:** [lvdamaceno](https://github.com/lvdamaceno)

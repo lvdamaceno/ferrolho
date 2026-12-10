@@ -423,9 +423,18 @@ func cmdUI(path string, args []string) error {
 func cmdApp(path string) error {
 	const port = 47821
 	url := fmt.Sprintf("http://127.0.0.1:%d", port)
-	if running(url) {
-		openBrowser(url)
-		return nil
+	if ver, ok := runningVersion(url); ok {
+		if ver == version {
+			openBrowser(url)
+			return nil
+		}
+		// An instance of another version is still running (e.g. right after an
+		// update, which also stops macOS from replacing the .app): ask it to quit
+		// and take over, instead of opening the old version.
+		if !replaceRunning(url) {
+			openBrowser(url)
+			return nil
+		}
 	}
 	s := web.New(path, 10*time.Minute)
 	s.Version = version
@@ -444,20 +453,48 @@ func cmdApp(path string) error {
 	return s.Serve(ctx, ln)
 }
 
-// running reports whether a Ferrolho server already answers at url.
-func running(url string) bool {
+// runningVersion reports whether a Ferrolho server already answers at url and
+// which version it is ("" for versions that do not report one).
+func runningVersion(url string) (string, bool) {
 	req, err := http.NewRequest("GET", url+"/api/state", nil)
 	if err != nil {
-		return false
+		return "", false
 	}
 	req.Header.Set("X-Ferrolho", "1")
 	resp, err := (&http.Client{Timeout: 1500 * time.Millisecond}).Do(req)
 	if err != nil {
-		return false
+		return "", false
 	}
 	defer resp.Body.Close()
 	var st map[string]any
-	return json.NewDecoder(resp.Body).Decode(&st) == nil && st["vault"] != nil
+	if json.NewDecoder(resp.Body).Decode(&st) != nil || st["vault"] == nil {
+		return "", false
+	}
+	v, _ := st["version"].(string)
+	return v, true
+}
+
+// replaceRunning asks the running instance to quit and waits for its port to
+// be freed. It reports whether the old instance is gone.
+func replaceRunning(url string) bool {
+	req, err := http.NewRequest("POST", url+"/api/quit", strings.NewReader("{}"))
+	if err != nil {
+		return false
+	}
+	req.Header.Set("X-Ferrolho", "1")
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := (&http.Client{Timeout: 2 * time.Second}).Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	for i := 0; i < 30; i++ {
+		time.Sleep(100 * time.Millisecond)
+		if _, ok := runningVersion(url); !ok {
+			return true
+		}
+	}
+	return false
 }
 
 func openBrowser(url string) {

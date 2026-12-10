@@ -113,7 +113,7 @@ page = f"""<!DOCTYPE html>
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6365f1"><meta name="apple-mobile-web-app-title" content="Ferrolho"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><script>{THEME_JS}</script><style>{CSS}</style></head><body>
 <header><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
 <button class="btn on" data-l="pt">Português</button><button class="btn" data-l="en">English</button>
-<a class="btn" href="https://github.com/sponsors/lvdamaceno">♥ Sponsor</a><button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho">GitHub</a></header>
+<a class="btn" href="https://github.com/sponsors/lvdamaceno">♥ Sponsor</a><button class="btn" data-theme-btn title="Light / Dark">◐</button><a class="btn" id="repo" href="https://github.com/lvdamaceno/ferrolho" target="_blank" rel="noopener noreferrer">GitHub</a></header>
 <div class="hero"><h1 id="t"></h1><p id="s"></p>
 <div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button></div></div>
 {panes}

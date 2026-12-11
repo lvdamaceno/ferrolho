@@ -217,6 +217,7 @@ func (s *Server) handler() http.Handler {
 	}))
 	mux.HandleFunc("/api/reauth", s.auth(s.reauth))
 	mux.HandleFunc("/api/update-check", s.auth(func(w http.ResponseWriter, r *http.Request, v *vault.Vault) { s.updateCheck(w, r) }))
+	mux.HandleFunc("/api/update-download", s.auth(func(w http.ResponseWriter, r *http.Request, v *vault.Vault) { s.updateDownload(w, r) }))
 	mux.HandleFunc("/api/share/address", s.auth(s.shareAddress))
 	mux.HandleFunc("/api/share/send", s.auth(s.shareSend))
 	mux.HandleFunc("/api/share/receive", s.auth(s.shareReceive))

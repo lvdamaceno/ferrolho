@@ -10,6 +10,9 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`.
 
+## Próxima versão
+- **Atualização com um clique**: quando há versão nova, clicar na etiqueta de versão baixa o pacote do seu sistema para a pasta Downloads, confere o SHA-256 com o `SHA256SUMS.txt` da release (descarta se não bater) e mostra o arquivo. Você instala; o app não se substitui sozinho.
+
 ## 0.6.0 (2026-12-11)
 - **Usar no celular** (opcional, desligado por padrão): *Menu → Usar no celular* liga o acesso pelo Wi-Fi de casa, só com HTTPS e certificado próprio, e pareia o celular por **QR**; sem programas de terceiros. Também por `ferrolho ui --lan`. Perfil restrito (sem exportar, backup, extensão ou configurações de segurança). Opcional: acesso pelo Tailscale. **Ainda não testado em celular real.**
 - **Instalável como app (PWA)** no celular: manifesto e ícones.

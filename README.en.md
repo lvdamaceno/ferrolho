@@ -23,7 +23,7 @@ The vault is stored **on your computer**. You can create, unlock and use it offl
 ## Contents
 - [Who it's for](#who-its-for) · [Features](#features) · [Install](#install) · [Getting started](#getting-started)
 - [Step-by-step CLI guide](#step-by-step-cli-guide)
-- [Interface guide (with pictures)](#interface-guide-with-pictures) · [Passwords, Wi-Fi and cards](#passwords-wi-fi-and-cards) · [Browser extension](#browser-extension) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
+- [Interface guide (with pictures)](#interface-guide-with-pictures) · [Passwords, Wi-Fi and cards](#passwords-wi-fi-and-cards) · [Browser extension](#browser-extension) · [Use it from your phone](#use-it-from-your-phone) · [CLI guide](#cli-guide) · [Render integration](#render-integration)
 - [Hosting connectors](#hosting-connectors) · [Send and receive secrets securely](#send-and-receive-secrets-securely) · [Organization and advanced security](#organization-and-advanced-security)
 - [Touch ID (macOS)](#touch-id-macos) · [Where data lives, backup & restore](#where-data-lives-backup--restore)
 - [Security](#security) · [Troubleshooting](#troubleshooting) · [Development](#development) · [License](#license)
@@ -265,6 +265,58 @@ The extension fills usernames and passwords on websites using the Ferrolho that 
 - Pairing uses a one-time code (5 tries, 2 minutes). The app keeps only a hash of the token, bound to the extension's identity, and you can remove paired extensions from the same menu.
 - A saved domain can also match its subdomains. Check the hostname before filling. The extension fills the main page over HTTPS and also supports HTTP on `localhost` and `127.0.0.1`.
 - Every use shows up in the audit log (never the values).
+
+## Use it from your phone
+
+The vault stays on your computer; the phone only opens the interface while Ferrolho is running and the computer is on. Nothing from the vault is stored on the phone. There are two ways, both off by default.
+
+### On the same Wi-Fi (no third-party software)
+
+```bash
+ferrolho ui --lan
+```
+
+Ferrolho also starts listening on the computer's private addresses (port 47822), **HTTPS only**, and prints the addresses, the certificate fingerprint and a **pairing code** in the terminal. On the phone:
+
+1. Open the printed address (`https://NAME.local:47822/lan.html`). The browser warns the certificate is not trusted: expected, continue only to download the certificate.
+2. Download `ferrolho.crt`. On **iPhone**: *Settings → Profile Downloaded → Install*, then *Settings → General → About → Certificate Trust Settings → enable* “Ferrolho (local network)”. On **Android**: *Settings → Security → Install certificate → CA certificate*. **Check** that the installed certificate's SHA-256 fingerprint equals the terminal's.
+3. Reload the page, type the **8-digit code** (valid 2 minutes, single use, 5 tries; Enter in the terminal makes another) and name the device.
+4. Sign in with your master password. In the browser, use *Add to Home Screen* to install it as an app (PWA).
+
+Paired devices: `ferrolho lan devices` and `ferrolho lan revoke ID` (effective immediately). When Ferrolho quits, the network listener ends.
+
+**How this protects you**
+- Before pairing, a device only reaches the pairing page and the certificate; every other route answers 403.
+- The certificate is generated on your computer (key in `~/.ferrolho/lan/key.pem`, mode 0600) and is valid **only** for this computer's name and IPs (name constraints). If the name or network changes, or after 1 year, it is regenerated and the phone must trust it again.
+- Once paired, a **restricted profile** applies: search, reveal with re-authentication, copy and edit. **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors, secure exchange and security settings.
+- The master password, attempt limit, idle lock and re-authentication to reveal values still apply. Cookies are `Secure` and `HttpOnly`.
+- Any device on the Wi-Fi can reach the pairing screen (not the contents). Use it only on networks you control, not on public Wi-Fi.
+- The double-click app does not enable this mode; use `ferrolho ui --lan`.
+
+### Away from home (Tailscale, optional)
+
+To reach it from outside your network without opening ports on the router. Ferrolho **does not** open ports on your network: it keeps listening on `127.0.0.1` only, and [Tailscale](https://tailscale.com) (free for personal use) bridges it over a private, encrypted network with HTTPS.
+
+**Set up (once)**
+1. Install Tailscale on the computer and on the phone and sign in with the **same account**. Turn on two-step verification at your login provider (Google, Apple…), because whoever gets into that account can reach your computer.
+2. In the [Tailscale admin console](https://login.tailscale.com/admin/dns), enable **MagicDNS** and **HTTPS Certificates** and note the computer's name (`NAME.tailnet.ts.net`, also shown by `tailscale status`).
+3. Start Ferrolho telling it which name to accept and, preferably, which account:
+   ```bash
+   FERROLHO_REMOTE_HOST=NAME.tailnet.ts.net FERROLHO_REMOTE_LOGIN=you@example.com ferrolho app
+   ```
+   (the app uses port 47821; with `ferrolho ui`, pass `--port 47821`).
+4. Publish it on your private network: `tailscale serve --bg 47821`.
+5. On the phone, open `https://NAME.tailnet.ts.net`, sign in with your master password and use **Add to Home Screen** in the browser to install it as an app (PWA). Nothing from the vault is stored on the phone.
+
+**Turn off:** `tailscale serve reset` (and start Ferrolho without the variables).
+
+**Security limits**
+- **Never use `tailscale funnel`:** it publishes to the open internet. Ferrolho refuses Funnel requests.
+- Without `FERROLHO_REMOTE_HOST` nothing changes: remote access is off and the `.ts.net` name is refused.
+- From the phone you get everyday use (search, reveal with re-authentication, copy, edit). **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors, secure exchange and security settings. Use the computer for those.
+- The master password, attempt limit, idle lock and re-authentication to reveal values still apply. The session cookie is sent as `Secure`.
+- A lost phone that is still signed in to Tailscale can reach the vault's login screen (not its contents). Remove it in the Tailscale console and change your password if in doubt.
+- The computer's Tailscale name appears in the HTTPS certificate, which is public (certificate transparency log). No data of yours.
 
 ## CLI guide
 

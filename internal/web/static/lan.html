@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Ferrolho · parear este aparelho</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main style="max-width:520px;margin:0 auto;padding:20px;line-height:1.5">
+  <h1>Ferrolho · Pair this device / Parear este aparelho</h1>
+
+  <h2>1. Certificate / Certificado</h2>
+  <p>PT: baixe e instale o certificado do seu computador, para o celular confiar nesta conexão. No iPhone: abra o arquivo baixado, vá em <b>Ajustes → Perfil baixado → Instalar</b> e depois em <b>Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado</b> e ative <b>Ferrolho (rede local)</b>. Confira que a impressão digital (SHA-256) do certificado é a mesma mostrada no terminal do computador.</p>
+  <p>EN: download and install your computer's certificate so the phone trusts this connection. On iPhone: open the downloaded file, go to <b>Settings → Profile Downloaded → Install</b>, then <b>Settings → General → About → Certificate Trust Settings</b> and enable <b>Ferrolho (local network)</b>. Check that the certificate's SHA-256 fingerprint matches the one shown in your computer's terminal.</p>
+  <p><a class="btn" href="/lan/cert.crt" download="ferrolho.crt">⬇ ferrolho.crt</a></p>
+
+  <h2>2. Code / Código</h2>
+  <p>PT: digite o código de 8 números mostrado no computador (vale 2 minutos, uso único).<br>EN: type the 8-digit code shown on your computer (valid for 2 minutes, single use).</p>
+  <p><input id="code" class="input" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="00000000"></p>
+  <p><input id="name" class="input" autocomplete="off" maxlength="60" placeholder="Nome do aparelho / Device name (ex.: iPhone)"></p>
+  <p><button id="go" class="btn primary" type="button">Parear / Pair</button></p>
+  <p id="msg" class="help" role="status"></p>
+</main>
+<script src="lan.js"></script>
+</body>
+</html>

@@ -28,6 +28,7 @@ O cofre fica **no seu computador**. Você pode criá-lo, desbloqueá-lo e usá-l
 - [Guia da interface (com imagens)](#guia-da-interface-com-imagens)
 - [Senhas, Wi-Fi e cartões](#senhas-wi-fi-e-cartões)
 - [Extensão do navegador](#extensão-do-navegador)
+- [Usar no celular](#usar-no-celular)
 - [Guia da linha de comando](#guia-da-linha-de-comando)
 - [Guia passo a passo do CLI](#guia-passo-a-passo-do-cli)
 - [Integração com o Render](#integração-com-o-render)
@@ -281,6 +282,58 @@ A extensão preenche usuário e senha nos sites usando o Ferrolho que está aber
 - O pareamento usa um código de uso único (5 tentativas, 2 minutos). O app guarda só o hash do token, preso à identidade da extensão, e você pode remover extensões pareadas no mesmo menu.
 - Um domínio salvo pode corresponder também aos seus subdomínios. Confira o endereço antes de preencher. A extensão preenche a página principal por HTTPS e também aceita HTTP em `localhost` e `127.0.0.1`.
 - Cada uso aparece na auditoria (sem mostrar valores).
+
+## Usar no celular
+
+O cofre continua no seu computador; o celular só abre a interface enquanto o Ferrolho estiver aberto e o computador ligado. Nada do cofre fica guardado no celular. Há dois caminhos, ambos desligados por padrão.
+
+### Na mesma rede Wi-Fi (sem programas de terceiros)
+
+```bash
+ferrolho ui --lan
+```
+
+O Ferrolho passa a escutar também nos endereços privados do computador (porta 47822), **só com HTTPS**, e mostra no terminal os endereços, a impressão digital do certificado e um **código de pareamento**. No celular:
+
+1. Abra o endereço mostrado (`https://NOME.local:47822/lan.html`). O navegador vai avisar que o certificado não é confiável: é esperado, continue só para baixar o certificado.
+2. Baixe `ferrolho.crt`. No **iPhone**: *Ajustes → Perfil baixado → Instalar*, e depois *Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado → ativar* “Ferrolho (rede local)”. No **Android**: *Configurações → Segurança → Instalar certificado → Certificado de CA*. **Confira** que a impressão digital SHA-256 do certificado instalado é igual à do terminal.
+3. Recarregue a página, digite o **código de 8 números** (vale 2 minutos, uso único, 5 tentativas; Enter no terminal gera outro) e dê um nome ao aparelho.
+4. Entre com a senha mestra. No navegador, use *Adicionar à Tela de Início* para instalar como app (PWA).
+
+Aparelhos pareados: `ferrolho lan devices` e `ferrolho lan revoke ID` (vale na hora). Ao encerrar o Ferrolho, a escuta na rede acaba.
+
+**Como isso protege você**
+- Antes de parear, um aparelho só alcança a página de pareamento e o certificado; qualquer outra rota responde 403.
+- O certificado é gerado no seu computador (chave em `~/.ferrolho/lan/key.pem`, permissão 0600) e vale **só** para o nome e os IPs deste computador (restrição de nomes). Se o nome ou a rede mudarem, ou em 1 ano, ele é refeito e o celular precisa confiar de novo.
+- Depois de pareado, vale um **perfil restrito**: buscar, revelar com reautenticação, copiar e editar. **Bloqueados:** exportar, backups, entrega do cofre, extensão, biometria, recuperação, conectores, troca segura e configurações de segurança.
+- A senha mestra, o limite de tentativas, o bloqueio por inatividade e a reautenticação para revelar valores continuam valendo. Os cookies saem como `Secure` e `HttpOnly`.
+- Qualquer aparelho do Wi-Fi alcança a tela de pareamento (não o conteúdo). Use só em redes que você controla, não em Wi-Fi público.
+- O app de duplo clique não liga este modo; use `ferrolho ui --lan`.
+
+### Fora de casa (Tailscale, opcional)
+
+Para acessar de fora da sua rede, sem abrir portas no roteador. O Ferrolho **não** abre portas na sua rede: ele continua escutando só em `127.0.0.1`, e o [Tailscale](https://tailscale.com) (gratuito para uso pessoal) faz a ponte por uma rede privada e cifrada, com HTTPS.
+
+**Configurar (uma vez)**
+1. Instale o Tailscale no computador e no celular e entre com a **mesma conta**. Ative a verificação em duas etapas no provedor de login (Google, Apple…), porque quem entrar nessa conta alcança o seu computador.
+2. No [painel do Tailscale](https://login.tailscale.com/admin/dns), ative **MagicDNS** e **HTTPS Certificates** e anote o nome do computador (`NOME.tailnet.ts.net`, também visível em `tailscale status`).
+3. Abra o Ferrolho dizendo qual nome aceitar e, de preferência, qual conta:
+   ```bash
+   FERROLHO_REMOTE_HOST=NOME.tailnet.ts.net FERROLHO_REMOTE_LOGIN=voce@exemplo.com ferrolho app
+   ```
+   (o app usa a porta 47821; com `ferrolho ui`, use `--port 47821`).
+4. Publique na sua rede privada: `tailscale serve --bg 47821`.
+5. No celular, abra `https://NOME.tailnet.ts.net`, entre com a senha mestra e, no navegador, use **Adicionar à Tela de Início** para instalar como app (PWA). Nada do cofre fica guardado no celular.
+
+**Desligar:** `tailscale serve reset` (e abra o Ferrolho sem as variáveis).
+
+**Limites de segurança**
+- **Nunca use `tailscale funnel`:** ele publica na internet aberta. O Ferrolho recusa requisições do Funnel.
+- Sem `FERROLHO_REMOTE_HOST`, nada muda: o acesso remoto vem desligado e o nome `.ts.net` é recusado.
+- Pelo celular você usa o dia a dia (buscar, revelar com reautenticação, copiar, editar). **Ficam bloqueados:** exportar, backups, entregar o cofre, extensão do navegador, biometria, recuperação, conectores, troca segura e configurações de segurança. Para isso, use o computador.
+- A senha mestra, o limite de tentativas, o bloqueio por inatividade e a reautenticação para revelar valores continuam valendo. O cookie de sessão sai como `Secure`.
+- Um celular perdido que continue logado no Tailscale alcança a tela de entrada do cofre (não o conteúdo). Remova-o no painel do Tailscale e troque a senha se suspeitar.
+- O nome do computador no Tailscale aparece no certificado HTTPS, que é público (registro de transparência de certificados). Nenhum dado seu.
 
 ## Guia da linha de comando
 

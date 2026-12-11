@@ -179,6 +179,8 @@ func run(args []string) error {
 		return cmdRecover(path)
 	case "recovery-combine":
 		return cmdRecoveryCombine(rest)
+	case "lan":
+		return cmdLAN(path, rest)
 	case "keyfile":
 		if len(rest) == 2 && rest[0] == "new" {
 			return cmdKeyFileNew(rest[1])
@@ -413,6 +415,65 @@ func cmdInit(path string) error {
 	return nil
 }
 
+func printLANHelp(i *web.LANInfo, code string) {
+	fmt.Println()
+	fmt.Println("MODO REDE LOCAL ATIVO. No celular (mesmo Wi-Fi), abra um destes endereços:")
+	for _, u := range i.URLs {
+		fmt.Println("  ", u)
+	}
+	fmt.Println("Impressão digital do certificado (SHA-256), confira no celular ao instalá-lo:")
+	fmt.Println("  ", i.Fingerprint)
+	fmt.Println("Certificado:", i.CertPath)
+	fmt.Printf("Código de pareamento (vale 2 min, 5 tentativas, uso único): %s\n", code)
+	fmt.Println("Pressione Enter para gerar outro código. Aparelhos pareados: ferrolho lan devices | ferrolho lan revoke ID")
+	fmt.Println()
+}
+
+func cmdLAN(path string, args []string) error {
+	dir := web.LANDir(path)
+	if len(args) == 0 {
+		return errors.New("uso: ferrolho lan devices | ferrolho lan revoke ID   (para ligar o modo: ferrolho ui --lan)")
+	}
+	switch args[0] {
+	case "devices":
+		d := web.LANDevices(dir)
+		if len(d) == 0 {
+			fmt.Println("Nenhum aparelho pareado.")
+		}
+		for _, x := range d {
+			fmt.Printf("%s  %-30s pareado em %s\n", x.ID, x.Name, x.Created.Local().Format("2006-01-02 15:04"))
+		}
+		return nil
+	case "revoke":
+		if len(args) != 2 {
+			return errors.New("uso: ferrolho lan revoke ID")
+		}
+		if err := web.LANRevoke(dir, args[1]); err != nil {
+			return err
+		}
+		fmt.Println("Aparelho removido; ele não passa mais da tela de pareamento.")
+		return nil
+	}
+	return errors.New("uso: ferrolho lan devices | ferrolho lan revoke ID")
+}
+
+// applyRemote liga o acesso remoto opcional (Tailscale). Desligado se host estiver vazio.
+func applyRemote(s *web.Server, host, login string) error {
+	host = strings.ToLower(strings.TrimSpace(host))
+	if host == "" {
+		return nil
+	}
+	if !web.ValidRemoteHost(host) {
+		return fmt.Errorf("--remote-host deve ser um nome do Tailscale (xxx.ts.net), recebi %q", host)
+	}
+	s.RemoteHost, s.RemoteLogin = host, strings.TrimSpace(login)
+	fmt.Fprintf(os.Stderr, "Acesso remoto ATIVO para %s (perfil restrito; sem exportar, backup, extensão, biometria e configurações de segurança).\n", host)
+	if s.RemoteLogin == "" {
+		fmt.Fprintln(os.Stderr, "dica: use --remote-login SUA-CONTA para aceitar só a sua conta do Tailscale.")
+	}
+	return nil
+}
+
 func cmdUI(path string, args []string) error {
 	fs := flag.NewFlagSet("ui", flag.ExitOnError)
 	port := fs.Int("port", 0, "porta (0 = aleatória)")
@@ -420,9 +481,23 @@ func cmdUI(path string, args []string) error {
 	static := fs.String("static-dir", "", "(desenvolvimento) servir a interface desta pasta; basta atualizar a página")
 	idle := fs.Duration("idle", 10*time.Minute, "travar após inatividade")
 	reauth := fs.Duration("reauth", 5*time.Minute, "pedir a senha de novo para ver valores após este tempo (0 desativa)")
+	remoteHost := fs.String("remote-host", os.Getenv("FERROLHO_REMOTE_HOST"), "(opcional) nome xxx.ts.net do Tailscale para acesso pelo celular, com perfil restrito; veja `tailscale serve`")
+	remoteLogin := fs.String("remote-login", os.Getenv("FERROLHO_REMOTE_LOGIN"), "(opcional) exige que o acesso remoto venha desta conta do Tailscale")
+	lan := fs.Bool("lan", false, "(opcional) libera o celular na mesma rede Wi-Fi, com HTTPS, pareamento e perfil restrito")
+	lanPort := fs.Int("lan-port", 47822, "porta do modo de rede local")
 	_ = fs.Parse(args)
 	s := web.New(path, *idle)
 	s.Version = version
+	if err := applyRemote(s, *remoteHost, *remoteLogin); err != nil {
+		return err
+	}
+	var lanInfo *web.LANInfo
+	if *lan {
+		var err error
+		if lanInfo, err = s.EnableLAN(web.LANDir(path), *lanPort); err != nil {
+			return err
+		}
+	}
 	s.StaticDir = *static
 	s.Reauth = *reauth
 	ln, err := s.Listen(*port)
@@ -430,7 +505,22 @@ func cmdUI(path string, args []string) error {
 		return err
 	}
 	url := "http://" + ln.Addr().String()
-	fmt.Println("Ferrolho rodando em", url, "(somente nesta máquina). Ctrl+C para encerrar.")
+	if lanInfo == nil {
+		fmt.Println("Ferrolho rodando em", url, "(somente nesta máquina). Ctrl+C para encerrar.")
+	} else {
+		fmt.Println("Ferrolho rodando em", url, "e na rede local (perfil restrito, só aparelhos pareados). Ctrl+C para encerrar.")
+		printLANHelp(lanInfo, s.NewLANCode())
+		if term.IsTerminal(int(os.Stdin.Fd())) {
+			go func() {
+				for {
+					if _, err := stdinReader.ReadString('\n'); err != nil {
+						return
+					}
+					fmt.Fprintf(os.Stderr, "Novo código de pareamento: %s (vale 2 min)\n", s.NewLANCode())
+				}
+			}()
+		}
+	}
 	if !*noOpen {
 		openBrowser(url)
 	}
@@ -462,6 +552,9 @@ func cmdApp(path string) error {
 	}
 	s := web.New(path, 10*time.Minute)
 	s.Version = version
+	if err := applyRemote(s, os.Getenv("FERROLHO_REMOTE_HOST"), os.Getenv("FERROLHO_REMOTE_LOGIN")); err != nil {
+		return err
+	}
 	s.AppMode = true
 	ln, err := s.Listen(port)
 	if err != nil {

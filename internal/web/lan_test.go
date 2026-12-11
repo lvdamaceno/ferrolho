@@ -1,0 +1,219 @@
+package web
+
+import (
+	"bytes"
+	"context"
+	"crypto/x509"
+	"encoding/json"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestLANCert(t *testing.T) {
+	dir := t.TempDir()
+	ips := []net.IP{net.ParseIP("192.168.1.20").To4()}
+	c, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaf, _ := x509.ParseCertificate(der)
+	if leaf.VerifyHostname("meu-mac.local") != nil || leaf.VerifyHostname("192.168.1.20") != nil || leaf.VerifyHostname("evil.example") == nil {
+		t.Fatal("o certificado deve cobrir só o nome e o IP informados")
+	}
+	if len(leaf.PermittedDNSDomains) != 1 || len(leaf.PermittedIPRanges) != 1 || !leaf.PermittedDNSDomainsCritical {
+		t.Fatalf("restrições de nome ausentes: %+v", leaf)
+	}
+	if st, err := os.Stat(filepath.Join(dir, "key.pem")); err != nil || st.Mode().Perm() != 0o600 {
+		t.Fatalf("a chave deve ter permissão 0600: %v %v", st, err)
+	}
+	// segunda chamada reaproveita
+	c2, _, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips)
+	if err != nil || !bytes.Equal(c.Certificate[0], c2.Certificate[0]) {
+		t.Fatal("deveria reaproveitar o certificado salvo")
+	}
+	// nome novo regenera
+	c3, _, _ := loadOrCreateLANCert(dir, []string{"outro.local"}, ips)
+	if bytes.Equal(c.Certificate[0], c3.Certificate[0]) {
+		t.Fatal("nome diferente deveria gerar outro certificado")
+	}
+	if !strings.Contains(fingerprint(der), ":") || len(fingerprint(der)) != 95 {
+		t.Fatalf("impressão digital: %q", fingerprint(der))
+	}
+}
+
+const lanHost = "meu-mac.local:47822"
+
+func lanSrv(t *testing.T) (*testSrv, string) {
+	t.Helper()
+	ts := newTestSrv(t)
+	dir := t.TempDir()
+	cert, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, []net.IP{net.ParseIP("192.168.1.20").To4()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts.s.lan = &lanState{dir: dir, port: 47822, cert: cert, der: der, fp: fingerprint(der),
+		hosts: map[string]bool{lanHost: true, "192.168.1.20:47822": true}}
+	return ts, dir
+}
+
+// lanReq simula uma requisição que chegou pelo listener da rede local.
+func (ts *testSrv) lanReq(method, path, host string, cookie *http.Cookie, body any) *httptest.ResponseRecorder {
+	b, _ := json.Marshal(body)
+	r := httptest.NewRequest(method, path, bytes.NewReader(b))
+	r = r.WithContext(context.WithValue(r.Context(), lanCtxKey{}, true))
+	r.Host = host
+	r.Header.Set("X-Ferrolho", "1")
+	if method == "POST" {
+		r.Header.Set("Origin", "https://"+host)
+	}
+	if cookie != nil {
+		r.AddCookie(cookie)
+	}
+	rr := httptest.NewRecorder()
+	ts.h.ServeHTTP(rr, r)
+	return rr
+}
+
+func pairDevice(t *testing.T, ts *testSrv) *http.Cookie {
+	t.Helper()
+	code := ts.s.NewLANCode()
+	rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code, "Name": "iPhone"})
+	if rr.Code != 200 {
+		t.Fatalf("pareamento: %d %s", rr.Code, rr.Body)
+	}
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == lanCookie {
+			if !strings.Contains(rr.Header().Get("Set-Cookie"), "Secure") || !c.HttpOnly {
+				t.Fatalf("cookie do aparelho deve ser Secure e HttpOnly: %q", rr.Header().Get("Set-Cookie"))
+			}
+			return c
+		}
+	}
+	t.Fatal("sem cookie do aparelho")
+	return nil
+}
+
+func TestLANGateBeforePairing(t *testing.T) {
+	ts, _ := lanSrv(t)
+	// Host errado, mesmo pelo listener da LAN
+	for _, h := range []string{"127.0.0.1:47821", "evil.example", "meu-mac.local", "meu-mac.local:1"} {
+		if rr := ts.lanReq("GET", "/lan.html", h, nil, nil); rr.Code != 403 {
+			t.Fatalf("Host %q deveria ser recusado, veio %d", h, rr.Code)
+		}
+	}
+	// raiz manda para o pareamento; a página, o script e o certificado abrem
+	if rr := ts.lanReq("GET", "/", lanHost, nil, nil); rr.Code != 302 || rr.Header().Get("Location") != "/lan.html" {
+		t.Fatalf("raiz: %d %v", rr.Code, rr.Header())
+	}
+	for _, p := range []string{"/lan.html", "/lan.js", "/lan/cert.crt"} {
+		if rr := ts.lanReq("GET", p, lanHost, nil, nil); rr.Code != 200 {
+			t.Fatalf("GET %s: %d", p, rr.Code)
+		}
+	}
+	if rr := ts.lanReq("GET", "/lan/cert.crt", lanHost, nil, nil); !bytes.Equal(rr.Body.Bytes(), ts.s.lan.der) {
+		t.Fatal("o certificado servido deve ser o do servidor")
+	}
+	// qualquer outra coisa, sem pareamento
+	for _, c := range [][2]string{{"GET", "/api/state"}, {"GET", "/app.js"}, {"POST", "/api/unlock"}, {"POST", "/api/setup"}, {"GET", "/ext/status"}, {"POST", "/api/export"}} {
+		if rr := ts.lanReq(c[0], c[1], lanHost, nil, map[string]any{"Password": "x"}); rr.Code != 403 {
+			t.Fatalf("%s %s sem parear deveria ser 403, veio %d", c[0], c[1], rr.Code)
+		}
+	}
+	// o listener local não aceita o nome da LAN
+	if rr := ts.req("GET", "/", lanHost, "", nil, nil, nil); rr.Code != 403 {
+		t.Fatalf("o nome da rede local no listener de loopback deve ser recusado, veio %d", rr.Code)
+	}
+}
+
+func TestLANPairingCode(t *testing.T) {
+	ts, _ := lanSrv(t)
+	// sem código gerado
+	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": "00000000"}); rr.Code != 403 {
+		t.Fatalf("sem código: %d", rr.Code)
+	}
+	code := ts.s.NewLANCode()
+	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": "99999999"}); rr.Code != 403 {
+		t.Fatalf("código errado: %d", rr.Code)
+	}
+	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code, "Name": "x"}); rr.Code != 200 {
+		t.Fatalf("código certo: %d", rr.Code)
+	}
+	// uso único
+	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code}); rr.Code != 403 {
+		t.Fatalf("reuso do código: %d", rr.Code)
+	}
+	// palpites demais matam o código, inclusive o certo
+	code = ts.s.NewLANCode()
+	for i := 0; i < lanMaxTries; i++ {
+		ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": "11111111"})
+	}
+	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code}); rr.Code != 403 {
+		t.Fatalf("depois de %d erros o código deve morrer: %d", lanMaxTries, rr.Code)
+	}
+	// o endpoint não existe no listener de loopback
+	ts.s.NewLANCode()
+	if rr, _ := ts.do("/api/lan/pair", "http://127.0.0.1:47821", "", nil, map[string]any{"Code": "1"}); rr.Code != 404 {
+		t.Fatalf("pareamento pelo loopback deve dar 404, veio %d", rr.Code)
+	}
+}
+
+func TestLANPairedProfileAndRevoke(t *testing.T) {
+	ts, dir := lanSrv(t)
+	ck := pairDevice(t, ts)
+
+	// pareado: a interface e a API do dia a dia abrem
+	for _, p := range []string{"/", "/app.js", "/manifest.webmanifest", "/api/state"} {
+		if rr := ts.lanReq("GET", p, lanHost, ck, nil); rr.Code != 200 {
+			t.Fatalf("pareado GET %s: %d", p, rr.Code)
+		}
+	}
+	// mas o perfil continua restrito
+	for _, p := range []string{"/api/export", "/api/backups", "/api/security", "/api/vaults/handover", "/ext/status", "/api/unlock-touchid", "/api/setup", "/api/connectors"} {
+		if rr := ts.lanReq("POST", p, lanHost, ck, map[string]any{}); rr.Code != 403 {
+			t.Fatalf("pareado %s deveria ser bloqueado, veio %d", p, rr.Code)
+		}
+	}
+	// cookie inventado não vale
+	if rr := ts.lanReq("GET", "/api/state", lanHost, &http.Cookie{Name: lanCookie, Value: strings.Repeat("a", 64)}, nil); rr.Code != 403 {
+		t.Fatalf("cookie falso: %d", rr.Code)
+	}
+	// a senha mestra continua exigida: sem cofre criado, o desbloqueio falha
+	if rr := ts.lanReq("POST", "/api/unlock", lanHost, ck, map[string]any{"Password": "qualquer-senha-longa"}); rr.Code == 200 {
+		t.Fatal("o desbloqueio não pode passar sem a senha certa")
+	}
+	// o arquivo só guarda o hash do token
+	b, _ := os.ReadFile(filepath.Join(dir, "devices.json"))
+	if strings.Contains(string(b), ck.Value) {
+		t.Fatal("o token não pode estar em texto puro no arquivo")
+	}
+	if st, _ := os.Stat(filepath.Join(dir, "devices.json")); st.Mode().Perm() != 0o600 {
+		t.Fatalf("devices.json deve ser 0600: %v", st.Mode())
+	}
+	devs := LANDevices(dir)
+	if len(devs) != 1 || devs[0].Name != "iPhone" || devs[0].Hash != "" {
+		t.Fatalf("lista: %+v", devs)
+	}
+	// revogar vale na hora, sem reiniciar
+	if err := LANRevoke(dir, devs[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if rr := ts.lanReq("GET", "/api/state", lanHost, ck, nil); rr.Code != 403 {
+		t.Fatalf("depois de revogar: %d", rr.Code)
+	}
+	if err := LANRevoke(dir, "nao-existe"); err == nil {
+		t.Fatal("revogar ID inexistente deveria falhar")
+	}
+}
+
+func TestLANOffByDefault(t *testing.T) {
+	ts := newTestSrv(t) // sem lan
+	// mesmo marcada como LAN, sem o modo ligado nada passa
+	if rr := ts.lanReq("GET", "/lan.html", lanHost, nil, nil); rr.Code != 403 {
+		t.Fatalf("sem modo LAN: %d", rr.Code)
+	}
+}

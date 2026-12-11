@@ -51,6 +51,13 @@ type Server struct {
 	nextTry  time.Time
 	host     string // expected Host header
 
+	// RemoteHost, quando definido (xxx.ts.net), também aceita esse nome no Host, com um
+	// perfil restrito (remote.go). RemoteLogin, se definido, exige essa conta do Tailscale.
+	RemoteHost  string
+	RemoteLogin string
+
+	lan *lanState // modo de rede local (lan.go); nil = desligado
+
 	// AppMode is set when run as a desktop app: the UI offers "Quit" and the
 	// server exits after a long time without any request.
 	AppMode bool
@@ -85,6 +92,9 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		MaxHeaderBytes:    16 << 10,
+	}
+	if s.lan != nil {
+		go s.runLAN(ctx)
 	}
 	go func() {
 		t := time.NewTicker(2 * time.Second)
@@ -144,13 +154,22 @@ func (s *Server) lock() {
 
 func (s *Server) handler() http.Handler {
 	mux := http.NewServeMux()
+	var files http.Handler
 	if s.StaticDir != "" {
-		mux.Handle("/", http.FileServer(http.Dir(s.StaticDir)))
+		files = http.FileServer(http.Dir(s.StaticDir))
 	} else {
 		sub, _ := fs.Sub(staticFS, "static")
-		mux.Handle("/", http.FileServer(http.FS(sub)))
+		files = http.FileServer(http.FS(sub))
 	}
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/manifest.webmanifest" { // o Go não conhece esta extensão
+			w.Header().Set("Content-Type", "application/manifest+json")
+		}
+		files.ServeHTTP(w, r)
+	}))
 
+	mux.HandleFunc("/lan/cert.crt", s.lanCert)
+	mux.HandleFunc("/api/lan/pair", s.lanPair)
 	mux.HandleFunc("/api/state", s.state)
 	mux.HandleFunc("/api/ext/code", s.auth(s.extCodeUI))
 	mux.HandleFunc("/api/ext/list", s.auth(s.extListUI))
@@ -221,14 +240,28 @@ func (s *Server) secure(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.lastHit.Store(time.Now().Unix())
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
-		// DNS-rebinding defence: only our exact loopback host is accepted.
-		if r.Host != s.host && r.Host != "localhost:"+strings.Split(s.host, ":")[1] {
+		// DNS-rebinding defence: only our exact loopback host (or the opt-in remote name) is accepted.
+		lan := isLANReq(r)
+		remote := lan || s.isRemote(r)
+		switch {
+		case lan:
+			if !s.lanGuard(w, r) {
+				return
+			}
+			w = &secureCookieWriter{ResponseWriter: w}
+		case remote:
+			if !s.remoteGuard(w, r) {
+				return
+			}
+			h.Set("Strict-Transport-Security", "max-age=31536000")
+			w = &secureCookieWriter{ResponseWriter: w}
+		case r.Host != s.host && r.Host != "localhost:"+strings.Split(s.host, ":")[1]:
 			http.Error(w, "host inválido", http.StatusForbidden)
 			return
 		}
@@ -236,7 +269,11 @@ func (s *Server) secure(next http.Handler) http.Handler {
 			o := r.Header.Get("Origin")
 			// Extensions call /ext/ from their own origin; the handlers check it and the token.
 			extOK := strings.HasPrefix(r.URL.Path, "/ext/") && isExtOrigin(o)
-			if o != "" && o != "http://"+r.Host && !extOK {
+			want := "http://" + r.Host
+			if remote {
+				want = "https://" + r.Host
+			}
+			if o != "" && o != want && !extOK {
 				http.Error(w, "origem inválida", http.StatusForbidden)
 				return
 			}

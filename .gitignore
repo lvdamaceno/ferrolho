@@ -32,3 +32,6 @@ dist/
 cmd/ferrolho/versioninfo.json
 cmd/ferrolho/*.syso
 __pycache__/
+
+# Anotações locais de sessão (não publicar)
+/HANDOFF.md

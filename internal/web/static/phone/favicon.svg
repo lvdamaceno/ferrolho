@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ferrolho">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+ <rect x="1" y="1" width="126" height="126" rx="29" fill="url(#bg)"/>
+ <path fill="#fff" d="M32 30 Q32 28 35 27 L46 23 Q48 22 48 25 V33 L56 30 V22 L64 19 L72 22 V30 L80 33 V25 Q80 22 83 24 L93 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 Q64 82 32 96 L40 55 L34 47 Q32 44 32 41 Z"/>
+ <path fill="#6d5ae8" opacity=".48" d="M92 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 L87 92 L80 51 L92 42Z"/>
+ <path fill="#312e81" d="M37 49 L64 40 L91 49 L88 54 L64 46 L40 54Z"/>
+ <path fill="#312e81" d="M64 57 A8 8 0 0 1 68.5 71.6 L71.5 83 Q72 85 70 85 H58 Q56 85 56.5 83 L59.5 71.6 A8 8 0 0 1 64 57Z"/>
+ <path fill="#312e81" d="M32 96 Q64 82 96 96 L107 106 Q64 89 21 106Z"/>
+ <path fill="#6d5ae8" d="M19 106 Q64 78 109 106 Q64 90 19 106Z"/>
+
+ <g transform="translate(102 102) scale(.8) translate(-97 -97)"><circle cx="97" cy="97" r="25" fill="#312e81" stroke="#fff" stroke-width="3"/>
+ <rect x="88.5" y="85" width="17" height="24" rx="3.6" fill="none" stroke="#fff" stroke-width="2.6"/>
+ <circle cx="97" cy="104" r="1.5" fill="#fff"/></g>
+</svg>

@@ -173,10 +173,19 @@ func (s *Server) handler() http.Handler {
 		if r.URL.Path == "/manifest.webmanifest" { // o Go não conhece esta extensão
 			w.Header().Set("Content-Type", "application/manifest+json")
 		}
+		// No celular (rede local) os ícones levam um selo de telefone, para distinguir do app do computador.
+		if isLANReq(r) && phoneIcons[r.URL.Path] {
+			r2 := r.Clone(r.Context())
+			r2.URL.Path = "/phone" + r.URL.Path
+			files.ServeHTTP(w, r2)
+			return
+		}
 		files.ServeHTTP(w, r)
 	}))
 
 	mux.HandleFunc("/lan/cert.crt", s.lanCert)
+	mux.HandleFunc("/lan/ferrolho.mobileconfig", s.lanProfile)
+	mux.HandleFunc("/lan/info", s.lanInfo)
 	mux.HandleFunc("/api/releases", s.auth(s.releasesAPI))
 	mux.HandleFunc("/api/releases/seen", s.auth(s.releasesSeenAPI))
 	mux.HandleFunc("/api/lan/pair", s.lanPair)
@@ -346,7 +355,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		kf, _ = vault.NeedsKeyFile(s.Path)
 	}
 	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "hello": winhello.Enabled(s.Path), "hello_ok": winhello.Supported(), "fido": fidoEnabled(s.Path), "keyfile": kf,
-		"app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
+		"restricted": isLANReq(r) || s.isRemote(r), "app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"net"
 	"net/http"
@@ -17,7 +18,7 @@ import (
 func TestLANCert(t *testing.T) {
 	dir := t.TempDir()
 	ips := []net.IP{net.ParseIP("192.168.1.20").To4()}
-	c, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips)
+	c, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,19 +26,32 @@ func TestLANCert(t *testing.T) {
 	if leaf.VerifyHostname("meu-mac.local") != nil || leaf.VerifyHostname("192.168.1.20") != nil || leaf.VerifyHostname("evil.example") == nil {
 		t.Fatal("o certificado deve cobrir só o nome e o IP informados")
 	}
-	if len(leaf.PermittedDNSDomains) != 1 || len(leaf.PermittedIPRanges) != 1 || !leaf.PermittedDNSDomainsCritical {
+	if len(leaf.PermittedDNSDomains) != 1 || len(leaf.PermittedIPRanges) != 3 || !leaf.PermittedDNSDomainsCritical {
 		t.Fatalf("restrições de nome ausentes: %+v", leaf)
 	}
 	if st, err := os.Stat(filepath.Join(dir, "key.pem")); err != nil || st.Mode().Perm() != 0o600 {
 		t.Fatalf("a chave deve ter permissão 0600: %v %v", st, err)
 	}
 	// segunda chamada reaproveita
-	c2, _, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips)
+	c2, _, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, ips, true)
 	if err != nil || !bytes.Equal(c.Certificate[0], c2.Certificate[0]) {
 		t.Fatal("deveria reaproveitar o certificado salvo")
 	}
+	// IP novo (outra rede) regenera: o certificado precisa cobrir o endereço mostrado
+	c4, _, _ := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, []net.IP{net.IPv4(192, 168, 50, 158)}, true)
+	if bytes.Equal(c.Certificate[0], c4.Certificate[0]) {
+		t.Fatal("IP novo deveria gerar um certificado novo")
+	}
+	// com aparelhos pareados o certificado é mantido, para ninguém ter que confiar de novo
+	c5, _, _ := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, []net.IP{net.IPv4(10, 9, 8, 7)}, false)
+	if !bytes.Equal(c4.Certificate[0], c5.Certificate[0]) {
+		t.Fatal("com aparelhos pareados o certificado não deve mudar por causa do IP")
+	}
+	if !sameIPs([]net.IP{net.IPv4(10, 0, 0, 1), net.IPv4(10, 0, 0, 2)}, []net.IP{net.IPv4(10, 0, 0, 2), net.IPv4(10, 0, 0, 1)}) || sameIPs([]net.IP{net.IPv4(10, 0, 0, 1)}, []net.IP{net.IPv4(10, 0, 0, 3)}) {
+		t.Fatal("sameIPs")
+	}
 	// nome novo regenera
-	c3, _, _ := loadOrCreateLANCert(dir, []string{"outro.local"}, ips)
+	c3, _, _ := loadOrCreateLANCert(dir, []string{"outro.local"}, ips, true)
 	if bytes.Equal(c.Certificate[0], c3.Certificate[0]) {
 		t.Fatal("nome diferente deveria gerar outro certificado")
 	}
@@ -52,7 +66,7 @@ func lanSrv(t *testing.T) (*testSrv, string) {
 	t.Helper()
 	ts := newTestSrv(t)
 	dir := t.TempDir()
-	cert, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, []net.IP{net.ParseIP("192.168.1.20").To4()})
+	cert, der, err := loadOrCreateLANCert(dir, []string{"meu-mac.local"}, []net.IP{net.ParseIP("192.168.1.20").To4()}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,9 +124,36 @@ func TestLANGateBeforePairing(t *testing.T) {
 	if rr := ts.lanReq("GET", "/", lanHost, nil, nil); rr.Code != 302 || rr.Header().Get("Location") != "/lan.html" {
 		t.Fatalf("raiz: %d %v", rr.Code, rr.Header())
 	}
-	for _, p := range []string{"/lan.html", "/lan.js", "/lan/cert.crt"} {
+	for _, p := range []string{"/lan.html", "/lan.js", "/lan.css", "/icon.png", "/favicon.svg", "/lan/cert.crt", "/lan/ferrolho.mobileconfig", "/lan/info"} {
 		if rr := ts.lanReq("GET", p, lanHost, nil, nil); rr.Code != 200 {
 			t.Fatalf("GET %s: %d", p, rr.Code)
+		}
+	}
+	// ícones e manifesto abrem sem parear (o iOS os busca sem cookie) e, na rede local, levam o selo de telefone
+	for _, p := range []string{"/apple-touch-icon.png", "/icon-512.png", "/manifest.webmanifest", "/favicon.ico"} {
+		if rr := ts.lanReq("GET", p, lanHost, nil, nil); rr.Code != 200 {
+			t.Fatalf("GET %s sem parear: %d", p, rr.Code)
+		}
+	}
+	phone, _ := staticFS.ReadFile("static/phone/icon-512.png")
+	desktop, _ := staticFS.ReadFile("static/icon-512.png")
+	if rr := ts.lanReq("GET", "/icon-512.png", lanHost, nil, nil); len(phone) == 0 || bytes.Equal(phone, desktop) || !bytes.Equal(rr.Body.Bytes(), phone) {
+		t.Fatal("pela rede local o ícone deve ser o do celular")
+	}
+	// perfil do iPhone: tipo certo, certificado embutido e sem a chave privada
+	rr := ts.lanReq("GET", "/lan/ferrolho.mobileconfig", lanHost, nil, nil)
+	pb := rr.Body.String()
+	if !strings.HasPrefix(rr.Header().Get("Content-Type"), "application/x-apple-aspen-config") || !strings.Contains(pb, "com.apple.security.root") ||
+		!strings.Contains(pb, base64.StdEncoding.EncodeToString(ts.s.lan.Load().der)) || strings.Contains(pb, "PRIVATE") {
+		t.Fatalf("perfil: %s", pb)
+	}
+	if rr := ts.lanReq("GET", "/lan/info", lanHost, nil, nil); !strings.Contains(rr.Body.String(), ts.s.lan.Load().fp) {
+		t.Fatalf("info: %s", rr.Body.String())
+	}
+	// o que não é da página de pareamento continua fechado
+	for _, p := range []string{"/app.js", "/style.css", "/api/state"} {
+		if rr := ts.lanReq("GET", p, lanHost, nil, nil); rr.Code != 403 {
+			t.Fatalf("GET %s sem parear deveria ser 403: %d", p, rr.Code)
 		}
 	}
 	if rr := ts.lanReq("GET", "/lan/cert.crt", lanHost, nil, nil); !bytes.Equal(rr.Body.Bytes(), ts.s.lan.Load().der) {

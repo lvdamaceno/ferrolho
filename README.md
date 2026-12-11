@@ -307,7 +307,7 @@ Aparelhos pareados: no app, ou `ferrolho lan devices` e `ferrolho lan revoke ID`
 **Como isso protege você**
 - Antes de parear, um aparelho só alcança a página de pareamento e o certificado; qualquer outra rota responde 403.
 - O certificado é gerado no seu computador (chave em `~/.ferrolho/lan/key.pem`, permissão 0600) e vale **só** para o nome e os IPs deste computador (restrição de nomes). Se o nome ou a rede mudarem, ou em 1 ano, ele é refeito e o celular precisa confiar de novo.
-- Depois de pareado, vale um **perfil restrito**: buscar, revelar com reautenticação, copiar e editar. **Bloqueados:** exportar, backups, entrega do cofre, extensão, biometria, recuperação, conectores, troca segura e configurações de segurança.
+- Depois de pareado, vale um **perfil restrito**: buscar, revelar com reautenticação, copiar e editar. **Bloqueados:** exportar, backups, entrega do cofre, extensão, biometria, recuperação, conectores e configurações de segurança. A troca segura funciona no celular.
 - A senha mestra, o limite de tentativas, o bloqueio por inatividade e a reautenticação para revelar valores continuam valendo. Os cookies saem como `Secure` e `HttpOnly`.
 - Qualquer aparelho do Wi-Fi alcança a tela de pareamento (não o conteúdo). Use só em redes que você controla, não em Wi-Fi público.
 - Se o nome `.local` não abrir (comum no Android), o QR também pode usar o endereço IP; escolha na tela.
@@ -332,10 +332,18 @@ Para acessar de fora da sua rede, sem abrir portas no roteador. O Ferrolho **nã
 **Limites de segurança**
 - **Nunca use `tailscale funnel`:** ele publica na internet aberta. O Ferrolho recusa requisições do Funnel.
 - Sem `FERROLHO_REMOTE_HOST`, nada muda: o acesso remoto vem desligado e o nome `.ts.net` é recusado.
-- Pelo celular você usa o dia a dia (buscar, revelar com reautenticação, copiar, editar). **Ficam bloqueados:** exportar, backups, entregar o cofre, extensão do navegador, biometria, recuperação, conectores, troca segura e configurações de segurança. Para isso, use o computador.
+- Pelo celular você usa o dia a dia (buscar, revelar com reautenticação, copiar, editar). **Ficam bloqueados:** exportar, backups, entregar o cofre, extensão do navegador, biometria, recuperação, conectores e configurações de segurança. A troca segura funciona no celular. Para isso, use o computador.
 - A senha mestra, o limite de tentativas, o bloqueio por inatividade e a reautenticação para revelar valores continuam valendo. O cookie de sessão sai como `Secure`.
 - Um celular perdido que continue logado no Tailscale alcança a tela de entrada do cofre (não o conteúdo). Remova-o no painel do Tailscale e troque a senha se suspeitar.
 - O nome do computador no Tailscale aparece no certificado HTTPS, que é público (registro de transparência de certificados). Nenhum dado seu.
+
+### Como fica no celular
+
+A interface se adapta à tela do telefone (barra de topo em duas linhas, listas compactas, detalhe em tela cheia, janelas e menus que sobem de baixo). Pelo acesso restrito, o app esconde o que fica bloqueado (importar, backups, conectores etc.). Ao usar *Adicionar à tela de início*, o ícone é o do Ferrolho com um selo discreto de telefone. O certificado e os aparelhos pareados ficam ao lado do cofre e continuam valendo ao atualizar o Ferrolho.
+
+### Novidades e atualização
+
+Na primeira abertura de cada versão o app mostra o resumo do que mudou, e *Menu → Histórico de versões* lista todas (as notas vêm do [`CHANGELOG.md`](CHANGELOG.md)). Quando a etiqueta de versão indica uma versão nova, clicar nela baixa o pacote do seu sistema para a pasta Downloads e confere o hash SHA-256 com o da release; a instalação continua sendo sua.
 
 ## Guia da linha de comando
 

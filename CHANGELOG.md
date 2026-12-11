@@ -11,6 +11,11 @@ novidades (primeira abertura de cada versão) e para o Histórico de versões; `
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`.
 
 ## Próxima versão
+- **Troca segura no celular**: liberada no acesso restrito (ela só cifra o que o celular manda ou grava um segredo recebido; não lê nada do cofre).
+- **Celular de verdade**: o app agora se adapta à tela do telefone (barra de topo em duas linhas com atalhos que rolam, listas em duas linhas, detalhe em tela cheia, janelas e menus que sobem de baixo, alvos de toque de 44 px, campos de 16 px que não dão zoom no iPhone). Pelo celular, o app esconde o que o acesso restrito bloqueia (importar, backups, conectores etc.).
+- **Ícone do celular**: ao adicionar à tela de início pelo acesso de rede local, o ícone é o mesmo do Ferrolho com um selo discreto de telefone. Corrigido: o iPhone não trazia o ícone porque o busca sem o cookie de pareamento.
+- **Usar no celular**: página do celular redesenhada (estilos próprios, claro/escuro, pt/en automático), com passo a passo só do sistema do aparelho; no iPhone um botão instala o certificado por perfil. Corrigido: `--lan-port` não valia quando o acesso era ligado pelo app.
+- **Usar no celular**: se o computador trocar de Wi-Fi ou o IP mudar, o acesso se refaz sozinho (portas e certificado) e a tela mostra o endereço novo; o certificado agora vale para qualquer rede privada, com os IPs atuais no nome.
 - **Usar no celular**: a tela mostra também um QR do endereço de acesso (para abrir a página no celular sem digitar) e o texto deixa claro que nada é instalado no celular.
 - **Atualização com um clique**: quando há versão nova, clicar na etiqueta de versão baixa o pacote do seu sistema para a pasta Downloads, confere o SHA-256 com o `SHA256SUMS.txt` da release (descarta se não bater) e mostra o arquivo. Você instala; o app não se substitui sozinho.
 

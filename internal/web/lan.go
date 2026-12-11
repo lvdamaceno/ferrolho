@@ -10,6 +10,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
@@ -120,7 +121,7 @@ func fingerprint(der []byte) string {
 
 // loadOrCreateLANCert reaproveita o certificado salvo se ainda cobrir os nomes e não estiver
 // perto de vencer; senão gera outro (o celular precisará confiar nele de novo).
-func loadOrCreateLANCert(dir string, names []string, ips []net.IP) (tls.Certificate, []byte, error) {
+func loadOrCreateLANCert(dir string, names []string, ips []net.IP, needIPs bool) (tls.Certificate, []byte, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return tls.Certificate{}, nil, err
 	}
@@ -131,6 +132,13 @@ func loadOrCreateLANCert(dir string, names []string, ips []net.IP) (tls.Certific
 			for _, n := range names {
 				if leaf.VerifyHostname(n) != nil {
 					ok = false
+				}
+			}
+			// Com aparelhos já pareados, trocar de IP não refaz o certificado: refazer faria cada celular
+			// confiar de novo. O endereço pelo nome (.local) segue valendo; só o endereço por IP fica sem cobertura.
+			for _, ip := range ips {
+				if needIPs && leaf.VerifyHostname(ip.String()) != nil {
+					ok = false // sem aparelhos pareados: o certificado cobre o IP atual
 				}
 			}
 			if ok {
@@ -160,9 +168,10 @@ func loadOrCreateLANCert(dir string, names []string, ips []net.IP) (tls.Certific
 		PermittedDNSDomainsCritical: true,
 		PermittedDNSDomains:         names,
 	}
-	for _, ip := range ips {
-		m := net.CIDRMask(32, 32)
-		tpl.PermittedIPRanges = append(tpl.PermittedIPRanges, &net.IPNet{IP: ip, Mask: m})
+	// Só endereços privados (RFC 1918), qualquer que seja a rede em que o computador estiver.
+	for _, cidr := range []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"} {
+		_, n, _ := net.ParseCIDR(cidr)
+		tpl.PermittedIPRanges = append(tpl.PermittedIPRanges, n)
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &key.PublicKey, key)
 	if err != nil {
@@ -191,7 +200,7 @@ func (s *Server) EnableLAN(dir string, port int) (*LANInfo, error) {
 		return nil, errors.New("porta inválida para o modo de rede local")
 	}
 	name := lanHostName()
-	cert, der, err := loadOrCreateLANCert(dir, []string{name}, ips)
+	cert, der, err := loadOrCreateLANCert(dir, []string{name}, ips, len(LANDevices(dir)) == 0)
 	if err != nil {
 		return nil, err
 	}
@@ -228,6 +237,10 @@ func (s *Server) startLAN(parent context.Context) error {
 	}
 	s.lanMu.Lock()
 	defer s.lanMu.Unlock()
+	return s.startLANLocked(parent, l)
+}
+
+func (s *Server) startLANLocked(parent context.Context, l *lanState) error {
 	if s.lanCancel != nil {
 		return nil // já está escutando
 	}
@@ -262,7 +275,60 @@ func (s *Server) startLAN(parent context.Context) error {
 		<-ctx.Done()
 		_ = srv.Shutdown(context.Background())
 	}()
+	go s.lanWatch(ctx, parent, l)
 	return nil
+}
+
+func sameIPs(a, b []net.IP) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	m := map[string]bool{}
+	for _, ip := range a {
+		m[ip.String()] = true
+	}
+	for _, ip := range b {
+		if !m[ip.String()] {
+			return false
+		}
+	}
+	return true
+}
+
+// lanWatch acompanha a rede: se o computador mudar de Wi-Fi ou o IP mudar, refaz as portas
+// (e o certificado, se preciso) para o endereço mostrado na tela continuar valendo.
+func (s *Server) lanWatch(ctx, parent context.Context, l *lanState) {
+	t := time.NewTicker(5 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			if now := privateIPv4s(); len(now) > 0 && !sameIPs(now, l.ips) {
+				s.lanRebind(parent)
+				return
+			}
+		}
+	}
+}
+
+func (s *Server) lanRebind(parent context.Context) {
+	s.lanMu.Lock()
+	defer s.lanMu.Unlock()
+	old := s.lan.Load()
+	if old == nil || s.lanCancel == nil {
+		return // foi desligado enquanto isso
+	}
+	s.lanCancel()
+	s.lanCancel = nil
+	if _, err := s.EnableLAN(old.dir, old.port); err != nil {
+		s.lan.Store(old)
+		return
+	}
+	if err := s.startLANLocked(parent, s.lan.Load()); err != nil {
+		s.lan.Store(nil)
+	}
 }
 
 // LANStart prepara (se preciso) e liga o modo de rede local em tempo de execução.
@@ -483,7 +549,10 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 	}
 	// Aparelho ainda não pareado: só a página de pareamento e o certificado.
 	switch {
-	case r.Method == http.MethodGet && (p == "/lan.html" || p == "/lan.js" || p == "/lan/cert.crt"),
+	case r.Method == http.MethodGet && (p == "/lan.html" || p == "/lan.js" || p == "/lan.css" || p == "/favicon.svg" || p == "/icon.png" ||
+		// o iOS busca o ícone e o manifesto sem o cookie de pareamento: são arquivos públicos
+		p == "/apple-touch-icon.png" || p == "/icon-512.png" || p == "/favicon.ico" || p == "/manifest.webmanifest" ||
+		p == "/lan/cert.crt" || p == "/lan/ferrolho.mobileconfig" || p == "/lan/info"),
 		r.Method == http.MethodPost && p == "/api/lan/pair":
 		return true
 	case r.Method == http.MethodGet && p == "/":
@@ -492,6 +561,58 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 	}
 	jsonErr(w, http.StatusForbidden, "aparelho não pareado")
 	return false
+}
+
+// phoneIcons são os ícones que, na rede local, têm a versão com selo de telefone (static/phone/).
+var phoneIcons = map[string]bool{"/icon.png": true, "/icon-512.png": true, "/apple-touch-icon.png": true, "/favicon.svg": true}
+
+// lanProfile é o perfil do iPhone com o certificado: um toque instala (ainda é preciso ligar a
+// confiança em Ajustes, regra do iOS). Os UUIDs saem da impressão digital, então são estáveis.
+func (s *Server) lanProfile(w http.ResponseWriter, r *http.Request) {
+	l := s.lan.Load()
+	if !isLANReq(r) || l == nil {
+		http.NotFound(w, r)
+		return
+	}
+	sum := sha256.Sum256(l.der)
+	uuid := func(off int) string {
+		b := sum[off : off+16]
+		return strings.ToUpper(fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]))
+	}
+	w.Header().Set("Content-Type", "application/x-apple-aspen-config")
+	w.Header().Set("Content-Disposition", `attachment; filename="ferrolho.mobileconfig"`)
+	fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>PayloadContent</key><array><dict>
+<key>PayloadCertificateFileName</key><string>ferrolho.cer</string>
+<key>PayloadContent</key><data>%s</data>
+<key>PayloadDescription</key><string>Certificado do Ferrolho neste computador (rede local)</string>
+<key>PayloadDisplayName</key><string>Ferrolho (rede local)</string>
+<key>PayloadIdentifier</key><string>app.ferrolho.lan.cert.%s</string>
+<key>PayloadType</key><string>com.apple.security.root</string>
+<key>PayloadUUID</key><string>%s</string>
+<key>PayloadVersion</key><integer>1</integer>
+</dict></array>
+<key>PayloadDescription</key><string>Permite abrir o Ferrolho deste computador pelo celular, na sua rede.</string>
+<key>PayloadDisplayName</key><string>Ferrolho (rede local)</string>
+<key>PayloadIdentifier</key><string>app.ferrolho.lan.%s</string>
+<key>PayloadRemovalDisallowed</key><false/>
+<key>PayloadType</key><string>Configuration</string>
+<key>PayloadUUID</key><string>%s</string>
+<key>PayloadVersion</key><integer>1</integer>
+</dict></plist>
+`, base64.StdEncoding.EncodeToString(l.der), uuid(0)[:8], uuid(0), uuid(16)[:8], uuid(16))
+}
+
+// lanInfo devolve a impressão digital para a verificação opcional na página do celular.
+func (s *Server) lanInfo(w http.ResponseWriter, r *http.Request) {
+	l := s.lan.Load()
+	if !isLANReq(r) || l == nil {
+		http.NotFound(w, r)
+		return
+	}
+	writeJSON(w, map[string]string{"fingerprint": l.fp})
 }
 
 func (s *Server) lanCert(w http.ResponseWriter, r *http.Request) {

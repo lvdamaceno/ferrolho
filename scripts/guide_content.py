@@ -71,6 +71,12 @@ C('ferrolho import-from bitwarden.json --project Importados\nferrolho import-fro
 P('Quando a mesma conta (site + usuário) já existe com **outra senha**, o Ferrolho pergunta se você quer atualizar, manter as duas ou pular. Ao atualizar, a senha antiga vai para o histórico do item.'),
 TIP('Depois de importar, apague o arquivo exportado: ele contém as senhas em texto puro.'),
 ]},
+{'id':'lan','title':'Usar no celular (rede local)','items':[
+P('Para abrir o cofre pelo navegador do celular, **sem instalar nada nele**, ligue o acesso pela rede local. Ele é opcional e fica **desligado por padrão**; só funciona com o celular no mesmo Wi-Fi e com o Ferrolho aberto no computador.'),
+C('ferrolho ui --lan                 # mostra os endereços, a impressão digital do certificado e um código de 8 números\nferrolho lan devices               # aparelhos pareados\nferrolho lan revoke ID             # remove um aparelho (vale na hora)'),
+P('No celular: abra o endereço mostrado, instale o certificado do seu computador (uma vez) e digite o código (ou escaneie o QR da tela **Usar no celular** do app). Os aparelhos pareados continuam pareados nas próximas versões.'),
+TIP('Pelo celular o acesso é **restrito**: não exporta, não faz backup nem entrega do cofre, não mexe em conectores, extensão ou configurações de segurança. A senha mestra continua sendo pedida. Opcional: `--remote-host NOME.ts.net` libera o acesso pelo Tailscale (veja o README).'),
+]},
 {'id':'trouble','title':'Problemas comuns','items':[
 T([['command not found: ferrolho','O programa não está no PATH. Rode pela pasta dele (`./ferrolho`) ou copie para uma pasta do PATH'],['senha incorreta','Digite com calma (não aparece na tela). Muitas tentativas seguidas ativam uma espera'],['pede arquivo-chave','O cofre exige o segundo fator: `ferrolho --keyfile ARQ comando`'],['cofre não encontrado','Rode `ferrolho init`, ou aponte o cofre certo com `--vault`'],['apaguei sem querer','`ferrolho trash list` e `ferrolho trash restore ID` (30 dias)']]),
 P('Para ver todos os comandos a qualquer momento: `ferrolho help`.'),
@@ -144,6 +150,12 @@ C('ferrolho import-from bitwarden.json --project Imported\nferrolho import-from 
 P('When the same account (site + user) already exists with a **different password**, Ferrolho asks whether to update, keep both or skip. Updating moves the old password to the item history.'),
 TIP('After importing, delete the exported file: it holds the passwords in plain text.'),
 ]},
+{'id':'lan','title':'Use it on your phone (local network)','items':[
+P('To open the vault in your phone browser, **with nothing to install on it**, turn on local-network access. It is optional and **off by default**; it only works with the phone on the same Wi-Fi and Ferrolho open on the computer.'),
+C('ferrolho ui --lan                 # shows the addresses, the certificate fingerprint and an 8-digit code\nferrolho lan devices               # paired devices\nferrolho lan revoke ID             # remove a device (effective immediately)'),
+P('On the phone: open the address shown, install your computer\'s certificate (once) and type the code (or scan the QR in the app\'s **Use on your phone** screen). Paired devices stay paired across versions.'),
+TIP('On the phone access is **restricted**: no export, no backups or vault hand-over, no connectors, extension or security settings. The master password is still asked. Optional: `--remote-host NAME.ts.net` enables access through Tailscale (see the README).'),
+]},
 {'id':'trouble','title':'Common problems','items':[
 T([['command not found: ferrolho','The program is not on your PATH. Run it from its folder (`./ferrolho`) or copy it to a PATH folder'],['wrong password','Type slowly (nothing shows on screen). Many attempts in a row trigger a wait'],['asks for a key file','The vault requires the second factor: `ferrolho --keyfile FILE command`'],['vault not found','Run `ferrolho init`, or point to the right vault with `--vault`'],['I deleted by mistake','`ferrolho trash list` then `ferrolho trash restore ID` (30 days)']]),
 P('To see every command at any time: `ferrolho help`.'),
@@ -203,6 +215,17 @@ P('**Parear (uma vez):** no Ferrolho, menu ≡ → **Extensão do navegador** �
 I('extension','Pareamento da extensão no app'),
 P('**Usar:** abra a página de login, clique no ícone e em **Preencher**. O botão **2FA** preenche o código de 2 etapas (ou o copia). Para **salvar um login novo**, digite no site, abra a extensão e clique em **Salvar login desta página**; se o mesmo usuário já existir com outra senha, ela pergunta antes de atualizar. O app precisa estar aberto e o cofre destravado.'),
 TIP('**Como ela protege você:** só conversa com o app em `127.0.0.1` (sem internet nem servidores); o pareamento usa código de uso único e o app guarda só o hash do token; a senha só é entregue se o endereço da aba for o mesmo salvo no item (sites parecidos são recusados, `http` só em `localhost`, nada em iframes); cada uso aparece na Auditoria. Você remove extensões pareadas no mesmo menu.'),
+]},
+{'id':'u-phone','title':'Usar no celular','items':[
+P('Abra o Ferrolho pelo **navegador do celular** (Safari ou Chrome), com o celular no mesmo Wi-Fi do computador. **Não há nada para instalar** no celular: o cofre continua no computador, que precisa ficar ligado com o Ferrolho aberto.'),
+P('**Ligar:** menu ≡ → **Usar no celular** → **Ligar acesso pelo celular** (pede a senha de novo). A tela mostra o endereço (com um QR para abri-lo sem digitar), a impressão digital do certificado e o botão **Gerar QR de pareamento**.'),
+P('**No celular, uma vez só:** escaneie o QR do endereço, instale o certificado (no iPhone o botão **Instalar certificado** baixa um perfil; depois ligue a confiança em *Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado*) e escaneie o **QR de pareamento** (ou digite o código). Dê um nome ao aparelho e entre com a senha mestra.'),
+P('**Depois:** use *Adicionar à tela de início* para ter o ícone do Ferrolho (com um selo de telefone) no celular. Aparelhos pareados e o certificado ficam guardados ao lado do cofre e valem nas próximas versões; remova um aparelho na mesma tela.'),
+TIP('Pelo celular o acesso é **restrito**: ele não exporta, não faz backup e não mexe em conectores, extensão ou segurança. Use só em Wi-Fi que você controla. Se você trocar de Wi-Fi, o acesso se refaz sozinho; o endereço pelo nome (`.local`) continua valendo, e o pelo IP pode precisar de um certificado novo se ainda não houver aparelhos pareados.'),
+]},
+{'id':'u-updates','title':'Novidades, histórico e atualização','items':[
+P('Na **primeira abertura de cada versão** o Ferrolho mostra um resumo do que mudou. O **Histórico de versões** (menu ≡) lista as mudanças de todas as versões, da mais recente para a mais antiga, com a data de lançamento.'),
+P('A etiqueta de versão na barra do topo (`v0.6.0`) verifica se há versão nova **só quando você clica** (é a única conexão que o app faz por conta própria, e só ao seu pedido). Se houver, ela vira **Atualizar para vX**: clicar baixa o pacote do seu sistema para a pasta Downloads, confere o hash SHA-256 com o da versão publicada e mostra o arquivo. A instalação é sua: o app não se substitui sozinho.'),
 ]},
 {'id':'u-conn','title':'Conectores de hospedagem e importação','items':[
 P('Em **Conectores** você escolhe quais plataformas o Ferrolho pode acessar: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io e GitHub Actions. Um conector **desligado nunca conecta**. Para ligar um, abra o card, crie o token na plataforma (o botão leva até lá) e cole no Ferrolho; o token fica **dentro do cofre**, criptografado.'),
@@ -300,6 +323,17 @@ P('**Pair (once):** in Ferrolho, menu ≡ → **Browser extension** → **Genera
 I('extension','Extension pairing in the app'),
 P('**Use:** open the login page, click the icon and **Fill**. The **2FA** button fills the 2-step code (or copies it). To **save a new login**, type it on the site, open the extension and click **Save the login on this page**; if the same username already exists with another password, it asks before updating. The app must be open and the vault unlocked.'),
 TIP('**How it protects you:** it only talks to the app on `127.0.0.1` (no internet, no servers); pairing uses a one-time code and the app keeps only a hash of the token; a password is only handed over if the tab address matches the one saved in the item (look-alikes are refused, `http` only on `localhost`, nothing in iframes); every use shows up in the Audit log. You remove paired extensions from the same menu.'),
+]},
+{'id':'u-phone','title':'Use it on your phone','items':[
+P('Open Ferrolho in the **phone browser** (Safari or Chrome), with the phone on the same Wi-Fi as the computer. **There is nothing to install** on the phone: the vault stays on the computer, which must stay on with Ferrolho open.'),
+P('**Turn on:** menu ≡ → **Use on your phone** → **Turn on phone access** (asks for your password again). The screen shows the address (with a QR to open it without typing), the certificate fingerprint and the **Generate pairing QR** button.'),
+P('**On the phone, once:** scan the address QR, install the certificate (on iPhone the **Install certificate** button downloads a profile; then turn trust on in *Settings → General → About → Certificate Trust Settings*) and scan the **pairing QR** (or type the code). Name the device and sign in with the master password.'),
+P('**Afterwards:** use *Add to Home Screen* to get the Ferrolho icon (with a phone badge) on the phone. Paired devices and the certificate are kept next to the vault and stay valid in later versions; remove a device on the same screen.'),
+TIP('On the phone access is **restricted**: no export, no backups, no connectors, extension or security. Use it only on Wi-Fi you control. If you change Wi-Fi, access rebuilds itself; the name address (`.local`) keeps working, and the IP one may need a new certificate if no devices are paired yet.'),
+]},
+{'id':'u-updates','title':'What\'s new, history and updating','items':[
+P('On the **first open of each version** Ferrolho shows a summary of what changed. **Version history** (menu ≡) lists the changes of every version, newest first, with the release date.'),
+P('The version tag in the top bar (`v0.6.0`) checks for a newer version **only when you click it** (it is the only connection the app makes on its own, and only on request). If there is one, it becomes **Update to vX**: clicking downloads the package for your system to the Downloads folder, checks its SHA-256 hash against the published one and shows the file. Installing is up to you: the app does not replace itself.'),
 ]},
 {'id':'u-conn','title':'Hosting connectors and importing','items':[
 P('In **Connectors** you choose which platforms Ferrolho may access: Render, Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudflare Pages, Fly.io and GitHub Actions. A **disabled connector never connects**. To enable one, open its card, create the token on the platform (the button takes you there) and paste it into Ferrolho; the token stays **inside the vault**, encrypted.'),

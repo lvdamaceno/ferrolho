@@ -5,6 +5,11 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
 ## Next version
+- **Secure swap on the phone**: allowed under the restricted access (it only encrypts what the phone sends or saves a received secret; it reads nothing from the vault).
+- **A real phone layout**: the app now adapts to the phone screen (two-line top bar with sideways-scrolling shortcuts, two-line lists, full-screen detail, dialogs and menus that slide up from the bottom, 44 px touch targets, 16 px fields that do not zoom on iPhone). On the phone the app hides what the restricted access blocks (import, backups, connectors, etc.).
+- **Phone icon**: when added to the home screen through local-network access, the icon is the usual Ferrolho one with a discreet phone badge. Fixed: iPhone did not get the icon because it fetches it without the pairing cookie.
+- **Use on your phone**: redesigned phone page (own styles, light/dark, automatic pt/en) with steps for the device's own system only; on iPhone a button installs the certificate through a profile. Fixed: `--lan-port` was ignored when access was turned on from the app.
+- **Use on your phone**: if the computer changes Wi-Fi or its IP changes, access rebuilds itself (ports and certificate) and the screen shows the new address; the certificate is now limited to private networks in general, with the current IPs listed.
 - **Use on your phone**: the screen also shows a QR of the access address (to open the page on the phone without typing) and the text makes clear nothing is installed on the phone.
 - **One-click update**: when a newer version exists, clicking the version tag downloads the package for your system to the Downloads folder, checks its SHA-256 against the release's `SHA256SUMS.txt` (discarded if it does not match) and shows the file. You install it; the app does not replace itself.
 

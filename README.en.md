@@ -290,7 +290,7 @@ Paired devices: in the app, or `ferrolho lan devices` and `ferrolho lan revoke I
 **How this protects you**
 - Before pairing, a device only reaches the pairing page and the certificate; every other route answers 403.
 - The certificate is generated on your computer (key in `~/.ferrolho/lan/key.pem`, mode 0600) and is valid **only** for this computer's name and IPs (name constraints). If the name or network changes, or after 1 year, it is regenerated and the phone must trust it again.
-- Once paired, a **restricted profile** applies: search, reveal with re-authentication, copy and edit. **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors, secure exchange and security settings.
+- Once paired, a **restricted profile** applies: search, reveal with re-authentication, copy and edit. **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors and security settings. Secure exchange works on the phone.
 - The master password, attempt limit, idle lock and re-authentication to reveal values still apply. Cookies are `Secure` and `HttpOnly`.
 - Any device on the Wi-Fi can reach the pairing screen (not the contents). Use it only on networks you control, not on public Wi-Fi.
 - If the `.local` name does not open (common on Android), the QR can also use the IP address; pick it on the screen.
@@ -315,10 +315,18 @@ To reach it from outside your network without opening ports on the router. Ferro
 **Security limits**
 - **Never use `tailscale funnel`:** it publishes to the open internet. Ferrolho refuses Funnel requests.
 - Without `FERROLHO_REMOTE_HOST` nothing changes: remote access is off and the `.ts.net` name is refused.
-- From the phone you get everyday use (search, reveal with re-authentication, copy, edit). **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors, secure exchange and security settings. Use the computer for those.
+- From the phone you get everyday use (search, reveal with re-authentication, copy, edit). **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors and security settings. Secure exchange works on the phone. Use the computer for those.
 - The master password, attempt limit, idle lock and re-authentication to reveal values still apply. The session cookie is sent as `Secure`.
 - A lost phone that is still signed in to Tailscale can reach the vault's login screen (not its contents). Remove it in the Tailscale console and change your password if in doubt.
 - The computer's Tailscale name appears in the HTTPS certificate, which is public (certificate transparency log). No data of yours.
+
+### How it looks on the phone
+
+The interface adapts to the phone screen (two-line top bar, compact lists, full-screen detail, dialogs and menus that slide up from the bottom). Under the restricted access the app hides what is blocked (import, backups, connectors, etc.). With *Add to Home Screen* the icon is the Ferrolho one with a discreet phone badge. The certificate and the paired devices are kept next to the vault and stay valid when you update Ferrolho.
+
+### What's new and updating
+
+On the first open of each version the app shows a summary of what changed, and *Menu → Version history* lists them all (the notes come from [`CHANGELOG.en.md`](CHANGELOG.en.md)). When the version tag says a newer version exists, clicking it downloads the package for your system to the Downloads folder and checks its SHA-256 hash against the release; installing is still up to you.
 
 ## CLI guide
 

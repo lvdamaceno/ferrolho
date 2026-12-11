@@ -79,10 +79,21 @@ func TestRemoteProfile(t *testing.T) {
 	}
 	// rotas fora do perfil restrito
 	for _, p := range []string{"/api/export", "/api/backups", "/api/vaults/handover", "/api/security", "/ext/status", "/ext/logins",
-		"/api/unlock-touchid", "/api/unlock-hello", "/api/unlock-recovery", "/api/fido/enable", "/api/share/send",
+		"/api/unlock-touchid", "/api/unlock-hello", "/api/unlock-recovery", "/api/fido/enable",
 		"/api/connectors", "/api/render/key", "/api/attachment", "/api/import-manager", "/api/quit", "/api/ext/code"} {
 		if rr := ts.req("POST", p, testRemote, "https://"+testRemote, nil, nil, map[string]any{}); rr.Code != 403 {
 			t.Errorf("%s deveria ser bloqueado no acesso remoto, veio %d", p, rr.Code)
+		}
+	}
+	// troca segura liberada (não lê nada do cofre); o que gera ou tira dados em massa continua bloqueado
+	for _, p := range []string{"/api/share/address", "/api/share/send", "/api/share/receive"} {
+		if !remoteAllowed(httptest.NewRequest("POST", p, nil)) {
+			t.Errorf("%s deveria estar liberado no perfil restrito", p)
+		}
+	}
+	for _, p := range []string{"/api/export", "/api/backups", "/api/vaults/handover", "/api/import-manager", "/api/connectors", "/api/security", "/api/share"} {
+		if remoteAllowed(httptest.NewRequest("POST", p, nil)) {
+			t.Errorf("%s deveria continuar bloqueado no perfil restrito", p)
 		}
 	}
 	// Origin: precisa ser https do mesmo nome

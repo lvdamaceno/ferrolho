@@ -2,28 +2,72 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>Ferrolho · parear este aparelho</title>
+<meta name="theme-color" content="#4f46e5">
+<title>Ferrolho · Parear</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="lan.css">
 </head>
 <body>
-<main style="max-width:520px;margin:0 auto;padding:20px;line-height:1.5">
-  <h1>Ferrolho · Pair this device / Parear este aparelho</h1>
+<header class="hero">
+  <img class="logo" src="icon.png" width="72" height="72" alt="">
+  <h1>Ferrolho</h1>
+  <p data-i="sub"></p>
+</header>
+<main>
+  <section class="card" id="s1">
+    <div class="head"><span class="num" id="n1">1</span><h2 data-i="s1t"></h2><span class="done-tag" id="tag1" hidden data-i="done"></span></div>
+    <div id="s1body">
+      <p class="lead" data-i="s1p"></p>
 
-  <h2>1. Certificate / Certificado</h2>
-  <p>PT: baixe e instale o certificado do seu computador, para o celular confiar nesta conexão. No iPhone: abra o arquivo baixado, vá em <b>Ajustes → Perfil baixado → Instalar</b> e depois em <b>Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado</b> e ative <b>Ferrolho (rede local)</b>. Confira que a impressão digital (SHA-256) do certificado é a mesma mostrada no terminal do computador.</p>
-  <p>EN: download and install your computer's certificate so the phone trusts this connection. On iPhone: open the downloaded file, go to <b>Settings → Profile Downloaded → Install</b>, then <b>Settings → General → About → Certificate Trust Settings</b> and enable <b>Ferrolho (local network)</b>. Check that the certificate's SHA-256 fingerprint matches the one shown in your computer's terminal.</p>
-  <p><a class="btn" href="/lan/cert.crt" download="ferrolho.crt">⬇ ferrolho.crt</a></p>
+      <div class="os" id="os-ios" hidden>
+        <a class="btn big" href="/lan/ferrolho.mobileconfig" data-i="iosBtn"></a>
+        <ol class="steps">
+          <li data-i="ios1"></li>
+          <li data-i="ios2"></li>
+          <li data-i="ios3"></li>
+        </ol>
+      </div>
+      <div class="os" id="os-android" hidden>
+        <a class="btn big" href="/lan/cert.crt" download="ferrolho.crt" data-i="andBtn"></a>
+        <ol class="steps">
+          <li data-i="and1"></li>
+          <li data-i="and2"></li>
+          <li data-i="and3"></li>
+        </ol>
+      </div>
+      <div class="os" id="os-other" hidden>
+        <a class="btn big" href="/lan/cert.crt" download="ferrolho.crt" data-i="otherBtn"></a>
+        <p class="help" data-i="other1"></p>
+      </div>
 
-  <h2>2. Code / Código</h2>
-  <p>PT: digite o código de 8 números mostrado no computador (vale 2 minutos, uso único).<br>EN: type the 8-digit code shown on your computer (valid for 2 minutes, single use).</p>
-  <p><input id="code" class="input" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="00000000"></p>
-  <p><input id="name" class="input" autocomplete="off" maxlength="60" placeholder="Nome do aparelho / Device name (ex.: iPhone)"></p>
-  <p><button id="go" class="btn primary" type="button">Parear / Pair</button></p>
-  <p id="msg" class="help" role="status"></p>
+      <button class="btn ghost" id="done1" type="button" data-i="doneBtn"></button>
+      <details class="verify">
+        <summary data-i="verSum"></summary>
+        <p class="help" data-i="verP"></p>
+        <code id="fp">…</code>
+      </details>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <div class="head"><span class="num">2</span><h2 data-i="s2t"></h2></div>
+    <p class="lead" data-i="s2p"></p>
+    <label class="field"><span data-i="codeL"></span>
+      <input id="code" class="input code" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="0000 0000">
+    </label>
+    <label class="field"><span data-i="nameL"></span>
+      <input id="name" class="input" autocomplete="off" maxlength="60">
+    </label>
+    <button id="go" class="btn big primary" type="button" data-i="go"></button>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="foot" data-i="foot"></p>
 </main>
 <script src="lan.js"></script>
 </body>

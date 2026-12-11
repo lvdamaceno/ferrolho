@@ -1,0 +1,49 @@
+/* Página de pareamento (celular). Sem estilos inline: a CSP só aceita arquivos próprios. */
+:root{color-scheme:light dark;--bg:#f5f6f8;--surface:#fff;--surface-2:#f0f2f5;--line:#e4e7ec;--text:#101828;--muted:#667085;
+  --accent:#4f46e5;--accent-hover:#4338ca;--accent-soft:#eef0ff;--on-accent:#fff;--ok:#12805c;--ok-soft:#e3f6ee;--danger:#d92d20;--danger-soft:#fdecea;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e13;--surface:#14171e;--surface-2:#1b1f28;--line:#242934;--text:#eceef3;--muted:#9aa3b2;
+  --accent:#7c83ff;--accent-hover:#9399ff;--accent-soft:#1d2040;--on-accent:#0c0e13;--ok:#4cc790;--ok-soft:#10261f;--danger:#ff7468;--danger-soft:#2c1517}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+.hero{text-align:center;padding:calc(36px + env(safe-area-inset-top)) 20px 28px;color:#fff;
+  background:linear-gradient(160deg,#4f46e5,#7c3aed 70%);border-radius:0 0 28px 28px}
+.hero .logo{border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);background:#fff}
+.hero h1{margin:12px 0 2px;font-size:30px;letter-spacing:-.02em}
+.hero p{margin:0 auto;max-width:30ch;opacity:.9;font-size:16px}
+main{max-width:520px;margin:-14px auto 0;padding:0 16px 32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.head h2{margin:0;font-size:20px;flex:1;letter-spacing:-.01em}
+.num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;flex:none}
+.num.ok{background:var(--ok)}
+.done-tag{font-size:13px;font-weight:600;color:var(--ok);background:var(--ok-soft);padding:3px 10px;border-radius:99px}
+.lead{margin:4px 0 16px;color:var(--muted)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--surface-2);color:var(--text);
+  font:inherit;font-weight:600;padding:12px 16px;border-radius:14px;cursor:pointer;margin-top:12px}
+.btn.big{padding:16px;font-size:18px}
+.btn.primary,.os .btn.big{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:active,.os .btn.big:active{background:var(--accent-hover)}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.6}
+.steps{margin:16px 0 4px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 12px 12px 52px;margin-top:8px;background:var(--surface-2);border-radius:14px;min-height:48px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:15px}
+.field{display:block;margin-top:14px}
+.field>span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.input{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--text)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.input.code{font:700 28px var(--mono);letter-spacing:.2em;text-align:center}
+.help{color:var(--muted);font-size:15px}
+.verify{margin-top:16px;color:var(--muted);font-size:15px}
+.verify summary{cursor:pointer;padding:4px 0}
+.verify code{display:block;font:13px var(--mono);word-break:break-all;background:var(--surface-2);padding:10px;border-radius:10px;color:var(--text)}
+.msg{min-height:24px;margin:12px 0 0;font-weight:600}
+.msg.err{color:var(--danger);background:var(--danger-soft);padding:10px 12px;border-radius:12px}
+.msg.ok{color:var(--ok)}
+.foot{text-align:center;color:var(--muted);font-size:14px;margin:20px 8px 0}

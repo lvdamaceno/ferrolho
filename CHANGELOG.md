@@ -11,6 +11,7 @@ novidades (primeira abertura de cada versão) e para o Histórico de versões; `
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`.
 
 ## Próxima versão
+- **Usar no celular**: a tela mostra também um QR do endereço de acesso (para abrir a página no celular sem digitar) e o texto deixa claro que nada é instalado no celular.
 - **Atualização com um clique**: quando há versão nova, clicar na etiqueta de versão baixa o pacote do seu sistema para a pasta Downloads, confere o SHA-256 com o `SHA256SUMS.txt` da release (descarta se não bater) e mostra o arquivo. Você instala; o app não se substitui sozinho.
 
 ## 0.6.0 (2026-12-11)

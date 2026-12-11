@@ -289,7 +289,7 @@ O cofre continua no seu computador; o celular só abre a interface enquanto o Fe
 
 ### Na mesma rede Wi-Fi (sem programas de terceiros)
 
-**Pelo app:** *Menu ≡ → Usar no celular → Ligar acesso pelo celular*. A tela mostra o endereço, a impressão digital do certificado e um **QR de pareamento**: escaneie com a câmera do celular e o código já vem preenchido. Também lista os aparelhos pareados e permite removê-los. **Pelo terminal:** `ferrolho ui --lan`, que mostra os mesmos dados e um código de 8 números.
+**Pelo app:** *Menu ≡ → Usar no celular → Ligar acesso pelo celular*. A tela mostra o endereço (com um QR para abri-lo no celular sem digitar), a impressão digital do certificado e um **QR de pareamento**: escaneie com a câmera do celular e o código já vem preenchido. Também lista os aparelhos pareados e permite removê-los. **Pelo terminal:** `ferrolho ui --lan`, que mostra os mesmos dados e um código de 8 números.
 
 ```bash
 ferrolho ui --lan

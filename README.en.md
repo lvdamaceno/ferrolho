@@ -272,7 +272,7 @@ The vault stays on your computer; the phone only opens the interface while Ferro
 
 ### On the same Wi-Fi (no third-party software)
 
-**In the app:** *Menu ≡ → Use on your phone → Turn on phone access*. The screen shows the address, the certificate fingerprint and a **pairing QR**: scan it with the phone camera and the code comes pre-filled. It also lists paired devices and lets you remove them. **From the terminal:** `ferrolho ui --lan`, which prints the same data and an 8-digit code.
+**In the app:** *Menu ≡ → Use on your phone → Turn on phone access*. The screen shows the address (with a QR to open it on the phone without typing), the certificate fingerprint and a **pairing QR**: scan it with the phone camera and the code comes pre-filled. It also lists paired devices and lets you remove them. **From the terminal:** `ferrolho ui --lan`, which prints the same data and an 8-digit code.
 
 ```bash
 ferrolho ui --lan

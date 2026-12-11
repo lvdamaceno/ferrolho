@@ -5,6 +5,7 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
 ## Next version
+- **Use on your phone**: the screen also shows a QR of the access address (to open the page on the phone without typing) and the text makes clear nothing is installed on the phone.
 - **One-click update**: when a newer version exists, clicking the version tag downloads the package for your system to the Downloads folder, checks its SHA-256 against the release's `SHA256SUMS.txt` (discarded if it does not match) and shows the file. You install it; the app does not replace itself.
 
 ## 0.6.0 (2026-12-11)

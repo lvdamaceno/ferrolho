@@ -637,11 +637,7 @@ Depois de ativado, a CLI e a interface web destravam com **Touch ID** (ou a senh
 
 O Ferrolho não é assinado pela Apple, então, **depois de recompilar**, o macOS pode pedir a senha de login e um "Permitir" ao acessar o Keychain. Clique em **Always Allow**.
 
-**Só para quem compila do código-fonte (opcional):** quem instala o pacote pronto não precisa disso. Para não ver o aviso a cada recompilação, assine os builds locais sempre com o mesmo certificado. Uma vez, crie o certificado `Ferrolho Local` com `scripts/create-macos-cert.sh` (o macOS pede sua senha ou Touch ID para confiar nele). Depois de cada compilação:
-```bash
-scripts/sign-macos.sh ./ferrolho      # ou Ferrolho.app; outro certificado: scripts/sign-macos.sh ./ferrolho "Meu Cert"
-```
-O script exibe o requisito designado, que deve citar o certificado. Em Linux e Windows ele não faz nada, e o build sem assinatura continua funcionando. Se você já ativou o Touch ID com um build sem esta assinatura, rode `ferrolho touchid off` e `ferrolho touchid on` uma vez depois de assinar.
+Assinar com um certificado local autoassinado **não** evita esse aviso: o Keychain registra cada build pelo hash do binário, e só uma assinatura com Developer ID da Apple (que traz Team ID) resolveria isso.
 
 ## Onde ficam os dados, backup e restauração
 - **Arquivo do cofre:** `~/.ferrolho/vault.db` (permissão `0600`). Mude com `--vault CAMINHO` ou com a variável `FERROLHO_VAULT`. Você pode ter **vários cofres** apontando para arquivos diferentes.

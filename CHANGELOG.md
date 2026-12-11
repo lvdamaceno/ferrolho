@@ -10,7 +10,8 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
-## Próxima versão
+## 0.8.1 (2026-12-11)
+- **Celular**: se o religar automático depois de trocar de rede falhar, o app tenta abrir a porta de novo por ~2 s e, se ainda falhar, mostra o acesso como desligado (antes aparecia «ligado» com as portas fechadas) e registra o motivo.
 - **Celular**: ao voltar para o app (PWA retomado, aba reaberta), a tela confere se o cofre continua aberto; se foi travado nesse meio tempo (inatividade, repouso do Mac, outro aparelho), mostra a tela de senha em vez de conteúdo antigo.
 
 ## 0.8.0 (2026-12-11)

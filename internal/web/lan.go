@@ -17,6 +17,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"log"
 	"math/big"
 	"net"
 	"net/http"
@@ -246,13 +247,20 @@ func (s *Server) startLANLocked(parent context.Context, l *lanState) error {
 	cfg := &tls.Config{Certificates: []tls.Certificate{l.cert}, MinVersion: tls.VersionTLS12}
 	var lns []net.Listener
 	var lastErr error
-	for _, ip := range l.ips {
-		ln, err := net.Listen("tcp", net.JoinHostPort(ip.String(), fmt.Sprint(l.port)))
-		if err != nil {
-			lastErr = err
-			continue
+	// A porta pode levar um instante para ser liberada quando o servidor anterior acabou de ser fechado
+	// (ao religar depois de trocar de rede); tenta de novo por ~2 s antes de desistir.
+	for try := 0; try < 10 && len(lns) == 0; try++ {
+		if try > 0 {
+			time.Sleep(200 * time.Millisecond)
 		}
-		lns = append(lns, tls.NewListener(ln, cfg))
+		for _, ip := range l.ips {
+			ln, err := net.Listen("tcp", net.JoinHostPort(ip.String(), fmt.Sprint(l.port)))
+			if err != nil {
+				lastErr = err
+				continue
+			}
+			lns = append(lns, tls.NewListener(ln, cfg))
+		}
 	}
 	if len(lns) == 0 {
 		return fmt.Errorf("não foi possível abrir a porta %d na rede local: %v", l.port, lastErr)
@@ -322,10 +330,12 @@ func (s *Server) lanRebind(parent context.Context) {
 	s.lanCancel()
 	s.lanCancel = nil
 	if _, err := s.EnableLAN(old.dir, old.port); err != nil {
-		s.lan.Store(old)
+		log.Printf("rede local: não consegui religar depois da troca de rede: %v", err)
+		s.lan.Store(nil) // não finge estar ligado com as portas fechadas
 		return
 	}
 	if err := s.startLANLocked(parent, s.lan.Load()); err != nil {
+		log.Printf("rede local: não consegui reabrir a porta: %v", err)
 		s.lan.Store(nil)
 	}
 }

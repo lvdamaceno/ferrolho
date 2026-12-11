@@ -45,6 +45,8 @@ type Settings struct {
 	Backup       BackupSettings           `json:"backup,omitempty"`
 	ShareKey     []byte                   `json:"share_key,omitempty"`  // X25519 private key for receiving sealed secrets
 	Extensions   []ExtPair                `json:"extensions,omitempty"` // paired browser extensions
+	// LastSeenVersion é a última versão do app cujas novidades já foram mostradas.
+	LastSeenVersion string `json:"last_seen_version,omitempty"`
 }
 
 // ConnectorCfg is the user's choice for one hosting connector: whether it is

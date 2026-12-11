@@ -32,7 +32,7 @@ var remoteAPI = map[string]bool{
 	"/api/state": true, "/api/unlock": true, "/api/lock": true, "/api/reauth": true,
 	"/api/tree": true, "/api/reveal": true, "/api/secret": true, "/api/var": true, "/api/env": true,
 	"/api/meta": true, "/api/totp": true, "/api/generate": true, "/api/categories": true,
-	"/api/trash": true, "/api/health": true, "/api/audit": true,
+	"/api/trash": true, "/api/health": true, "/api/audit": true, "/api/releases": true, "/api/releases/seen": true,
 }
 
 func remoteAllowed(r *http.Request) bool {

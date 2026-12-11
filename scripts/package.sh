@@ -14,6 +14,10 @@ VERSION="${1:-v$(tr -d '[:space:]' < VERSION)}"
 case "$VERSION" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "versão inválida: $VERSION (use vMAJOR.MINOR.PATCH)"; exit 1;; esac
 FILEV="v$(tr -d '[:space:]' < VERSION)"
 [ "$VERSION" = "$FILEV" ] || { echo "aviso: o arquivo VERSION diz $FILEV mas você pediu $VERSION"; }
+# Cada lançamento precisa de uma entrada datada no CHANGELOG.md (o app mostra essas notas).
+for f in CHANGELOG.md CHANGELOG.en.md; do
+  grep -Eq "^## ${VERSION#v} \([0-9]{4}-[0-9]{2}-[0-9]{2}\)\s*$" "$f" || { echo "erro: $f não tem a entrada \"## ${VERSION#v} (AAAA-MM-DD)\""; exit 1; }
+done
 LD="-s -w -X main.version=${VERSION}"
 OUT=dist; rm -rf "$OUT"; mkdir -p "$OUT/tmp"
 T="$OUT/tmp"

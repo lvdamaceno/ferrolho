@@ -177,6 +177,8 @@ func (s *Server) handler() http.Handler {
 	}))
 
 	mux.HandleFunc("/lan/cert.crt", s.lanCert)
+	mux.HandleFunc("/api/releases", s.auth(s.releasesAPI))
+	mux.HandleFunc("/api/releases/seen", s.auth(s.releasesSeenAPI))
 	mux.HandleFunc("/api/lan/pair", s.lanPair)
 	mux.HandleFunc("/api/lan/status", s.auth(s.lanStatusAPI))
 	mux.HandleFunc("/api/lan/enable", s.auth(s.lanEnableAPI))

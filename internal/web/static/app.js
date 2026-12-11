@@ -229,6 +229,9 @@ const ICONS = {
   share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13',
   external: 'M18 13v6H5V6h6M15 3h6v6M10 14L21 3',
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
+  puzzle: 'M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z',
+  phone: 'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM12 18h.01',
+  users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
   globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18',
   fingerprint: 'M12 11a2 2 0 00-2 2c0 3-1 5-2 7M12 7a6 6 0 00-6 6c0 2 0 3-.5 5M12 3a10 10 0 00-10 10M17 20c.5-2 1-4 1-7a6 6 0 00-9-5.2M22 13c0 3-.5 5-1 7M12 15c0 3-.5 5-1.5 7',
 };
@@ -663,11 +666,8 @@ function buildShell() {
       h('div', { class: 'search top-search' }, icon('search'), els.search, h('kbd', {}, '⌘K')),
       h('span', { class: 'grow' }),
       h('nav', { class: 'top-nav' },
-        S.restricted ? null : nav(t('connectors'), 'cloud', openConnectors),
         nav(t('shareShort'), 'share', openShare, t('shareTitle')),
-        (() => { const b = nav(t('auditShort'), 'list', openAudit, t('audit')); b.classList.add('nav-audit'); return b; })(),
         nav(t('generatorShort'), 'sparkle', openGenerator, t('generator')),
-        S.restricted ? null : nav(t('cliGuideShort'), 'terminal', openCliGuide, t('cliGuide')),
         S.restricted ? null : nav(t('contactShort'), 'mail', openContact, t('contactTip')),
         S.restricted ? null : h('a', { class: 'btn sm sponsor', href: 'https://github.com/sponsors/lvdamaceno', target: '_blank', rel: 'noopener noreferrer', title: t('sponsorTip') }, icon('heart', 14), t('sponsor'))),
       h('span', { class: 'acct' }, accountMenuBtn())),
@@ -972,9 +972,12 @@ function homeTabs() {
   const tab = (id, ic, label, n) => h('button', { class: 'home-tab' + (S.home === id ? ' on' : ''), onclick: () => { S.home = id; try { localStorage.setItem('fl-home', id); } catch (_) { /* ignore */ } renderContent(); } },
     icon(ic, 16), label, h('span', { class: 'n' }, n));
   const pw = S.tree.find((p) => p.name === PW);
-  return h('div', { class: 'home-tabs', role: 'tablist' },
-    tab('projects', 'layers', t('projects'), S.tree.filter((p) => p.name !== PW).length),
-    tab('passwords', 'key', t('passwords'), pw ? pw.secrets.length : 0));
+  // Tabs on the left; the Connectors shortcut sits on the same line, on the opposite side (hidden on the phone profile).
+  return h('div', { class: 'home-bar' },
+    h('div', { class: 'home-tabs', role: 'tablist' },
+      tab('projects', 'layers', t('projects'), S.tree.filter((p) => p.name !== PW).length),
+      tab('passwords', 'key', t('passwords'), pw ? pw.secrets.length : 0)),
+    S.restricted ? null : btn(t('connectors'), { ic: 'cloud', cls: 'home-conn', onclick: openConnectors, title: t('connectors') }));
 }
 
 const siteUrl = (u) => { u = (u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; return /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? 'https://' + u : ''; };
@@ -1548,17 +1551,17 @@ async function linkConnectorService(c, project, env) {
 function accountMenuBtn() {
   const b = iconBtn('menu', t('menuTip'), () => {
     const R = S.restricted; // phone / remote session: the server only allows part of the app
-    const phone = window.matchMedia('(max-width:700px)').matches; // on a phone the audit shortcut lives in this menu
     menu(b, [
-      phone ? { icon: 'list', label: t('audit'), onclick: openAudit } : null,
-      { icon: 'check', label: t('health'), onclick: openHealth },
-      R ? null : { icon: 'upload', label: t('importFrom'), onclick: openImportFrom },
+      { icon: 'list', label: t('audit'), onclick: openAudit },
+      R ? null : { icon: 'terminal', label: t('cliGuide'), onclick: openCliGuide },
+      { icon: 'shield', label: t('health'), onclick: openHealth },
+      R ? null : { icon: 'refresh', label: t('importFrom'), onclick: openImportFrom },
       R ? null : { icon: 'download', label: t('backups'), onclick: openBackups },
       { icon: 'trash', label: t('trash'), onclick: openTrash },
-      R ? null : { icon: 'share', label: t('handover'), onclick: openHandover },
-      R ? null : { icon: 'globe', label: t('extTitle'), onclick: openExtensions },
-      R ? null : { icon: 'globe', label: t('lanTitle'), onclick: openLAN },
-      { icon: 'check', label: t('relTitle'), onclick: openReleases },
+      R ? null : { icon: 'users', label: t('handover'), onclick: openHandover },
+      R ? null : { icon: 'puzzle', label: t('extTitle'), onclick: openExtensions },
+      R ? null : { icon: 'phone', label: t('lanTitle'), onclick: openLAN },
+      { icon: 'star', label: t('relTitle'), onclick: openReleases },
       R ? null : { icon: 'gear', label: t('settings'), onclick: openSettings },
       { icon: 'lock', label: t('lock'), onclick: async () => { await api('lock', 'POST', {}).catch(() => {}); showAuth({ msg: ' ' }); } },
       S.app ? { icon: 'power', label: t('quitApp'), danger: true, onclick: quitApp } : null,

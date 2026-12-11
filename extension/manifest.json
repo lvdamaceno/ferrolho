@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ferrolho",
   "short_name": "Ferrolho",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Preenche usuário e senha nos sites com o Ferrolho, o cofre local e criptografado. Fala só com o app no seu computador. / Fills logins with Ferrolho, the local encrypted vault. Talks only to the app on your computer.",
   "minimum_chrome_version": "102",
   "action": {

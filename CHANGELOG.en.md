@@ -4,6 +4,9 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Guide**: new **Technical analysis** tab (pt/en) with the system's architecture and security analysis, and the articles as PDF in the repository's `papers/` folder.
+
 ## 0.8.1 (2026-12-11)
 - **Phone**: if the automatic rebind after a network change fails, the app retries opening the port for ~2 s and, if it still fails, shows access as off (it used to say "on" with the ports closed) and logs the reason.
 - **Phone**: when you return to the app (resumed PWA, reopened tab) the screen now checks whether the vault is still open; if it was locked meanwhile (idle, Mac sleep, another device) it shows the password screen instead of stale content.

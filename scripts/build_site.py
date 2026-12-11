@@ -5,6 +5,7 @@ import html, json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 import guide_content as g
+import analysis_render as ar
 
 
 def inline(x):
@@ -63,13 +64,13 @@ def pane(lang, tab, secs):
 THEME_JS = "try{var th=localStorage.getItem('ft')||'light';document.documentElement.dataset.theme=th}catch(e){}"
 TX = {
     "pt": ["Guia do Ferrolho", "Cofre local, criptografado e open source para variáveis, chaves e segredos.",
-           "Interface (com imagens)", "Linha de comando (CLI)", "Código-fonte e downloads"],
+           "Interface (com imagens)", "Linha de comando (CLI)", "Código-fonte e downloads", "Análise técnica"],
     "en": ["Ferrolho guide", "A local, encrypted, open-source vault for environment variables, keys and secrets.",
-           "Interface (with pictures)", "Command line (CLI)", "Source code and downloads"],
+           "Interface (with pictures)", "Command line (CLI)", "Source code and downloads", "Technical analysis"],
 }
-panes = "".join(pane("pt", "ui", g.ui_pt) + pane("pt", "cli", g.pt) + pane("en", "ui", g.ui_en) + pane("en", "cli", g.en))
+panes = "".join(pane("pt", "ui", g.ui_pt) + pane("pt", "cli", g.pt) + ar.site_pane("pt") + pane("en", "ui", g.ui_en) + pane("en", "cli", g.en) + ar.site_pane("en"))
 
-CSS = """
+CSS = ar.SITE_CSS + """
 :root{color-scheme:light;--bg:#f6f7f9;--sf:#fff;--sf2:#eef0f4;--tx:#101828;--mu:#667085;--ln:#e4e7ec;--ac:#4f46e5;--acs:#eef0ff}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0c0e13;--sf:#14171e;--sf2:#1b1f28;--tx:#eceef3;--mu:#9aa3b2;--ln:#262b36;--ac:#8b85ff;--acs:#1e2040}
 *{box-sizing:border-box}body{margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--tx)}
@@ -99,7 +100,7 @@ var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().inde
 function show(){
   document.documentElement.lang=L==='pt'?'pt-BR':'en';
   var x=TX[L];document.getElementById('t').textContent=x[0];document.getElementById('s').textContent=x[1];
-  document.getElementById('tui').textContent=x[2];document.getElementById('tcli').textContent=x[3];
+  document.getElementById('tui').textContent=x[2];document.getElementById('tcli').textContent=x[3];document.getElementById('ttec').textContent=x[5];
   document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('show',p.dataset.lang===L&&p.dataset.tab===B)});
   document.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
   document.querySelectorAll('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t===B)});
@@ -123,7 +124,7 @@ page = f"""<!DOCTYPE html>
 <header><svg width="0" height="0" class="spr" aria-hidden="true" style="position:absolute"><defs><symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol></defs></svg><a class="brand" href="./"><img src="icon.png" alt="Ferrolho"><h1>Ferrolho</h1></a><span class="sp"></span>
 <div class="tools"><a class="ibtn" href="https://github.com/lvdamaceno/ferrolho" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><svg class="i"><use href="#i-github"/></svg></a><a class="ibtn" href="index.html#contato" title="Contato / Contact" aria-label="Contato / Contact"><svg class="i"><use href="#i-mail"/></svg></a><a class="ibtn shr" href="#" data-share title="Compartilhar / Share" aria-label="Compartilhar / Share"><svg class="i"><use href="#i-share"/></svg></a><div class="seg" role="group" aria-label="Language"><button class="on" data-l="pt">PT</button><button data-l="en">EN</button></div><button class="ibtn" data-theme-btn title="Light / Dark" aria-label="Light / Dark">◐</button></div></header>
 <div class="hero"><h1 id="t"></h1><p id="s"></p>
-<div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button></div></div>
+<div class="tabs"><button class="on" data-t="ui" id="tui"></button><button data-t="cli" id="tcli"></button><button data-t="tec" id="ttec"></button></div></div>
 {panes}
 <script>{JS}</script></body></html>"""
 

@@ -10,6 +10,9 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
+## Próxima versão
+- **Celular**: ao voltar para o app (PWA retomado, aba reaberta), a tela confere se o cofre continua aberto; se foi travado nesse meio tempo (inatividade, repouso do Mac, outro aparelho), mostra a tela de senha em vez de conteúdo antigo.
+
 ## 0.8.0 (2026-12-11)
 - **Barra do topo mais limpa**: Auditoria e Guia foram para o menu ≡, e o botão Conectores passou para a linha das abas Projetos e Senhas, no lado oposto. Os ícones do menu ≡ não se repetem mais.
 

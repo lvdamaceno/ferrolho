@@ -2386,4 +2386,10 @@ function guideView() {
     h('div', { class: 'guide' }, h('aside', { class: 'guide-side' }, h('div', { class: 'search guide-search' }, icon('search'), q), toc), main));
 }
 
+// When the app comes back to the foreground (phone PWA resumed, tab shown again, bfcache restore) the screen may be stale:
+// the vault could have been locked meanwhile (idle, sleep, locked on another device). Ask the server; the 401 shows the login.
+const recheckLock = () => { if (S.unlocked && !document.hidden) api('state').then((st) => { if (!st.unlocked && S.unlocked) showAuth({ msg: t('idle'), state: st }); }).catch(() => {}); };
+document.addEventListener('visibilitychange', recheckLock);
+window.addEventListener('pageshow', recheckLock);
+window.addEventListener('focus', recheckLock);
 boot().catch((e) => $app.replaceChildren(h('p', { class: 'err', style: 'padding:24px' }, e.message)));

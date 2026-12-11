@@ -4,6 +4,9 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Phone**: when you return to the app (resumed PWA, reopened tab) the screen now checks whether the vault is still open; if it was locked meanwhile (idle, Mac sleep, another device) it shows the password screen instead of stale content.
+
 ## 0.8.0 (2026-12-11)
 - **Cleaner top bar**: Audit and Guide moved to the ≡ menu, and the Connectors button now sits on the Projects and Passwords tabs line, on the opposite side. Icons in the ≡ menu no longer repeat.
 

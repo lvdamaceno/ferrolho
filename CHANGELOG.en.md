@@ -2,9 +2,9 @@
 
 English translation of `CHANGELOG.md`, which is the source text. The app shows these notes when its language is English
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
-a test and `scripts/package.sh` enforce it. What is not released yet stays under "Next version" (the app ignores that section).
+a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
-## Next version
+## 0.6.0 (2026-12-11)
 - **Use on your phone** (optional, off by default): *Menu → Use on your phone* turns on access over your home Wi-Fi, HTTPS only with its own certificate, and pairs the phone with a **QR code**; no third-party software. Also available with `ferrolho ui --lan`. Restricted profile (no export, backup, extension or security settings). Optional: access through Tailscale. **Not tested on a real phone yet.**
 - **Installable as an app (PWA)** on the phone: manifest and icons.
 - **Import**: recognizes the same account (site + user) even under another name, asks what to do when the password differs (update, keep both or skip; the old one goes to the history) and has `--dry-run`. Render and connectors no longer overwrite variables silently.

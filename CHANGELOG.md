@@ -8,9 +8,9 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 
 **Formato das entradas:** `## X.Y.Z (AAAA-MM-DD)` seguido de itens `- ...`. O aplicativo lê este arquivo para a janela de
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
-sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica em «Próxima versão» (o app ignora essa seção).
+sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`.
 
-## Próxima versão
+## 0.6.0 (2026-12-11)
 - **Usar no celular** (opcional, desligado por padrão): *Menu → Usar no celular* liga o acesso pelo Wi-Fi de casa, só com HTTPS e certificado próprio, e pareia o celular por **QR**; sem programas de terceiros. Também por `ferrolho ui --lan`. Perfil restrito (sem exportar, backup, extensão ou configurações de segurança). Opcional: acesso pelo Tailscale. **Ainda não testado em celular real.**
 - **Instalável como app (PWA)** no celular: manifesto e ícones.
 - **Importar**: reconhece a mesma conta (site + usuário) mesmo com outro nome, pergunta o que fazer quando a senha é diferente (atualizar, manter as duas ou pular; a antiga vai para o histórico) e tem `--dry-run`. Render e conectores não sobrescrevem mais variáveis em silêncio.

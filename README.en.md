@@ -243,12 +243,14 @@ The **Passwords** tab keeps your digital life apart from projects. Everything st
 
 ## Browser extension
 
-The extension fills usernames and passwords on websites using the Ferrolho that is open on your computer. It works on **Chrome, Edge and Brave**. For now it is installed manually (it is not on an extension store).
+The extension fills usernames and passwords on websites using the Ferrolho that is open on your computer. It works on **Chrome, Edge and Brave** and, in testing, on **Firefox**. **Safari** has no ready-made version yet. For now it is installed manually (it is not on an extension store).
 
 **Install**
 1. Download `ferrolho-extension.zip` from the [releases page](https://github.com/lvdamaceno/ferrolho/releases/latest) and unzip it.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder.
+
+**Firefox (testing):** download `ferrolho-extension-firefox.zip` and unzip it. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose the `manifest.json` file. Because the package is not yet signed by Mozilla, Firefox removes the extension when it closes and you must load it again (and pair again). Requires Firefox 115 or newer.
 
 **Pair** (once)
 1. In Ferrolho, open Menu ≡ → **Browser extension** → **Generate pairing code**.

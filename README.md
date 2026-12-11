@@ -259,12 +259,14 @@ A aba **Senhas** guarda a sua vida digital, separada dos projetos. Tudo fica cif
 
 ## Extensão do navegador
 
-A extensão preenche usuário e senha nos sites usando o Ferrolho que está aberto no seu computador. Funciona no **Chrome, Edge e Brave**. Por enquanto a instalação é manual (não passa por loja de extensões).
+A extensão preenche usuário e senha nos sites usando o Ferrolho que está aberto no seu computador. Funciona no **Chrome, Edge e Brave** e, em teste, no **Firefox**. Por enquanto a instalação é manual (não passa por loja de extensões). O **Safari** ainda não tem versão pronta.
 
 **Instalar**
 1. Baixe `ferrolho-extension.zip` na [página de versões](https://github.com/lvdamaceno/ferrolho/releases/latest) e descompacte.
 2. Abra `chrome://extensions` (ou `edge://extensions`, `brave://extensions`) e ligue o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta descompactada.
+
+**Firefox (em teste):** baixe `ferrolho-extension-firefox.zip` e descompacte. Abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária** e escolha o arquivo `manifest.json`. Como o pacote ainda não é assinado pela Mozilla, o Firefox remove a extensão ao fechar e você precisa carregá-la de novo (e parear de novo). Requer Firefox 115 ou mais novo.
 
 **Parear** (uma vez)
 1. No Ferrolho, abra o menu ≡ → **Extensão do navegador** → **Gerar código de pareamento**.

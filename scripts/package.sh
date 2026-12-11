@@ -5,6 +5,7 @@
 #   ferrolho-windows-*.zip     Ferrolho.exe (double-click, no console) + ferrolho.exe (CLI)
 #   ferrolho-linux-*.tar.gz   ferrolho (CLI + `ferrolho app`) + .desktop launcher + icon
 #   ferrolho-extension.zip      browser extension (Chrome/Edge/Brave), load unpacked
+#   ferrolho-extension-firefox.zip  same extension for Firefox (temporary install or AMO signing)
 # Run on a Mac with the Xcode Command Line Tools (needed for the Touch ID build).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -152,11 +153,29 @@ INST
 done
 
 echo "== browser extension"
+# manifest.json in the repo must carry the app version, so the two never drift apart
+MV="$(python3 -c 'import json;print(json.load(open("extension/manifest.json"))["version"])')"
+[ "$MV" = "${VERSION#v}" ] || { echo "erro: extension/manifest.json está na versão $MV, mas o app é ${VERSION#v}"; exit 1; }
 X="$T/ferrolho-extension"; mkdir -p "$X"
 cp -R extension/. "$X/"
-# the extension carries the app version, so the two are easy to match
-sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION#v}\"/" "$X/manifest.json" && rm -f "$X/manifest.json.bak"
 ( cd "$T" && zip -qr "../ferrolho-extension.zip" ferrolho-extension )
+
+echo "== browser extension (Firefox)"
+XF="$T/ferrolho-extension-firefox"; mkdir -p "$XF"
+cp -R extension/. "$XF/"
+python3 - "$XF/manifest.json" <<'PY'
+import json, sys
+p = sys.argv[1]
+m = json.load(open(p))
+m.pop("minimum_chrome_version", None)
+m["browser_specific_settings"] = {"gecko": {
+    "id": "ferrolho@lvdamaceno.github.io",
+    "strict_min_version": "115.0",
+    "data_collection_permissions": {"required": ["none"]},
+}}
+json.dump(m, open(p, "w"), indent=2, ensure_ascii=False)
+PY
+( cd "$T" && zip -qr "../ferrolho-extension-firefox.zip" ferrolho-extension-firefox )
 
 rm -rf "$T"
 ( cd "$OUT" && shasum -a 256 * > SHA256SUMS.txt )

@@ -222,3 +222,14 @@ func TestExtensionSaveAndTOTP(t *testing.T) {
 		t.Fatalf("totp on wrong site must be 403, got %d", rr.Code)
 	}
 }
+
+func TestFirefoxExtensionOrigin(t *testing.T) {
+	if !isExtOrigin("moz-extension://3f2c1a9e-0000-4000-8000-123456789abc") || isExtOrigin("https://evil.example") {
+		t.Fatal("isExtOrigin deve aceitar moz-extension:// e recusar origens web")
+	}
+	ts := newTestSrv(t)
+	const ff = "moz-extension://3f2c1a9e-0000-4000-8000-123456789abc"
+	if rr, _ := ts.do("/ext/logins", ff, strings.Repeat("a", 64), nil, map[string]any{"URL": "https://instagram.com"}); rr.Code != 401 {
+		t.Fatalf("Firefox sem pareamento deve receber 401, veio %d", rr.Code)
+	}
+}

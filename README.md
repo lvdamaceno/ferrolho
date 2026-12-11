@@ -289,6 +289,8 @@ O cofre continua no seu computador; o celular só abre a interface enquanto o Fe
 
 ### Na mesma rede Wi-Fi (sem programas de terceiros)
 
+**Pelo app:** *Menu ≡ → Usar no celular → Ligar acesso pelo celular*. A tela mostra o endereço, a impressão digital do certificado e um **QR de pareamento**: escaneie com a câmera do celular e o código já vem preenchido. Também lista os aparelhos pareados e permite removê-los. **Pelo terminal:** `ferrolho ui --lan`, que mostra os mesmos dados e um código de 8 números.
+
 ```bash
 ferrolho ui --lan
 ```
@@ -297,10 +299,10 @@ O Ferrolho passa a escutar também nos endereços privados do computador (porta 
 
 1. Abra o endereço mostrado (`https://NOME.local:47822/lan.html`). O navegador vai avisar que o certificado não é confiável: é esperado, continue só para baixar o certificado.
 2. Baixe `ferrolho.crt`. No **iPhone**: *Ajustes → Perfil baixado → Instalar*, e depois *Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado → ativar* “Ferrolho (rede local)”. No **Android**: *Configurações → Segurança → Instalar certificado → Certificado de CA*. **Confira** que a impressão digital SHA-256 do certificado instalado é igual à do terminal.
-3. Recarregue a página, digite o **código de 8 números** (vale 2 minutos, uso único, 5 tentativas; Enter no terminal gera outro) e dê um nome ao aparelho.
+3. Escaneie o **QR** do app (ou recarregue a página e digite o **código de 8 números**): vale 2 minutos, uso único, 5 tentativas (Enter no terminal gera outro). Dê um nome ao aparelho.
 4. Entre com a senha mestra. No navegador, use *Adicionar à Tela de Início* para instalar como app (PWA).
 
-Aparelhos pareados: `ferrolho lan devices` e `ferrolho lan revoke ID` (vale na hora). Ao encerrar o Ferrolho, a escuta na rede acaba.
+Aparelhos pareados: no app, ou `ferrolho lan devices` e `ferrolho lan revoke ID` (vale na hora). Ao encerrar o Ferrolho (ou desligar o acesso), a escuta na rede acaba.
 
 **Como isso protege você**
 - Antes de parear, um aparelho só alcança a página de pareamento e o certificado; qualquer outra rota responde 403.
@@ -308,7 +310,7 @@ Aparelhos pareados: `ferrolho lan devices` e `ferrolho lan revoke ID` (vale na h
 - Depois de pareado, vale um **perfil restrito**: buscar, revelar com reautenticação, copiar e editar. **Bloqueados:** exportar, backups, entrega do cofre, extensão, biometria, recuperação, conectores, troca segura e configurações de segurança.
 - A senha mestra, o limite de tentativas, o bloqueio por inatividade e a reautenticação para revelar valores continuam valendo. Os cookies saem como `Secure` e `HttpOnly`.
 - Qualquer aparelho do Wi-Fi alcança a tela de pareamento (não o conteúdo). Use só em redes que você controla, não em Wi-Fi público.
-- O app de duplo clique não liga este modo; use `ferrolho ui --lan`.
+- Se o nome `.local` não abrir (comum no Android), o QR também pode usar o endereço IP; escolha na tela.
 
 ### Fora de casa (Tailscale, opcional)
 

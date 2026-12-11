@@ -494,6 +494,7 @@ func cmdUI(path string, args []string) error {
 	var lanInfo *web.LANInfo
 	if *lan {
 		var err error
+		s.LANPort = *lanPort
 		if lanInfo, err = s.EnableLAN(web.LANDir(path), *lanPort); err != nil {
 			return err
 		}

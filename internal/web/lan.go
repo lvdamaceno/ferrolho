@@ -23,6 +23,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/lvdamaceno/ferrolho/internal/vault"
 )
 
 // Modo de rede local (opcional, desligado por padrão): o celular abre o Ferrolho pelo
@@ -51,7 +53,7 @@ func isLANReq(r *http.Request) bool { return r.Context().Value(lanCtxKey{}) != n
 type lanDevice struct {
 	ID      string    `json:"id"`
 	Name    string    `json:"name"`
-	Hash    string    `json:"hash"`
+	Hash    string    `json:"hash,omitempty"`
 	Created time.Time `json:"created"`
 }
 
@@ -201,7 +203,7 @@ func (s *Server) EnableLAN(dir string, port int) (*LANInfo, error) {
 		l.hosts[fmt.Sprintf("%s:%d", ip, port)] = true
 		info.URLs = append(info.URLs, fmt.Sprintf("https://%s:%d/lan.html", ip, port))
 	}
-	s.lan = l
+	s.lan.Store(l)
 	return info, nil
 }
 
@@ -209,7 +211,7 @@ func (s *Server) EnableLAN(dir string, port int) (*LANInfo, error) {
 func (s *Server) NewLANCode() string {
 	n, _ := rand.Int(rand.Reader, big.NewInt(100000000))
 	code := fmt.Sprintf("%08d", n.Int64())
-	if l := s.lan; l != nil {
+	if l := s.lan.Load(); l != nil {
 		l.mu.Lock()
 		l.code, l.exp, l.tries = code, time.Now().Add(lanCodeTTL), 0
 		l.mu.Unlock()
@@ -217,10 +219,32 @@ func (s *Server) NewLANCode() string {
 	return code
 }
 
-// runLAN escuta em cada endereço privado, só com HTTPS, até ctx terminar.
-func (s *Server) runLAN(ctx context.Context) {
-	l := s.lan
+// startLAN escuta em cada endereço privado, só com HTTPS, até ctx terminar ou LANStop.
+// Falha se nenhuma porta puder ser aberta.
+func (s *Server) startLAN(parent context.Context) error {
+	l := s.lan.Load()
+	if l == nil {
+		return errors.New("modo de rede local não preparado")
+	}
+	s.lanMu.Lock()
+	defer s.lanMu.Unlock()
+	if s.lanCancel != nil {
+		return nil // já está escutando
+	}
 	cfg := &tls.Config{Certificates: []tls.Certificate{l.cert}, MinVersion: tls.VersionTLS12}
+	var lns []net.Listener
+	var lastErr error
+	for _, ip := range l.ips {
+		ln, err := net.Listen("tcp", net.JoinHostPort(ip.String(), fmt.Sprint(l.port)))
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		lns = append(lns, tls.NewListener(ln, cfg))
+	}
+	if len(lns) == 0 {
+		return fmt.Errorf("não foi possível abrir a porta %d na rede local: %v", l.port, lastErr)
+	}
 	srv := &http.Server{
 		Handler:           s.handler(),
 		ReadHeaderTimeout: 5 * time.Second,
@@ -229,16 +253,130 @@ func (s *Server) runLAN(ctx context.Context) {
 		MaxHeaderBytes:    16 << 10,
 		ConnContext:       func(c context.Context, _ net.Conn) context.Context { return context.WithValue(c, lanCtxKey{}, true) },
 	}
-	for _, ip := range l.ips {
-		ln, err := net.Listen("tcp", net.JoinHostPort(ip.String(), fmt.Sprint(l.port)))
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "aviso: rede local indisponível em %s: %v\n", ip, err)
-			continue
-		}
-		go func() { _ = srv.Serve(tls.NewListener(ln, cfg)) }()
+	ctx, cancel := context.WithCancel(parent)
+	s.lanCancel = cancel
+	for _, ln := range lns {
+		go func(ln net.Listener) { _ = srv.Serve(ln) }(ln)
 	}
-	<-ctx.Done()
-	_ = srv.Shutdown(context.Background())
+	go func() {
+		<-ctx.Done()
+		_ = srv.Shutdown(context.Background())
+	}()
+	return nil
+}
+
+// LANStart prepara (se preciso) e liga o modo de rede local em tempo de execução.
+func (s *Server) LANStart() error {
+	if s.lan.Load() == nil {
+		if _, err := s.EnableLAN(LANDir(s.Path), s.LANPort); err != nil {
+			return err
+		}
+	}
+	root := s.rootCtx
+	if root == nil {
+		root = context.Background()
+	}
+	return s.startLAN(root)
+}
+
+// LANStop desliga o modo: fecha as portas e recusa tudo que vier pela rede.
+func (s *Server) LANStop() {
+	s.lanMu.Lock()
+	if s.lanCancel != nil {
+		s.lanCancel()
+		s.lanCancel = nil
+	}
+	s.lanMu.Unlock()
+	s.lan.Store(nil)
+}
+
+// ---------- rotas locais do app (não existem para o celular) ----------
+
+type lanView struct {
+	Enabled     bool        `json:"enabled"`
+	Port        int         `json:"port"`
+	Fingerprint string      `json:"fingerprint"`
+	URLName     string      `json:"url_name"` // endereço pelo nome (iPhone e computadores)
+	URLIP       string      `json:"url_ip"`   // endereço pelo IP (Android costuma não resolver .local)
+	Devices     []lanDevice `json:"devices"`
+}
+
+func (s *Server) lanViewNow() lanView {
+	l := s.lan.Load()
+	if l == nil {
+		return lanView{Devices: []lanDevice{}}
+	}
+	v := lanView{Enabled: true, Port: l.port, Fingerprint: l.fp, Devices: LANDevices(l.dir)}
+	if v.Devices == nil {
+		v.Devices = []lanDevice{}
+	}
+	if len(l.ips) > 0 {
+		v.URLIP = fmt.Sprintf("https://%s:%d/lan.html", l.ips[0], l.port)
+	}
+	for h := range l.hosts {
+		if strings.Contains(h, ".local:") {
+			v.URLName = "https://" + h + "/lan.html"
+		}
+	}
+	return v
+}
+
+func (s *Server) lanStatusAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
+	writeJSON(w, s.lanViewNow())
+}
+
+func (s *Server) lanEnableAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
+	if r.Method != "POST" || s.needReauth(w) {
+		return
+	}
+	if err := s.LANStart(); err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, s.lanViewNow())
+}
+
+func (s *Server) lanDisableAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
+	if r.Method != "POST" {
+		jsonErr(w, 405, "método não permitido")
+		return
+	}
+	s.LANStop()
+	writeJSON(w, s.lanViewNow())
+}
+
+func (s *Server) lanCodeAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
+	if r.Method != "POST" || s.needReauth(w) {
+		return
+	}
+	if s.lan.Load() == nil {
+		jsonErr(w, 400, "ligue o acesso pelo celular primeiro")
+		return
+	}
+	code := s.NewLANCode()
+	v := s.lanViewNow()
+	out := map[string]any{"code": code, "expires_in": int(lanCodeTTL.Seconds()), "url_name": "", "url_ip": ""}
+	if v.URLName != "" {
+		out["url_name"] = v.URLName + "#" + code
+	}
+	if v.URLIP != "" {
+		out["url_ip"] = v.URLIP + "#" + code
+	}
+	writeJSON(w, out)
+}
+
+func (s *Server) lanRevokeAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
+	var in struct{ ID string }
+	l := s.lan.Load()
+	if r.Method != "POST" || readJSON(r, &in) != nil || l == nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	if err := LANRevoke(l.dir, in.ID); err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, s.lanViewNow())
 }
 
 // ---------- aparelhos pareados ----------
@@ -330,7 +468,7 @@ func LANRevoke(dir, id string) error {
 
 // lanGuard roda para toda requisição que chega pela rede local. Responde e devolve false se recusar.
 func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
-	l := s.lan
+	l := s.lan.Load()
 	if l == nil || !l.hosts[strings.ToLower(r.Host)] {
 		http.Error(w, "host inválido", http.StatusForbidden)
 		return false
@@ -357,17 +495,18 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 }
 
 func (s *Server) lanCert(w http.ResponseWriter, r *http.Request) {
-	if !isLANReq(r) || s.lan == nil {
+	l := s.lan.Load()
+	if !isLANReq(r) || l == nil {
 		http.NotFound(w, r)
 		return
 	}
 	w.Header().Set("Content-Type", "application/x-x509-ca-cert")
 	w.Header().Set("Content-Disposition", `attachment; filename="ferrolho.crt"`)
-	_, _ = w.Write(s.lan.der)
+	_, _ = w.Write(l.der)
 }
 
 func (s *Server) lanPair(w http.ResponseWriter, r *http.Request) {
-	l := s.lan
+	l := s.lan.Load()
 	if !isLANReq(r) || l == nil || r.Method != http.MethodPost {
 		http.NotFound(w, r)
 		return

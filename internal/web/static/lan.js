@@ -2,6 +2,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const msg = $('msg');
+  // O QR do app traz o código no fragmento (#12345678): ele não vai para o servidor.
+  const m = /^#(\d{8})$/.exec(location.hash);
+  if (m) { $('code').value = m[1]; history.replaceState(null, '', location.pathname); $('name').focus(); }
   $('go').addEventListener('click', async () => {
     msg.textContent = '…';
     try {

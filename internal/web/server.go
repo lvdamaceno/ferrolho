@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -56,7 +57,11 @@ type Server struct {
 	RemoteHost  string
 	RemoteLogin string
 
-	lan *lanState // modo de rede local (lan.go); nil = desligado
+	lan       atomic.Pointer[lanState] // modo de rede local (lan.go); nil = desligado
+	lanMu     sync.Mutex
+	lanCancel context.CancelFunc
+	rootCtx   context.Context
+	LANPort   int // porta do modo de rede local (padrão 47822)
 
 	// AppMode is set when run as a desktop app: the UI offers "Quit" and the
 	// server exits after a long time without any request.
@@ -71,7 +76,7 @@ type Server struct {
 }
 
 func New(path string, idle time.Duration) *Server {
-	return &Server{Path: path, Idle: idle, KDF: vault.DefaultKDF, Reauth: 5 * time.Minute}
+	return &Server{Path: path, Idle: idle, KDF: vault.DefaultKDF, Reauth: 5 * time.Minute, LANPort: 47822}
 }
 
 // Listen binds 127.0.0.1 (port 0 = random) and returns the listener.
@@ -93,8 +98,11 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		WriteTimeout:      60 * time.Second,
 		MaxHeaderBytes:    16 << 10,
 	}
-	if s.lan != nil {
-		go s.runLAN(ctx)
+	s.rootCtx = ctx
+	if s.lan.Load() != nil {
+		if err := s.startLAN(ctx); err != nil {
+			fmt.Fprintln(os.Stderr, "aviso:", err)
+		}
 	}
 	go func() {
 		t := time.NewTicker(2 * time.Second)
@@ -170,6 +178,11 @@ func (s *Server) handler() http.Handler {
 
 	mux.HandleFunc("/lan/cert.crt", s.lanCert)
 	mux.HandleFunc("/api/lan/pair", s.lanPair)
+	mux.HandleFunc("/api/lan/status", s.auth(s.lanStatusAPI))
+	mux.HandleFunc("/api/lan/enable", s.auth(s.lanEnableAPI))
+	mux.HandleFunc("/api/lan/disable", s.auth(s.lanDisableAPI))
+	mux.HandleFunc("/api/lan/code", s.auth(s.lanCodeAPI))
+	mux.HandleFunc("/api/lan/revoke", s.auth(s.lanRevokeAPI))
 	mux.HandleFunc("/api/state", s.state)
 	mux.HandleFunc("/api/ext/code", s.auth(s.extCodeUI))
 	mux.HandleFunc("/api/ext/list", s.auth(s.extListUI))

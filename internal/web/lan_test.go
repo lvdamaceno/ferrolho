@@ -56,8 +56,8 @@ func lanSrv(t *testing.T) (*testSrv, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ts.s.lan = &lanState{dir: dir, port: 47822, cert: cert, der: der, fp: fingerprint(der),
-		hosts: map[string]bool{lanHost: true, "192.168.1.20:47822": true}}
+	ts.s.lan.Store(&lanState{dir: dir, port: 47822, cert: cert, der: der, fp: fingerprint(der),
+		hosts: map[string]bool{lanHost: true, "192.168.1.20:47822": true}, ips: []net.IP{net.ParseIP("192.168.1.20").To4()}})
 	return ts, dir
 }
 
@@ -115,7 +115,7 @@ func TestLANGateBeforePairing(t *testing.T) {
 			t.Fatalf("GET %s: %d", p, rr.Code)
 		}
 	}
-	if rr := ts.lanReq("GET", "/lan/cert.crt", lanHost, nil, nil); !bytes.Equal(rr.Body.Bytes(), ts.s.lan.der) {
+	if rr := ts.lanReq("GET", "/lan/cert.crt", lanHost, nil, nil); !bytes.Equal(rr.Body.Bytes(), ts.s.lan.Load().der) {
 		t.Fatal("o certificado servido deve ser o do servidor")
 	}
 	// qualquer outra coisa, sem pareamento
@@ -217,3 +217,74 @@ func TestLANOffByDefault(t *testing.T) {
 		t.Fatalf("sem modo LAN: %d", rr.Code)
 	}
 }
+
+func TestLANAppAPI(t *testing.T) {
+	ts, _ := lanSrv(t)
+	const local = "http://127.0.0.1:47821"
+	rr, _ := ts.do("/api/setup", local, "", nil, map[string]any{"Password": "Correct-Horse-Battery-Staple-42!"})
+	var session *http.Cookie
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == "ferrolho_session" {
+			session = c
+		}
+	}
+	if session == nil {
+		t.Fatal("sem sessão")
+	}
+	// status e código, pelo app local
+	_, st := ts.do("/api/lan/status", local, "", session, map[string]any{})
+	if st["enabled"] != true || !strings.HasSuffix(fmtS(st["url_name"]), ".local:47822/lan.html") {
+		t.Fatalf("status: %v", st)
+	}
+	_, cd := ts.do("/api/lan/code", local, "", session, map[string]any{})
+	code := fmtS(cd["code"])
+	if len(code) != 8 || !strings.HasSuffix(fmtS(cd["url_name"]), "/lan.html#"+code) || !strings.HasSuffix(fmtS(cd["url_ip"]), "/lan.html#"+code) {
+		t.Fatalf("código: %v", cd)
+	}
+	// o código do QR pareia um aparelho
+	rp := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code, "Name": "Celular do QR"})
+	if rp.Code != 200 {
+		t.Fatalf("pareamento com o código do QR: %d", rp.Code)
+	}
+	var dev *http.Cookie
+	for _, c := range rp.Result().Cookies() {
+		if c.Name == lanCookie {
+			dev = c
+		}
+	}
+	// um aparelho pareado NÃO alcança as rotas do app (ligar, desligar, código, remover)
+	for _, p := range []string{"/api/lan/status", "/api/lan/enable", "/api/lan/disable", "/api/lan/code", "/api/lan/revoke"} {
+		if rr := ts.lanReq("POST", p, lanHost, dev, map[string]any{"ID": "x"}); rr.Code != 403 {
+			t.Fatalf("o celular não pode chamar %s, veio %d", p, rr.Code)
+		}
+	}
+	// lista e remoção pelo app
+	_, st = ts.do("/api/lan/status", local, "", session, map[string]any{})
+	devs, _ := st["devices"].([]any)
+	if len(devs) != 1 || strings.Contains(fmtS(st), "hash") {
+		t.Fatalf("aparelhos: %v", st)
+	}
+	id := devs[0].(map[string]any)["id"].(string)
+	if rr, _ := ts.do("/api/lan/revoke", local, "", session, map[string]any{"ID": id}); rr.Code != 200 {
+		t.Fatalf("revogar: %d", rr.Code)
+	}
+	if rr := ts.lanReq("GET", "/api/state", lanHost, dev, nil); rr.Code != 403 {
+		t.Fatalf("aparelho removido: %d", rr.Code)
+	}
+	// sem sessão no app, nada
+	if rr, _ := ts.do("/api/lan/code", local, "", nil, map[string]any{}); rr.Code == 200 {
+		t.Fatal("sem sessão não pode gerar código")
+	}
+	// desligar fecha tudo
+	if rr, _ := ts.do("/api/lan/disable", local, "", session, map[string]any{}); rr.Code != 200 {
+		t.Fatalf("desligar: %d", rr.Code)
+	}
+	if rr := ts.lanReq("GET", "/lan.html", lanHost, nil, nil); rr.Code != 403 {
+		t.Fatalf("desligado: %d", rr.Code)
+	}
+	if _, st = ts.do("/api/lan/status", local, "", session, map[string]any{}); st["enabled"] != false {
+		t.Fatalf("status desligado: %v", st)
+	}
+}
+
+func fmtS(v any) string { b, _ := json.Marshal(v); return strings.Trim(string(b), `"`) }

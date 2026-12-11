@@ -272,6 +272,8 @@ The vault stays on your computer; the phone only opens the interface while Ferro
 
 ### On the same Wi-Fi (no third-party software)
 
+**In the app:** *Menu ≡ → Use on your phone → Turn on phone access*. The screen shows the address, the certificate fingerprint and a **pairing QR**: scan it with the phone camera and the code comes pre-filled. It also lists paired devices and lets you remove them. **From the terminal:** `ferrolho ui --lan`, which prints the same data and an 8-digit code.
+
 ```bash
 ferrolho ui --lan
 ```
@@ -280,10 +282,10 @@ Ferrolho also starts listening on the computer's private addresses (port 47822),
 
 1. Open the printed address (`https://NAME.local:47822/lan.html`). The browser warns the certificate is not trusted: expected, continue only to download the certificate.
 2. Download `ferrolho.crt`. On **iPhone**: *Settings → Profile Downloaded → Install*, then *Settings → General → About → Certificate Trust Settings → enable* “Ferrolho (local network)”. On **Android**: *Settings → Security → Install certificate → CA certificate*. **Check** that the installed certificate's SHA-256 fingerprint equals the terminal's.
-3. Reload the page, type the **8-digit code** (valid 2 minutes, single use, 5 tries; Enter in the terminal makes another) and name the device.
+3. Scan the app's **QR** (or reload the page and type the **8-digit code**): valid 2 minutes, single use, 5 tries (Enter in the terminal makes another). Name the device.
 4. Sign in with your master password. In the browser, use *Add to Home Screen* to install it as an app (PWA).
 
-Paired devices: `ferrolho lan devices` and `ferrolho lan revoke ID` (effective immediately). When Ferrolho quits, the network listener ends.
+Paired devices: in the app, or `ferrolho lan devices` and `ferrolho lan revoke ID` (effective immediately). When Ferrolho quits (or you turn access off), the network listener ends.
 
 **How this protects you**
 - Before pairing, a device only reaches the pairing page and the certificate; every other route answers 403.
@@ -291,7 +293,7 @@ Paired devices: `ferrolho lan devices` and `ferrolho lan revoke ID` (effective i
 - Once paired, a **restricted profile** applies: search, reveal with re-authentication, copy and edit. **Blocked:** export, backups, hand-over, browser extension, biometrics, recovery, connectors, secure exchange and security settings.
 - The master password, attempt limit, idle lock and re-authentication to reveal values still apply. Cookies are `Secure` and `HttpOnly`.
 - Any device on the Wi-Fi can reach the pairing screen (not the contents). Use it only on networks you control, not on public Wi-Fi.
-- The double-click app does not enable this mode; use `ferrolho ui --lan`.
+- If the `.local` name does not open (common on Android), the QR can also use the IP address; pick it on the screen.
 
 ### Away from home (Tailscale, optional)
 

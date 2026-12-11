@@ -34,7 +34,7 @@ const I18N = {
     wsUngroupConfirm: 'Desfazer o workspace «{w}»? Os {n} projetos continuam no cofre, em «Sem workspace».', wsDeleteConfirm: 'Excluir o workspace «{w}» e os {n} projetos dentro dele, com todas as variáveis? Eles vão para a lixeira e podem ser restaurados por 30 dias.', wsDeleted: '{n} projetos enviados para a lixeira.',
     extTitle: 'Extensão do navegador', extIntro: 'A extensão preenche usuário e senha nos sites usando o Ferrolho no seu computador. Nada sai da sua máquina: ela só conversa com este app, e só entrega a senha se o endereço do site for o mesmo que você salvou.',
     extStep1: '1. Instale a extensão', extInstall: 'Baixe o arquivo ferrolho-extension.zip na página de versões do Ferrolho, descompacte, abra chrome://extensions (ou edge://extensions, brave://extensions), ligue o «Modo do desenvolvedor» e clique em «Carregar sem compactação», escolhendo a pasta descompactada.',
-    extStep2: '2. Pareie com este app', extPairHelp: 'Gere um código e digite-o no ícone da extensão. O código vale por 2 minutos e funciona uma única vez.', extGen: 'Gerar código de pareamento', extCodeHelp: 'Digite este código na extensão. Expira em {s}s.', extExpired: 'O código expirou.',
+    extStep2: '2. Pareie com este app', extPairHelp: 'Gere um código e digite-o no ícone da extensão. O código vale por 2 minutos e funciona uma única vez.', extGen: 'Gerar código de pareamento', extCodeHelp: 'Digite este código na extensão. Expira em {s}s.', extExpired: 'O código expirou.', lanTitle: 'Usar no celular', lanIntro: 'Abra o Ferrolho no celular pelo mesmo Wi-Fi. O cofre continua neste computador e nada fica guardado no celular. Só aparelhos pareados entram, e ainda com a senha mestra.', lanOffHelp: 'Desligado. Ao ligar, o Ferrolho aceita conexões HTTPS de aparelhos pareados na sua rede Wi-Fi, com acesso restrito (sem exportar, backups, extensão ou configurações de segurança). Desliga ao fechar o app.', lanWifiWarn: 'Use só em Wi-Fi que você controla, nunca em rede pública.', lanTurnOn: 'Ligar acesso pelo celular', lanTurnOff: 'Desligar', lanStep1: '1. Confie no certificado (uma vez)', lanCertHelp: 'No celular, abra o endereço abaixo (o navegador vai avisar que o certificado não é confiável: é esperado), baixe o certificado e instale-o. iPhone: Ajustes → Perfil baixado → Instalar, depois Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado → ativar. Android: Configurações → Segurança → Instalar certificado → Certificado de CA. Confira se a impressão digital é esta:', lanStep2: '2. Escaneie para parear', lanGenQr: 'Gerar QR de pareamento', lanScanHelp: 'Escaneie com a câmera do celular. O código vale {s}s e só funciona uma vez.', lanQrName: 'Pelo nome (iPhone)', lanQrIp: 'Pelo IP (se o nome não abrir, comum no Android)', lanExpired: 'O código expirou.', lanPairedOk: 'Aparelho pareado!', lanDevices: 'Aparelhos pareados', lanNone: 'Nenhum aparelho pareado ainda.', lanRevoke: 'Remover', lanRevokeAsk: 'Remover «{n}»? Ele volta para a tela de pareamento.',
     extPaired: 'Extensões pareadas', extNone: 'Nenhuma extensão pareada ainda.', extRevoke: 'Remover', extRevokeAsk: 'Remover «{n}»? Ela deixa de preencher senhas até ser pareada de novo.', extLastUse: 'último uso {d}',
     pwAccounts: 'Contas', wifiTab: 'Wi-Fi', wifiSub: '{n} redes Wi-Fi salvas', wifiNew: 'Nova rede Wi-Fi', wifiNamePh: 'Ex.: Wi-Fi de casa', wifiSsid: 'Nome da rede (SSID)', wifiSsidPh: 'Como aparece na lista de redes', wifiSecurity: 'Segurança', wifiOpen: 'Aberta (sem senha)', wifiNeed: 'Informe o nome, o SSID e a senha.', wifiNoSsid: 'sem SSID', wifiOpenNet: 'Rede aberta: não há senha.',
     wifiEmptyTitle: 'Guarde as senhas das redes Wi-Fi', wifiEmptyText: 'Casa, escritório, visitas… separadas das contas de sites e apps, criptografadas no seu computador.',
@@ -116,7 +116,7 @@ const I18N = {
     wsUngroupConfirm: 'Dissolve workspace "{w}"? Its {n} projects stay in the vault, under "No workspace".', wsDeleteConfirm: 'Delete workspace "{w}" and the {n} projects inside it, with all their variables? They go to the trash and can be restored for 30 days.', wsDeleted: '{n} projects moved to the trash.',
     extTitle: 'Browser extension', extIntro: 'The extension fills usernames and passwords on websites using Ferrolho on your computer. Nothing leaves your machine: it only talks to this app, and only hands over a password when the site address matches the one you saved.',
     extStep1: '1. Install the extension', extInstall: 'Download ferrolho-extension.zip from the Ferrolho releases page, unzip it, open chrome://extensions (or edge://extensions, brave://extensions), turn on "Developer mode" and click "Load unpacked", choosing the unzipped folder.',
-    extStep2: '2. Pair it with this app', extPairHelp: 'Generate a code and type it into the extension icon. The code lasts 2 minutes and works only once.', extGen: 'Generate pairing code', extCodeHelp: 'Type this code in the extension. Expires in {s}s.', extExpired: 'The code expired.',
+    extStep2: '2. Pair it with this app', extPairHelp: 'Generate a code and type it into the extension icon. The code lasts 2 minutes and works only once.', extGen: 'Generate pairing code', extCodeHelp: 'Type this code in the extension. Expires in {s}s.', extExpired: 'The code expired.', lanTitle: 'Use on your phone', lanIntro: 'Open Ferrolho on your phone over the same Wi-Fi. The vault stays on this computer and nothing is stored on the phone. Only paired devices get in, and they still need the master password.', lanOffHelp: 'Off. When on, Ferrolho accepts HTTPS connections from paired devices on your Wi-Fi, with restricted access (no export, backups, extension or security settings). It turns off when the app quits.', lanWifiWarn: 'Use it only on Wi-Fi you control, never on a public network.', lanTurnOn: 'Turn on phone access', lanTurnOff: 'Turn off', lanStep1: '1. Trust the certificate (once)', lanCertHelp: 'On the phone, open the address below (the browser will warn the certificate is not trusted: expected), download the certificate and install it. iPhone: Settings → Profile Downloaded → Install, then Settings → General → About → Certificate Trust Settings → enable. Android: Settings → Security → Install certificate → CA certificate. Check that the fingerprint is this one:', lanStep2: '2. Scan to pair', lanGenQr: 'Generate pairing QR', lanScanHelp: 'Scan with the phone camera. The code lasts {s}s and works only once.', lanQrName: 'By name (iPhone)', lanQrIp: 'By IP (if the name does not open, common on Android)', lanExpired: 'The code expired.', lanPairedOk: 'Device paired!', lanDevices: 'Paired devices', lanNone: 'No paired devices yet.', lanRevoke: 'Remove', lanRevokeAsk: 'Remove «{n}»? It goes back to the pairing screen.',
     extPaired: 'Paired extensions', extNone: 'No extension paired yet.', extRevoke: 'Remove', extRevokeAsk: 'Remove "{n}"? It stops filling passwords until paired again.', extLastUse: 'last used {d}',
     pwAccounts: 'Accounts', wifiTab: 'Wi-Fi', wifiSub: '{n} saved Wi-Fi networks', wifiNew: 'New Wi-Fi network', wifiNamePh: 'e.g. Home Wi-Fi', wifiSsid: 'Network name (SSID)', wifiSsidPh: 'As it shows in the network list', wifiSecurity: 'Security', wifiOpen: 'Open (no password)', wifiNeed: 'Enter the name, the SSID and the password.', wifiNoSsid: 'no SSID', wifiOpenNet: 'Open network: there is no password.',
     wifiEmptyTitle: 'Keep your Wi-Fi passwords here', wifiEmptyText: 'Home, office, guests… kept apart from website and app accounts, encrypted on your computer.',
@@ -1548,6 +1548,7 @@ function accountMenuBtn() {
       { icon: 'trash', label: t('trash'), onclick: openTrash },
       { icon: 'share', label: t('handover'), onclick: openHandover },
       { icon: 'globe', label: t('extTitle'), onclick: openExtensions },
+      { icon: 'globe', label: t('lanTitle'), onclick: openLAN },
       { icon: 'gear', label: t('settings'), onclick: openSettings },
       { icon: 'lock', label: t('lock'), onclick: async () => { await api('lock', 'POST', {}).catch(() => {}); showAuth({ msg: ' ' }); } },
       S.app ? { icon: 'power', label: t('quitApp'), danger: true, onclick: quitApp } : null,
@@ -1589,6 +1590,59 @@ async function openExtensions() {
     h('h4', {}, t('extStep2')), codeBox, listBox);
   codeBox.append(h('p', { class: 'help' }, t('extPairHelp')), gen);
   await drawList(); drawList.n = (await api('ext/list').catch(() => [])).length;
+}
+
+// Phone over the local network: turn it on, scan a QR to pair, list and remove devices.
+async function openLAN() {
+  const body = h('div', {});
+  let timer = null, poll = null;
+  const stop = () => { clearInterval(timer); clearInterval(poll); };
+  modal({ title: t('lanTitle'), wide: true, center: true, body, actions: (c) => [btn(t('close'), { onclick: () => { stop(); c(); } })] });
+  const draw = async () => {
+    stop();
+    let st;
+    try { st = await api('lan/status'); } catch (e) { body.replaceChildren(h('div', { class: 'err' }, e.message)); return; }
+    if (!st.enabled) {
+      body.replaceChildren(h('div', { class: 'callout info' }, icon('lock', 15), ' ', t('lanIntro')),
+        h('p', { class: 'help' }, t('lanOffHelp')), h('p', { class: 'help' }, t('lanWifiWarn')),
+        btn(t('lanTurnOn'), { cls: 'primary', onclick: async () => { try { await withReauth(() => api('lan/enable', 'POST', {})); draw(); } catch (e) { toast(e.message, true); } } }));
+      return;
+    }
+    const qrBox = h('div', {});
+    const gen = btn(t('lanGenQr'), { cls: 'primary', ic: 'key', onclick: async () => {
+      try {
+        const r = await withReauth(() => api('lan/code', 'POST', {}));
+        let use = r.url_name ? 'name' : 'ip', left = r.expires_in;
+        const box = h('div', { class: 'qr-box' }), info = h('div', { class: 'help' });
+        const paint = () => { box.innerHTML = QR.svg(use === 'name' ? r.url_name : r.url_ip, 240); }; // our own generator output
+        const sel = h('select', { class: 'input', onchange: () => { use = sel.value; paint(); } },
+          ...[r.url_name ? ['name', t('lanQrName')] : null, r.url_ip ? ['ip', t('lanQrIp')] : null].filter(Boolean).map(([v, l]) => h('option', { value: v }, l)));
+        sel.value = use; paint();
+        const num = h('div', { class: 'pair-code' }, r.code.slice(0, 4) + ' ' + r.code.slice(4));
+        const tick = () => { if (left <= 0) { clearInterval(timer); qrBox.replaceChildren(h('p', { class: 'help' }, t('lanExpired')), gen); return; } info.textContent = t('lanScanHelp', { s: left }); left--; };
+        clearInterval(timer); timer = setInterval(tick, 1000); tick();
+        qrBox.replaceChildren(h('div', { class: 'qr-wrap' }, box, num, info), h('label', { class: 'field' }, sel));
+      } catch (e) { toast(e.message, true); }
+    } });
+    qrBox.append(gen);
+    const list = st.devices.length ? h('div', { class: 'list' }, st.devices.map((x) => h('div', { class: 'svc' }, icon('globe'),
+      h('span', { class: 'nm grow' }, x.name, h('span', { class: 'faint' }, ' · ' + new Date(x.created).toLocaleDateString(lang === 'en' ? 'en' : 'pt-BR'))),
+      btn(t('lanRevoke'), { cls: 'sm danger', onclick: async () => { if (await ask(t('confirmTitle'), t('lanRevokeAsk', { n: x.name }))) { try { await api('lan/revoke', 'POST', { id: x.id }); draw(); } catch (e) { toast(e.message, true); } } } }))))
+      : h('p', { class: 'help' }, t('lanNone'));
+    body.replaceChildren(h('div', { class: 'callout info' }, icon('lock', 15), ' ', t('lanIntro')), h('p', { class: 'help' }, t('lanWifiWarn')),
+      h('h4', {}, t('lanStep1')), h('p', { class: 'help' }, t('lanCertHelp')),
+      h('div', { class: 'mono' }, st.url_name || st.url_ip), st.url_name && st.url_ip ? h('div', { class: 'mono faint' }, st.url_ip) : null,
+      h('div', { class: 'mono faint', style: 'word-break:break-all' }, st.fingerprint),
+      h('h4', {}, t('lanStep2')), qrBox,
+      h('h4', {}, t('lanDevices')), list,
+      h('p', {}, btn(t('lanTurnOff'), { cls: 'sm', onclick: async () => { try { await api('lan/disable', 'POST', {}); draw(); } catch (e) { toast(e.message, true); } } })));
+    const n = st.devices.length;
+    poll = setInterval(async () => {
+      if (!document.body.contains(body)) { stop(); return; }
+      try { const s2 = await api('lan/status'); if (s2.devices.length !== n) { if (s2.devices.length > n) toast(t('lanPairedOk')); draw(); } } catch (_) { /* ignore */ }
+    }, 3000);
+  };
+  await draw();
 }
 
 // Handover: builds a separate copy of the open vault, locked with a NEW password

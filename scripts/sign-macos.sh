@@ -7,8 +7,7 @@
 #   CAMINHO     binário (./ferrolho) ou bundle (Ferrolho.app)
 #   IDENTIDADE  nome do certificado (padrão: $FERROLHO_SIGN_IDENTITY ou "Ferrolho Local")
 #
-# Crie o certificado uma vez: Acesso às Chaves > Assistente de Certificado >
-# Criar um Certificado… > Tipo: Assinatura de Código (nome: Ferrolho Local).
+# Crie o certificado uma vez com: scripts/create-macos-cert.sh
 # Só funciona no macOS; em outros sistemas o build segue sem assinatura.
 set -euo pipefail
 
@@ -25,8 +24,7 @@ identity="${2:-${FERROLHO_SIGN_IDENTITY:-Ferrolho Local}}"
 
 if ! security find-identity -p codesigning | grep -Fq "\"$identity\""; then
   echo "Certificado de assinatura \"$identity\" não encontrado no Keychain." >&2
-  echo "Crie-o em Acesso às Chaves > Assistente de Certificado > Criar um Certificado…" >&2
-  echo "(Tipo: Assinatura de Código) ou informe outro nome como segundo argumento." >&2
+  echo "Crie-o com scripts/create-macos-cert.sh ou informe outro nome como segundo argumento." >&2
   exit 1
 fi
 

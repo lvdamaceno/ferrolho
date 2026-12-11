@@ -615,7 +615,7 @@ Once enabled, the CLI and the web UI unlock with **Touch ID** (or your Mac login
 
 Ferrolho isn't signed by Apple, so **after rebuilding**, macOS may ask for your login password and an "Allow" when accessing the Keychain. Click **Always Allow**.
 
-**Only if you build from source (optional):** people who install the prebuilt package don't need this. To avoid the prompt on every rebuild, always sign local builds with the same certificate. Create it once in *Keychain Access → Certificate Assistant → Create a Certificate…* (name `Ferrolho Local`, type **Code Signing**). After each build:
+**Only if you build from source (optional):** people who install the prebuilt package don't need this. To avoid the prompt on every rebuild, always sign local builds with the same certificate. Create the `Ferrolho Local` certificate once with `scripts/create-macos-cert.sh` (macOS asks for your password or Touch ID to trust it). After each build:
 ```bash
 scripts/sign-macos.sh ./ferrolho      # or Ferrolho.app; another certificate: scripts/sign-macos.sh ./ferrolho "My Cert"
 ```

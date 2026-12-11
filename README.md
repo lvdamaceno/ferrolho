@@ -637,7 +637,7 @@ Depois de ativado, a CLI e a interface web destravam com **Touch ID** (ou a senh
 
 O Ferrolho não é assinado pela Apple, então, **depois de recompilar**, o macOS pode pedir a senha de login e um "Permitir" ao acessar o Keychain. Clique em **Always Allow**.
 
-**Só para quem compila do código-fonte (opcional):** quem instala o pacote pronto não precisa disso. Para não ver o aviso a cada recompilação, assine os builds locais sempre com o mesmo certificado. Uma vez, crie-o em *Acesso às Chaves → Assistente de Certificado → Criar um Certificado…* (nome `Ferrolho Local`, tipo **Assinatura de Código**). Depois de cada compilação:
+**Só para quem compila do código-fonte (opcional):** quem instala o pacote pronto não precisa disso. Para não ver o aviso a cada recompilação, assine os builds locais sempre com o mesmo certificado. Uma vez, crie o certificado `Ferrolho Local` com `scripts/create-macos-cert.sh` (o macOS pede sua senha ou Touch ID para confiar nele). Depois de cada compilação:
 ```bash
 scripts/sign-macos.sh ./ferrolho      # ou Ferrolho.app; outro certificado: scripts/sign-macos.sh ./ferrolho "Meu Cert"
 ```

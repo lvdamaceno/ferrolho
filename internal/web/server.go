@@ -1013,8 +1013,10 @@ func (s *Server) shareSend(w http.ResponseWriter, r *http.Request, v *vault.Vaul
 
 func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	var in struct{ Text, Project, Env, Name string }
+	// O JSON escapa aspas e quebras de linha; 2x cobre o texto cifrado com folga.
+	r.Body = http.MaxBytesReader(w, r.Body, int64(2*share.MaxArmoredSize))
 	if r.Method != "POST" || readJSON(r, &in) != nil {
-		jsonErr(w, 400, "requisição inválida")
+		jsonErr(w, 400, "requisição inválida ou arquivo cifrado grande demais")
 		return
 	}
 	var p *share.Payload

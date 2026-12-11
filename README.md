@@ -502,8 +502,8 @@ ferrolho receive segredo.ferrolho meuapp --name SENHA_BANCO
 |---|---|
 | `keyfile new ARQ \| enable ARQ \| disable` | Arquivo-chave: segundo fator além da senha. Depois use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos |
 | `recovery create \| remove` | Chave de recuperação para imprimir e guardar fora do computador |
-| `recovery split N K CHAVE` | Divide a chave em N partes; quaisquer K recuperam o cofre |
-| `recover \| recovery-combine PARTE…` | Recupera o acesso (com a chave ou com K partes) e define nova senha |
+| `recovery split N K` | Divide a chave (pedida sem eco) em N partes; quaisquer K recuperam o cofre |
+| `recover \| recovery-combine` | Recupera o acesso (com a chave ou com K partes) e define nova senha |
 | `touchid on\|off\|status` | Destravar com Touch ID (macOS) |
 | `trash list\|restore ID\|purge ID\|empty` | Lixeira: itens apagados ficam 30 dias |
 | `health` | Senhas fracas, repetidas, antigas e prestes a vencer (sem mostrar valores) |
@@ -676,7 +676,7 @@ Copiar o arquivo e trocar a senha com `ferrolho passwd` também funciona, mas le
 - **Importar de outro gerenciador:** Bitwarden (JSON ou CSV), 1Password, Chrome/Edge/Brave, LastPass e KeePass (CSV): `ferrolho import-from ARQUIVO` ou *Menu ≡ → Importar*. Duplicados são ignorados. **Apague o arquivo exportado depois: ele tem senhas em texto puro.**
 - **Vários cofres:** *Configurações → Cofres* alterna entre arquivos `.db` da pasta `~/.ferrolho/` e cria novos.
 - **Arquivo-chave (segundo fator):** além da senha, o cofre só abre com um arquivo. Ative em *Configurações → Segurança* (ou na criação do cofre); CLI: `ferrolho keyfile new ARQ`, `ferrolho keyfile enable ARQ`, e use `--keyfile ARQ` (ou `FERROLHO_KEYFILE`) nos comandos. Guarde cópias separadas do cofre.
-- **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3 CHAVE`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine PARTE…`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados. A CLI recebe a chave e as partes como argumentos, que podem ficar no histórico do terminal. Use a interface local para mantê-las fora desse histórico.
+- **Chave de recuperação:** uma chave longa (`FRK1-…`) para imprimir e guardar fora do computador; se perder a senha ou o arquivo-chave, ela reabre o cofre (*Esqueci a senha* na tela de entrada, ou `ferrolho recover`). Pode ser **dividida entre pessoas de confiança** (`ferrolho recovery split 5 3`: 5 partes, quaisquer 3 recuperam; `ferrolho recovery-combine`). Sem senha, sem arquivo-chave e sem chave de recuperação, os dados não podem ser recuperados. A CLI pede a chave e as partes sem eco, então elas não ficam no histórico do terminal. Use a interface local para mantê-las fora desse histórico.
 - **Backups automáticos:** cópias criptografadas em `~/.ferrolho/backups/` (a cada 24 h, mantendo as 10 últimas; ajustável). *Verificar* prova que um backup abre com a senha. CLI: `ferrolho backup now|list|verify ARQ`.
 - **Área de transferência:** escolha em *Configurações* após quantos segundos limpar (10/30/60/nunca).
 

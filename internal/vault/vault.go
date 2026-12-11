@@ -39,6 +39,25 @@ type KDFParams struct {
 	Threads   uint8  `json:"threads"`
 }
 
+// Limites aceitos para os parâmetros do Argon2id lidos de um arquivo, para que
+// um cabeçalho malicioso não force trabalho ou memória excessivos.
+const (
+	MaxKDFTime      = 16
+	MaxKDFMemoryKiB = 1024 * 1024 // 1 GiB
+	MaxKDFThreads   = 16
+)
+
+// ValidateKDF rejeita parâmetros fora dos limites antes de iniciar a derivação.
+func ValidateKDF(p KDFParams) error {
+	if p.Time < 1 || p.MemoryKiB < 8 || p.Threads < 1 {
+		return errors.New("parâmetros de KDF inválidos")
+	}
+	if p.Time > MaxKDFTime || p.MemoryKiB > MaxKDFMemoryKiB || p.Threads > MaxKDFThreads {
+		return errors.New("parâmetros de KDF acima do limite aceito (cofre ou backup possivelmente malicioso)")
+	}
+	return nil
+}
+
 // DefaultKDF is deliberately expensive (~1s, 256 MiB) to slow down brute force.
 var DefaultKDF = KDFParams{Time: 3, MemoryKiB: 256 * 1024, Threads: 4}
 
@@ -201,8 +220,8 @@ func OpenWithKeyFile(path, password string, keyFile []byte) (*Vault, error) {
 		return nil, errors.New("versão de cofre não suportada")
 	}
 	p := v.hdr.Params
-	if p.Time < 1 || p.MemoryKiB < 8 || p.Threads < 1 || p.MemoryKiB > 4*1024*1024 {
-		return nil, errors.New("parâmetros de KDF inválidos")
+	if err := ValidateKDF(p); err != nil {
+		return nil, err
 	}
 	if v.hdr.KeyFile {
 		if len(keyFile) == 0 {

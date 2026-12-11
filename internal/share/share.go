@@ -34,6 +34,26 @@ const (
 	maxPayload = 1 << 20
 )
 
+// MaxArmoredSize é o maior texto cifrado aceito: cabeçalho, nonce e tag de
+// autenticação somados à carga máxima, em Base64 (4/3), mais quebras de linha (inclusive CRLF)
+// a cada 64 caracteres e os delimitadores, com pequena folga para espaços.
+const MaxArmoredSize = ((len(magic)+32+24+maxPayload+16+2)/3*4)*66/64 + len(armorBegin) + len(armorEnd) + 1024
+
+// ErrTooLarge indica que o arquivo cifrado excede o limite do formato.
+var ErrTooLarge = errors.New("arquivo cifrado grande demais para uma mensagem do Ferrolho (limite de cerca de 1,4 MiB)")
+
+// ReadLimited lê no máximo MaxArmoredSize bytes de r e falha se houver mais.
+func ReadLimited(r io.Reader) (string, error) {
+	b, err := io.ReadAll(io.LimitReader(r, int64(MaxArmoredSize)+1))
+	if err != nil {
+		return "", err
+	}
+	if len(b) > MaxArmoredSize {
+		return "", ErrTooLarge
+	}
+	return string(b), nil
+}
+
 var b32 = base32.StdEncoding.WithPadding(base32.NoPadding)
 
 // ErrNotForYou means the message was not sealed to this key (or was tampered with).
@@ -154,6 +174,9 @@ func Seal(address string, p Payload) (string, error) {
 
 // Open decrypts armored text with the receiver's private key.
 func Open(priv []byte, text string) (*Payload, error) {
+	if len(text) > MaxArmoredSize {
+		return nil, ErrTooLarge
+	}
 	blob, err := unarmor(text)
 	if err != nil {
 		return nil, err

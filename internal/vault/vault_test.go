@@ -246,3 +246,31 @@ func TestRecoverySplit(t *testing.T) {
 		t.Fatalf("revogada: %v", err)
 	}
 }
+
+func TestValidateKDFLimits(t *testing.T) {
+	ok := []KDFParams{DefaultKDF, {Time: 1, MemoryKiB: 8, Threads: 1}, {Time: MaxKDFTime, MemoryKiB: MaxKDFMemoryKiB, Threads: MaxKDFThreads}}
+	for _, p := range ok {
+		if err := ValidateKDF(p); err != nil {
+			t.Fatalf("%+v deveria ser aceito: %v", p, err)
+		}
+	}
+	bad := []KDFParams{{0, 64, 1}, {1, 7, 1}, {1, 64, 0}, {MaxKDFTime + 1, 64, 1}, {1, MaxKDFMemoryKiB + 1, 1}, {1, 64, MaxKDFThreads + 1}}
+	for _, p := range bad {
+		if err := ValidateKDF(p); err == nil {
+			t.Fatalf("%+v deveria ser rejeitado", p)
+		}
+	}
+}
+
+func TestOpenRejectsHugeKDF(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "v.fer")
+	if _, err := Create(path, "correct horse battery staple", fast); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	raw = bytes.Replace(raw, []byte(`"time":1`), []byte(`"time":4000000`), 1)
+	os.WriteFile(path, raw, 0600)
+	if _, err := Open(path, "correct horse battery staple"); err == nil {
+		t.Fatal("deveria rejeitar tempo gigante sem derivar")
+	}
+}

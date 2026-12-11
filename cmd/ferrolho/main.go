@@ -90,8 +90,8 @@ Conectores de hospedagem (Vercel, Netlify, Heroku, Railway, DigitalOcean, Cloudf
 
 Segurança e organização:
   keyfile new ARQ | enable ARQ | disable   arquivo-chave: segundo fator além da senha (use --keyfile ARQ nos comandos)
-  recovery create | remove | split N K CHAVE   chave de recuperação (impressa) e partilha entre N pessoas (K bastam)
-  recover | recovery-combine PARTE...  recupera o acesso com a chave (ou com K partes) e define nova senha
+  recovery create | remove | split N K   chave de recuperação (impressa) e partilha entre N pessoas (K bastam)
+  recover | recovery-combine   recupera o acesso com a chave (ou com K partes) e define nova senha
   trash list | restore ID | purge ID | empty   lixeira (itens apagados ficam 30 dias)
   health                        auditor: senhas fracas, repetidas, antigas e prestes a vencer
   import-from [--format auto|bitwarden-json|csv] ARQ [--project NOME]   importa de Bitwarden/1Password/Chrome/LastPass/KeePass
@@ -251,6 +251,22 @@ func readPassword(prompt string) (string, error) {
 	b, err := term.ReadPassword(int(os.Stdin.Fd()))
 	fmt.Fprintln(os.Stderr)
 	return string(b), err
+}
+
+var stdinReader = bufio.NewReader(os.Stdin)
+
+// readSecret lê um segredo sem eco quando stdin é um terminal; com stdin
+// redirecionado (pipe), lê uma linha. O valor nunca aparece nos argumentos.
+func readSecret(prompt string) (string, error) {
+	if term.IsTerminal(int(os.Stdin.Fd())) {
+		return readPassword(prompt)
+	}
+	fmt.Fprint(os.Stderr, prompt)
+	line, err := stdinReader.ReadString('\n')
+	if err != nil && line == "" {
+		return "", err
+	}
+	return strings.TrimSpace(line), nil
 }
 
 func unlock(path string) (*vault.Vault, error) {
@@ -1180,14 +1196,19 @@ func cmdReceive(v *vault.Vault, args []string) error {
 	}
 	file, project := args[0], args[1]
 	_ = fs.Parse(args[2:])
-	raw, err := os.ReadFile(file)
+	f, err := os.Open(file)
+	if err != nil {
+		return err
+	}
+	raw, err := share.ReadLimited(f)
+	f.Close()
 	if err != nil {
 		return err
 	}
 	var p *share.Payload
 	var saved string
 	if err := v.Update(func(d *vault.Data) (err error) {
-		p, saved, err = d.ReceiveSealed(string(raw), project, *env, *name)
+		p, saved, err = d.ReceiveSealed(raw, project, *env, *name)
 		return
 	}); err != nil {
 		return err
@@ -1471,7 +1492,7 @@ func mustKeyFile() []byte { b, _ := readKeyFile(); return b }
 
 func cmdRecovery(v *vault.Vault, args []string) error {
 	if len(args) == 0 {
-		return errors.New("uso: ferrolho recovery create | remove | split N K CHAVE")
+		return errors.New("uso: ferrolho recovery create | remove | split N K")
 	}
 	switch args[0] {
 	case "create":
@@ -1488,13 +1509,23 @@ func cmdRecovery(v *vault.Vault, args []string) error {
 	case "remove":
 		return v.RemoveRecovery()
 	case "split":
-		if len(args) != 4 {
-			return errors.New("uso: ferrolho recovery split N K CHAVE   (N partes; K bastam para recuperar)")
+		if len(args) != 3 && len(args) != 4 {
+			return errors.New("uso: ferrolho recovery split N K   (N partes; K bastam para recuperar; a chave é pedida sem eco)")
 		}
 		var n, k int
 		fmt.Sscan(args[1], &n)
 		fmt.Sscan(args[2], &k)
-		shares, err := vault.SplitRecovery(args[3], n, k)
+		var key string
+		if len(args) == 4 {
+			fmt.Fprintln(os.Stderr, "aviso: passar a chave como argumento a grava no histórico do shell; omita-a para digitá-la sem eco.")
+			key = args[3]
+		} else {
+			var err error
+			if key, err = readSecret("Chave de recuperação (FRK1-...): "); err != nil {
+				return err
+			}
+		}
+		shares, err := vault.SplitRecovery(key, n, k)
 		if err != nil {
 			return err
 		}
@@ -1504,13 +1535,14 @@ func cmdRecovery(v *vault.Vault, args []string) error {
 		}
 		return nil
 	}
-	return errors.New("uso: ferrolho recovery create | remove | split N K CHAVE")
+	return errors.New("uso: ferrolho recovery create | remove | split N K")
 }
 
 func cmdRecover(path string) error {
-	fmt.Fprint(os.Stderr, "Chave de recuperação (FRK1-...): ")
-	var key string
-	fmt.Scanln(&key)
+	key, err := readSecret("Chave de recuperação (FRK1-...): ")
+	if err != nil {
+		return err
+	}
 	v, err := vault.OpenWithRecovery(path, key)
 	if err != nil {
 		return err
@@ -1544,6 +1576,20 @@ func cmdRecover(path string) error {
 }
 
 func cmdRecoveryCombine(parts []string) error {
+	if len(parts) > 0 {
+		fmt.Fprintln(os.Stderr, "aviso: partes como argumento ficam no histórico do shell; omita-as para digitá-las sem eco.")
+	} else {
+		for i := 1; ; i++ {
+			p, err := readSecret(fmt.Sprintf("Parte %d (vazio para terminar): ", i))
+			if err != nil && p == "" {
+				break
+			}
+			if p == "" {
+				break
+			}
+			parts = append(parts, p)
+		}
+	}
 	key, err := vault.CombineRecovery(parts)
 	if err != nil {
 		return err

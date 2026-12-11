@@ -480,8 +480,8 @@ ferrolho receive secret.ferrolho myapp --name BANK_PASSWORD
 |---|---|
 | `keyfile new FILE \| enable FILE \| disable` | Key file: a second factor besides the password. Afterwards use `--keyfile FILE` (or `FERROLHO_KEYFILE`) on commands |
 | `recovery create \| remove` | Recovery key to print and keep away from the computer |
-| `recovery split N K KEY` | Split the key into N shares; any K recover the vault |
-| `recover \| recovery-combine SHARE…` | Regain access (with the key or K shares) and set a new password |
+| `recovery split N K` | Split the key (prompted, no echo) into N shares; any K recover the vault |
+| `recover \| recovery-combine` | Regain access (with the key or K shares) and set a new password |
 | `touchid on\|off\|status` | Unlock with Touch ID (macOS) |
 | `trash list\|restore ID\|purge ID\|empty` | Trash: deleted items stay 30 days |
 | `health` | Weak, reused, old and expiring passwords (values never shown) |
@@ -654,7 +654,7 @@ Copying the file and changing the password with `ferrolho passwd` also works, bu
 - **Import from other managers:** Bitwarden (JSON or CSV), 1Password, Chrome/Edge/Brave, LastPass and KeePass (CSV): `ferrolho import-from FILE` or *Menu ≡ → Import*. Duplicates are skipped. **Delete the exported file afterwards: it holds plain-text passwords.**
 - **Multiple vaults:** *Settings → Vaults* switches between `.db` files in `~/.ferrolho/` and creates new ones.
 - **Key file (second factor):** besides the password, the vault only opens with a file. Enable it in *Settings → Security* (or when creating the vault); CLI: `ferrolho keyfile new FILE`, `ferrolho keyfile enable FILE`, and pass `--keyfile FILE` (or `FERROLHO_KEYFILE`) to commands. Keep separate copies.
-- **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3 KEY`: 5 shares, any 3 recover; `ferrolho recovery-combine SHARE…`). Without the password, key file and recovery key, the data cannot be recovered. The CLI accepts the key and shares as arguments, which your shell may save in its history. Use the local UI to keep them out of command history.
+- **Recovery key:** a long key (`FRK1-…`) to print and keep away from the computer; if you lose the password or key file it reopens the vault (*I forgot the password* on the unlock screen, or `ferrolho recover`). It can be **split among trusted people** (`ferrolho recovery split 5 3`: 5 shares, any 3 recover; `ferrolho recovery-combine`). Without the password, key file and recovery key, the data cannot be recovered. The CLI asks for the key and shares without echo, so they stay out of your shell history.
 - **Automatic backups:** encrypted copies in `~/.ferrolho/backups/` (every 24 h, keeping the last 10; adjustable). *Verify* proves a backup opens with the password. CLI: `ferrolho backup now|list|verify FILE`.
 - **Clipboard:** choose in *Settings* after how many seconds to clear it (10/30/60/never).
 

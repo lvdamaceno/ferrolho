@@ -173,6 +173,15 @@ func (s *Server) handler() http.Handler {
 		if r.URL.Path == "/manifest.webmanifest" { // o Go não conhece esta extensão
 			w.Header().Set("Content-Type", "application/manifest+json")
 		}
+		// No celular o ícone da tela de início vai dentro da própria página: o iOS busca o ícone por fora do
+		// Safari e, se o certificado ainda não for confiável, mostraria só uma letra.
+		if isLANReq(r) && (r.URL.Path == "/" || r.URL.Path == "/index.html" || r.URL.Path == "/lan.html") && s.StaticDir == "" {
+			if page := lanPageWithIcon(r.URL.Path); page != nil {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				_, _ = w.Write(page)
+				return
+			}
+		}
 		// No celular (rede local) os ícones levam um selo de telefone, para distinguir do app do computador.
 		if isLANReq(r) && phoneIcons[r.URL.Path] {
 			r2 := r.Clone(r.Context())
@@ -331,12 +340,12 @@ func (s *Server) auth(fn func(http.ResponseWriter, *http.Request, *vault.Vault))
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	_ = json.NewEncoder(w).Encode(v)
 }
 
 func jsonErr(w http.ResponseWriter, code int, msg string) {
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
@@ -354,8 +363,10 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	if vault.Exists(s.Path) {
 		kf, _ = vault.NeedsKeyFile(s.Path)
 	}
-	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path), "hello": winhello.Enabled(s.Path), "hello_ok": winhello.Supported(), "fido": fidoEnabled(s.Path), "keyfile": kf,
-		"restricted": isLANReq(r) || s.isRemote(r), "app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
+	// Pelo celular (acesso restrito) não há Touch ID, Windows Hello nem chave de segurança: são do computador.
+	restricted := isLANReq(r) || s.isRemote(r)
+	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path) && !restricted, "hello": winhello.Enabled(s.Path) && !restricted, "hello_ok": winhello.Supported() && !restricted, "fido": fidoEnabled(s.Path) && !restricted, "keyfile": kf,
+		"restricted": restricted, "app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {

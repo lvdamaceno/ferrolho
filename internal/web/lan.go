@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -541,6 +542,11 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 	}
 	p := r.URL.Path
 	if l.paired(r) {
+		// Aparelho já pareado que abre a página de pareamento (QR do endereço, favorito antigo): vai para o app.
+		if r.Method == http.MethodGet && p == "/lan.html" {
+			http.Redirect(w, r, "/", http.StatusFound)
+			return false
+		}
 		if !remoteAllowed(r) {
 			jsonErr(w, http.StatusForbidden, "indisponível pela rede local; use o Ferrolho no computador")
 			return false
@@ -561,6 +567,21 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 	}
 	jsonErr(w, http.StatusForbidden, "aparelho não pareado")
 	return false
+}
+
+// lanPageWithIcon devolve a página (index ou pareamento) com o ícone de telefone embutido como data URI.
+func lanPageWithIcon(path string) []byte {
+	name := "static/index.html"
+	if path == "/lan.html" {
+		name = "static/lan.html"
+	}
+	page, err1 := staticFS.ReadFile(name)
+	icon, err2 := staticFS.ReadFile("static/phone/apple-touch-icon.png")
+	const link = `href="apple-touch-icon.png?v=2"`
+	if err1 != nil || err2 != nil || !bytes.Contains(page, []byte(link)) {
+		return nil
+	}
+	return bytes.Replace(page, []byte(link), []byte(`href="data:image/png;base64,`+base64.StdEncoding.EncodeToString(icon)+`"`), 1)
 }
 
 // phoneIcons são os ícones que, na rede local, têm a versão com selo de telefone (static/phone/).

@@ -140,6 +140,13 @@ func TestLANGateBeforePairing(t *testing.T) {
 	if rr := ts.lanReq("GET", "/icon-512.png", lanHost, nil, nil); len(phone) == 0 || bytes.Equal(phone, desktop) || !bytes.Equal(rr.Body.Bytes(), phone) {
 		t.Fatal("pela rede local o ícone deve ser o do celular")
 	}
+	// pela rede local a página já leva o ícone de telefone embutido (o iOS busca o arquivo por fora do Safari)
+	for _, p := range []string{"/lan.html"} {
+		rr := ts.lanReq("GET", p, lanHost, nil, nil)
+		if !strings.Contains(rr.Body.String(), `rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,`) {
+			t.Fatalf("%s sem o ícone embutido: %s", p, rr.Body.String()[:300])
+		}
+	}
 	// perfil do iPhone: tipo certo, certificado embutido e sem a chave privada
 	rr := ts.lanReq("GET", "/lan/ferrolho.mobileconfig", lanHost, nil, nil)
 	pb := rr.Body.String()
@@ -218,6 +225,17 @@ func TestLANPairedProfileAndRevoke(t *testing.T) {
 		if rr := ts.lanReq("POST", p, lanHost, ck, map[string]any{}); rr.Code != 403 {
 			t.Fatalf("pareado %s deveria ser bloqueado, veio %d", p, rr.Code)
 		}
+	}
+	// o celular não vê Touch ID, Windows Hello nem chave de segurança na tela de desbloqueio
+	if rr := ts.lanReq("GET", "/api/state", lanHost, ck, nil); strings.Contains(rr.Body.String(), `"touchid":true`) || !strings.Contains(rr.Body.String(), `"touchid":false`) || !strings.Contains(rr.Body.String(), `"fido":false`) {
+		t.Fatalf("state no celular: %s", rr.Body.String())
+	}
+	if rr := ts.lanReq("GET", "/", lanHost, ck, nil); !strings.Contains(rr.Body.String(), `href="data:image/png;base64,`) || strings.Contains(rr.Body.String(), "apple-touch-icon.png?v=2") {
+		t.Fatal("o app no celular deve levar o ícone embutido")
+	}
+	// aparelho já pareado que abre a página de pareamento (QR, favorito) vai para o app, sem erro em JSON
+	if rr := ts.lanReq("GET", "/lan.html", lanHost, ck, nil); rr.Code != 302 || rr.Header().Get("Location") != "/" {
+		t.Fatalf("pareado em /lan.html deve ir para o app: %d %v", rr.Code, rr.Header())
 	}
 	// cookie inventado não vale
 	if rr := ts.lanReq("GET", "/api/state", lanHost, &http.Cookie{Name: lanCookie, Value: strings.Repeat("a", 64)}, nil); rr.Code != 403 {

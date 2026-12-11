@@ -8,9 +8,13 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 
 **Formato das entradas:** `## X.Y.Z (AAAA-MM-DD)` seguido de itens `- ...`. O aplicativo lê este arquivo para a janela de
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
-sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`.
+sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
-## Próxima versão
+## 0.7.0 (2026-12-11)
+- **Celular**: o ícone da tela de início vai dentro da própria página (o iOS o busca por fora do Safari e, sem confiar no certificado, mostrava só uma letra); a página de pareamento avisa quando o navegador ainda não confia no certificado.
+- **Celular**: aba Senhas adaptada (sub-abas que rolam, cartões com texto inteiro e só o botão de copiar) e a tela de desbloqueio não oferece mais Touch ID, Windows Hello nem chave de segurança pelo celular.
+- **Celular**: um aparelho já pareado que escaneia o QR (ou abre a página de pareamento) agora vai direto para o app, em vez de ver um erro em JSON; as mensagens de erro da API passam a declarar UTF-8 (acentos corretos no Safari).
+- **Celular**: o atalho de Auditoria saiu da barra do topo e foi para o menu ≡.
 - **Troca segura no celular**: liberada no acesso restrito (ela só cifra o que o celular manda ou grava um segredo recebido; não lê nada do cofre).
 - **Celular de verdade**: o app agora se adapta à tela do telefone (barra de topo em duas linhas com atalhos que rolam, listas em duas linhas, detalhe em tela cheia, janelas e menus que sobem de baixo, alvos de toque de 44 px, campos de 16 px que não dão zoom no iPhone). Pelo celular, o app esconde o que o acesso restrito bloqueia (importar, backups, conectores etc.).
 - **Ícone do celular**: ao adicionar à tela de início pelo acesso de rede local, o ícone é o mesmo do Ferrolho com um selo discreto de telefone. Corrigido: o iPhone não trazia o ícone porque o busca sem o cookie de pareamento.

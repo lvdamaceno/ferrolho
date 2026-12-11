@@ -420,8 +420,8 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
   .top-search{order:4;width:100%;flex:1 0 100%}.top-search kbd{display:none}
   .top-nav{order:5;width:100%;flex:1 0 100%;overflow-x:auto;gap:4px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .top-nav::-webkit-scrollbar{display:none}
-  .top-nav .nav-btn{flex:none;font-size:13px;gap:6px;padding:8px 12px;border:1px solid var(--line)}
-  .top-nav .sponsor{display:none}
+  .top-nav .nav-btn{flex:1 1 0;min-width:max-content;justify-content:center;font-size:13px;gap:6px;padding:8px 12px;border:1px solid var(--line)}
+  .top-nav .sponsor,.top-nav .nav-audit{display:none}
   .page{padding:14px calc(14px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
   .page-head{flex-wrap:wrap;gap:10px;margin:6px 0 14px}.page-head h1{font-size:21px;white-space:normal;overflow-wrap:anywhere}
   .page-head .actions{flex:1 0 100%}
@@ -463,6 +463,13 @@ code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
   .toasts{bottom:calc(16px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none}
   .toast{width:100%}
   .guide-page,.guide-main{max-width:none}.g-row{grid-template-columns:1fr;gap:4px}
+  /* passwords tab: sub-tabs scroll sideways, cards keep only the copy buttons (the rest is in the detail) */
+  .sub-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:0 14px 4px}
+  .sub-tabs::-webkit-scrollbar{display:none}.sub-tab{flex:none;white-space:nowrap}
+  .kcard{gap:12px}.kc-act a.btn.icon,.kc-act>:last-child{display:none}
+  .kc-name{font-size:16px}.kc-sub{font-size:14px}.kc-host{font-size:12.5px}
+  .pw-health{flex-wrap:wrap}
+  .detail .kv{align-items:center;flex-wrap:wrap;min-height:40px}
   .welcome{margin-top:6vh}
   .auth{padding:16px}.auth-card{padding:22px}
 }

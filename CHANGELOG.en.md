@@ -4,7 +4,11 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
-## Next version
+## 0.7.0 (2026-12-11)
+- **Phone**: the home-screen icon now ships inside the page itself (iOS fetches it outside Safari and, without trusting the certificate, showed just a letter); the pairing page warns when the browser does not trust the certificate yet.
+- **Phone**: Passwords tab adapted (sideways-scrolling sub-tabs, cards with the full text and just the copy button) and the unlock screen no longer offers Touch ID, Windows Hello or security key on the phone.
+- **Phone**: an already paired device that scans the QR (or opens the pairing page) now goes straight to the app instead of seeing a JSON error; API error messages now declare UTF-8 (correct accents in Safari).
+- **Phone**: the Audit shortcut moved from the top bar to the ≡ menu.
 - **Secure swap on the phone**: allowed under the restricted access (it only encrypts what the phone sends or saves a received secret; it reads nothing from the vault).
 - **A real phone layout**: the app now adapts to the phone screen (two-line top bar with sideways-scrolling shortcuts, two-line lists, full-screen detail, dialogs and menus that slide up from the bottom, 44 px touch targets, 16 px fields that do not zoom on iPhone). On the phone the app hides what the restricted access blocks (import, backups, connectors, etc.).
 - **Phone icon**: when added to the home screen through local-network access, the icon is the usual Ferrolho one with a discreet phone badge. Fixed: iPhone did not get the icon because it fetches it without the pairing cookie.

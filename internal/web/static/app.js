@@ -665,7 +665,7 @@ function buildShell() {
       h('nav', { class: 'top-nav' },
         S.restricted ? null : nav(t('connectors'), 'cloud', openConnectors),
         nav(t('shareShort'), 'share', openShare, t('shareTitle')),
-        nav(t('auditShort'), 'list', openAudit, t('audit')),
+        (() => { const b = nav(t('auditShort'), 'list', openAudit, t('audit')); b.classList.add('nav-audit'); return b; })(),
         nav(t('generatorShort'), 'sparkle', openGenerator, t('generator')),
         S.restricted ? null : nav(t('cliGuideShort'), 'terminal', openCliGuide, t('cliGuide')),
         S.restricted ? null : nav(t('contactShort'), 'mail', openContact, t('contactTip')),
@@ -1548,7 +1548,9 @@ async function linkConnectorService(c, project, env) {
 function accountMenuBtn() {
   const b = iconBtn('menu', t('menuTip'), () => {
     const R = S.restricted; // phone / remote session: the server only allows part of the app
+    const phone = window.matchMedia('(max-width:700px)').matches; // on a phone the audit shortcut lives in this menu
     menu(b, [
+      phone ? { icon: 'list', label: t('audit'), onclick: openAudit } : null,
       { icon: 'check', label: t('health'), onclick: openHealth },
       R ? null : { icon: 'upload', label: t('importFrom'), onclick: openImportFrom },
       R ? null : { icon: 'download', label: t('backups'), onclick: openBackups },

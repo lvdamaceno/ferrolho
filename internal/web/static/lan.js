@@ -27,6 +27,7 @@
       codeL: 'Código de 8 números', nameL: 'Nome deste aparelho', go: 'Parear', pairing: 'Pareando…',
       err: 'Não deu certo', foot: 'O cofre fica no computador. Este celular não guarda nada e entra com a senha mestra.',
       def: ios ? 'iPhone' : android ? 'Android' : 'Celular',
+      insecure: 'O navegador ainda <b>não confia</b> neste certificado (você só passou pelo aviso). Conclua o passo 1: sem isso o ícone na tela de início não aparece e a conexão não fica protegida.',
     },
     en: {
       sub: 'Open your vault from your phone, securely, over your own network.',
@@ -49,12 +50,14 @@
       codeL: '8-digit code', nameL: 'Name of this device', go: 'Pair', pairing: 'Pairing…',
       err: 'It did not work', foot: 'The vault stays on the computer. This phone stores nothing and signs in with the master password.',
       def: ios ? 'iPhone' : android ? 'Android' : 'Phone',
+      insecure: 'The browser does <b>not trust</b> this certificate yet (you only clicked past the warning). Finish step 1: without it the home-screen icon will not show and the connection is not protected.',
     },
   }[pt ? 'pt' : 'en'];
   document.documentElement.lang = pt ? 'pt-BR' : 'en';
   document.querySelectorAll('[data-i]').forEach((el) => { const v = T[el.dataset.i]; if (v) el.innerHTML = v; }); // texts above are ours, never user input
   $('os-ios').hidden = !ios; $('os-android').hidden = !android; $('os-other').hidden = ios || android;
   $('name').value = T.def;
+  if (location.protocol === 'https:' && window.isSecureContext === false) $('insecure').hidden = false;
 
   const KEY = 'ferrolho-cert-done';
   const setDone = (d) => {

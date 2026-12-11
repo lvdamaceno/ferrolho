@@ -73,9 +73,7 @@ type lanState struct {
 	exp   time.Time
 	tries int
 
-	devMu  sync.Mutex
-	devs   []lanDevice
-	devMod time.Time
+	devMu sync.Mutex
 }
 
 // LANInfo é o que o comando mostra ao ligar o modo.
@@ -451,22 +449,17 @@ func (s *Server) lanRevokeAPI(w http.ResponseWriter, r *http.Request, _ *vault.V
 func (l *lanState) devFile() string { return filepath.Join(l.dir, "devices.json") }
 
 // devices relê o arquivo quando ele muda (assim `ferrolho lan revoke` vale na hora).
+// devices lê a lista do disco a cada chamada. O arquivo é minúsculo e não há cache: remover um aparelho
+// (pelo app ou por `ferrolho lan revoke`, outro processo) vale na hora, sem depender da data de modificação
+// do arquivo, que no Windows tem resolução grosseira.
 func (l *lanState) devices() []lanDevice {
 	l.devMu.Lock()
 	defer l.devMu.Unlock()
-	st, err := os.Stat(l.devFile())
-	if err != nil {
-		l.devs, l.devMod = nil, time.Time{}
-		return nil
+	var d []lanDevice
+	if b, err := os.ReadFile(l.devFile()); err == nil {
+		_ = json.Unmarshal(b, &d)
 	}
-	if !st.ModTime().Equal(l.devMod) {
-		var d []lanDevice
-		if b, err := os.ReadFile(l.devFile()); err == nil {
-			_ = json.Unmarshal(b, &d)
-		}
-		l.devs, l.devMod = d, st.ModTime()
-	}
-	return append([]lanDevice(nil), l.devs...)
+	return d
 }
 
 func saveLANDevices(dir string, d []lanDevice) error {
@@ -688,7 +681,6 @@ func (s *Server) lanPair(w http.ResponseWriter, r *http.Request) {
 	devs = append(devs, lanDevice{ID: randHex(4), Name: name, Hash: sha256hex(token), Created: time.Now().UTC()})
 	l.devMu.Lock()
 	err := saveLANDevices(l.dir, devs)
-	l.devMod = time.Time{} // força reler
 	l.devMu.Unlock()
 	if err != nil {
 		jsonErr(w, 500, err.Error())

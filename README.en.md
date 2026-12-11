@@ -503,6 +503,9 @@ ferrolho backup verify ~/Dropbox/vault.bak  # proves it opens with the password
 ```bash
 ferrolho import-from bitwarden.json --project Imported
 ferrolho import-from --format csv passwords.csv
+ferrolho import-from passwords.csv --dry-run                  # only shows new, identical and conflicting items
+ferrolho import-from passwords.csv --on-duplicate update      # keep (keeps both) | skip | update
+# without --on-duplicate, in a terminal, Ferrolho asks for each different password: update, keep both or skip (the old password goes to the history)
 ```
 
 > 💡 After importing, delete the exported file: it holds the passwords in plain text.

@@ -94,7 +94,7 @@ Segurança e organização:
   recover | recovery-combine   recupera o acesso com a chave (ou com K partes) e define nova senha
   trash list | restore ID | purge ID | empty   lixeira (itens apagados ficam 30 dias)
   health                        auditor: senhas fracas, repetidas, antigas e prestes a vencer
-  import-from [--format auto|bitwarden-json|csv] ARQ [--project NOME]   importa de Bitwarden/1Password/Chrome/LastPass/KeePass
+  import-from [--format auto|bitwarden-json|csv] ARQ [--project NOME] [--on-duplicate keep|skip|update] [--dry-run]   importa de Bitwarden/1Password/Chrome/LastPass/KeePass
   totp PROJETO NOME             mostra o código de 2 etapas do item
 
 Enviar/receber segredos com segurança (criptografado de ponta a ponta):
@@ -1664,8 +1664,10 @@ func cmdImportFrom(v *vault.Vault, args []string) error {
 	fs := flag.NewFlagSet("import-from", flag.ExitOnError)
 	format := fs.String("format", "auto", "auto | bitwarden-json | csv")
 	project := fs.String("project", "Importados", "projeto para itens sem pasta")
+	onDup := fs.String("on-duplicate", "keep", "se a senha for diferente da guardada: keep (mantém as duas) | skip | update (troca; a antiga vai para o histórico). Sem a opção, num terminal, o Ferrolho pergunta")
+	dry := fs.Bool("dry-run", false, "só mostra o que aconteceria, sem gravar")
 	if len(args) == 0 {
-		return errors.New("uso: ferrolho import-from [--format auto] ARQUIVO [--project NOME]")
+		return errors.New("uso: ferrolho import-from [--format auto] ARQUIVO [--project NOME] [--on-duplicate keep|skip|update] [--dry-run]")
 	}
 	file := args[0]
 	_ = fs.Parse(args[1:])
@@ -1677,12 +1679,70 @@ func cmdImportFrom(v *vault.Vault, args []string) error {
 	if err != nil {
 		return err
 	}
-	var added, skipped int
-	if err := v.Update(func(d *vault.Data) (err error) { added, skipped, err = d.ImportItems(items, *project); return }); err != nil {
+	explicit := false
+	fs.Visit(func(f *flag.Flag) { explicit = explicit || f.Name == "on-duplicate" })
+	opt := vault.ImportOptions{DefaultProject: *project, OnDuplicate: *onDup, DryRun: *dry}
+	if !explicit && !*dry && term.IsTerminal(int(os.Stdin.Fd())) {
+		opt.Decide = askDuplicate()
+	}
+	var rep vault.ImportReport
+	run := func(d *vault.Data) (err error) { rep, err = d.ImportWith(items, opt); return }
+	if *dry {
+		if err := v.View(run); err != nil {
+			return err
+		}
+	} else if err := v.Update(run); err != nil {
 		return err
 	}
-	fmt.Printf("%d itens encontrados: %d importados, %d ignorados (duplicados).\nApague o arquivo exportado: ele contém suas senhas em texto puro.\n", len(items), added, skipped)
+	prefix := ""
+	if *dry {
+		prefix = "[simulação, nada foi gravado] "
+	}
+	fmt.Printf("%s%d itens encontrados: %d novos, %d já existiam iguais, %d com conflito (senha ou dados diferentes).\n", prefix, len(items), rep.New, rep.Identical, rep.Conflicts)
+	if rep.Conflicts > 0 {
+		fmt.Printf("%sConflitos: %d mantidos como cópia, %d ignorados, %d atualizados (modo %s).\n", prefix, rep.Added, rep.Skipped, rep.Updated, *onDup)
+	}
+	if !*dry {
+		fmt.Println("Apague o arquivo exportado: ele contém suas senhas em texto puro.")
+	}
 	return nil
+}
+
+// askDuplicate pergunta o que fazer quando a senha importada difere da guardada.
+// Lembra a resposta "para todos" até o fim da importação. Nunca mostra senhas.
+func askDuplicate() func(vault.ImportConflict) string {
+	sticky := ""
+	return func(c vault.ImportConflict) string {
+		if sticky != "" {
+			return sticky
+		}
+		who := c.Existing
+		if c.Site != "" || c.User != "" {
+			who = fmt.Sprintf("%s (%s, %s)", c.Existing, c.Site, c.User)
+		}
+		fmt.Fprintf(os.Stderr, "\nA senha de %q em %q é diferente da que está no arquivo.\n", who, c.Project)
+		for {
+			fmt.Fprint(os.Stderr, "  [a] atualizar  [m] manter as duas  [p] pular  [ta] atualizar todas  [tm] manter todas  (padrão: m): ")
+			line, err := stdinReader.ReadString('\n')
+			switch strings.ToLower(strings.TrimSpace(line)) {
+			case "a":
+				return vault.DupUpdate
+			case "", "m":
+				return vault.DupKeep
+			case "p":
+				return vault.DupSkip
+			case "ta":
+				sticky = vault.DupUpdate
+				return sticky
+			case "tm":
+				sticky = vault.DupKeep
+				return sticky
+			}
+			if err != nil {
+				return vault.DupKeep
+			}
+		}
+	}
 }
 
 func cmdTOTP(v *vault.Vault, args []string) error {

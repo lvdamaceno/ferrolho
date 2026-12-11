@@ -525,6 +525,9 @@ ferrolho backup verify ~/Dropbox/cofre.bak  # prova que abre com a senha
 ```bash
 ferrolho import-from bitwarden.json --project Importados
 ferrolho import-from --format csv senhas.csv
+ferrolho import-from senhas.csv --dry-run                  # só mostra novos, iguais e conflitos
+ferrolho import-from senhas.csv --on-duplicate update      # keep (mantém as duas) | skip | update
+# sem --on-duplicate, num terminal, o Ferrolho pergunta a cada senha diferente: atualizar, manter as duas ou pular (a senha antiga vai para o histórico)
 ```
 
 > 💡 Depois de importar, apague o arquivo exportado: ele contém as senhas em texto puro.

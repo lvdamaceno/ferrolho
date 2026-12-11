@@ -434,6 +434,7 @@ Store the platform token once; it lives **inside the vault**, encrypted:
 ```bash
 ferrolho render key "My Workspace"       # paste the Render API key
 ferrolho render import-all                 # bring in every service (does not change Render)
+ferrolho render import-all --on-conflict update   # variable already exists with another value: keep (default) | update; in a terminal, it asks
 ```
 
 ```bash
@@ -585,6 +586,7 @@ Besides Render, Ferrolho connects to other platforms. **You choose which ones to
 ferrolho connector token vercel Company      # stores the token (hidden) and enables the connector
 ferrolho connector services vercel
 ferrolho connector import-all vercel
+ferrolho connector import-all vercel --on-conflict update   # keep (default) | update; in a terminal, it asks
 ferrolho connector link myapp/production vercel "Company/site"
 ferrolho connector diff myapp/production
 ferrolho connector push myapp/production

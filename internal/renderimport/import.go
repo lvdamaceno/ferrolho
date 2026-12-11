@@ -17,6 +17,7 @@ type Line struct {
 	Workspace string `json:"workspace"`
 	Count     int    `json:"count"`
 	Skipped   int    `json:"skipped"`
+	Conflicts int    `json:"conflicts,omitempty"` // variáveis que já existiam com valor diferente e foram mantidas
 	Error     string `json:"error,omitempty"`
 }
 
@@ -28,7 +29,7 @@ type Report struct {
 // All imports every service reachable by the stored Render keys, mirroring the
 // Render dashboard layout. Environments imported earlier are moved, not duplicated.
 // Nothing is changed on Render.
-func All(ctx context.Context, v *vault.Vault) (*Report, error) {
+func All(ctx context.Context, v *vault.Vault, opt vault.VarImportOptions) (*Report, error) {
 	keyOf := map[string]string{}
 	var keys []render.Keyed
 	_ = v.View(func(d *vault.Data) error {
@@ -113,9 +114,13 @@ func All(ctx context.Context, v *vault.Vault) (*Report, error) {
 			e.RenderServiceID, e.RenderWorkspace, e.RenderKeyLabel = f.svc.ID, f.svc.OwnerName, f.svc.KeyLabel
 			d.Projects[name].Group = slots[i].Group
 			for k, val := range f.remote {
-				if d.SetVar(name, envName, k, val) != nil {
+				switch res, err := d.ImportVar(name, envName, k, val, opt); {
+				case err != nil:
 					ln.Skipped++
-				} else {
+				case res == vault.VarKept:
+					ln.Skipped++
+					ln.Conflicts++
+				default:
 					ln.Count++
 				}
 			}

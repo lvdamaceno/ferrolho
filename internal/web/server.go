@@ -975,7 +975,7 @@ func (s *Server) renderImportAll(w http.ResponseWriter, r *http.Request, v *vaul
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
-	rep, err := renderimport.All(r.Context(), v)
+	rep, err := renderimport.All(r.Context(), v, vault.VarImportOptions{})
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
@@ -1125,7 +1125,7 @@ func (s *Server) connectorImportAll(w http.ResponseWriter, r *http.Request, v *v
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
-	rep, err := connimport.All(ctx, v, in.ID)
+	rep, err := connimport.All(ctx, v, in.ID, vault.VarImportOptions{})
 	if err != nil {
 		jsonErr(w, 502, err.Error())
 		return

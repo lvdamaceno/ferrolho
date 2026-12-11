@@ -80,11 +80,12 @@ func ListServices(ctx context.Context, v *vault.Vault, id string) ([]Tagged, []s
 
 // Line is one row of an import report.
 type Line struct {
-	Service string `json:"service"`
-	Project string `json:"project"`
-	Count   int    `json:"count"`
-	Skipped int    `json:"skipped"`
-	Error   string `json:"error,omitempty"`
+	Service   string `json:"service"`
+	Project   string `json:"project"`
+	Count     int    `json:"count"`
+	Skipped   int    `json:"skipped"`
+	Conflicts int    `json:"conflicts,omitempty"` // variáveis que já existiam com valor diferente e foram mantidas
+	Error     string `json:"error,omitempty"`
 }
 
 type Report struct {
@@ -108,7 +109,7 @@ func Slot(c connector.Info, s connector.Service, account string) (group, project
 }
 
 // All imports every service of the connector (read-capable connectors only).
-func All(ctx context.Context, v *vault.Vault, id string) (*Report, error) {
+func All(ctx context.Context, v *vault.Vault, id string, opt vault.VarImportOptions) (*Report, error) {
 	conn, ok := connector.Get(id)
 	if !ok {
 		return nil, fmt.Errorf("conector desconhecido: %s", id)
@@ -173,9 +174,13 @@ func All(ctx context.Context, v *vault.Vault, id string) (*Report, error) {
 			e.Link = &vault.Link{Connector: id, ServiceID: s.ID, Account: s.Account, Name: s.Name, Workspace: s.Workspace}
 			d.Projects[project].Group = group
 			for k, val := range f.vars {
-				if d.SetVar(project, env, k, val) != nil {
+				switch res, err := d.ImportVar(project, env, k, val, opt); {
+				case err != nil:
 					ln.Skipped++
-				} else {
+				case res == vault.VarKept:
+					ln.Skipped++
+					ln.Conflicts++
+				default:
 					ln.Count++
 				}
 			}

@@ -1020,7 +1020,11 @@ func cmdConnector(v *vault.Vault, args []string) error {
 		if err := need(1, "import-all ID"); err != nil {
 			return err
 		}
-		rep, err := connimport.All(ctx, v, rest[0])
+		opt, err := varImportOptions(rest[1:])
+		if err != nil {
+			return err
+		}
+		rep, err := connimport.All(ctx, v, rest[0], opt)
 		if err != nil {
 			return err
 		}
@@ -1035,6 +1039,9 @@ func cmdConnector(v *vault.Vault, args []string) error {
 			extra := ""
 			if l.Skipped > 0 {
 				extra = fmt.Sprintf(" (%d ignoradas)", l.Skipped)
+			}
+			if l.Conflicts > 0 {
+				extra += fmt.Sprintf(" — %d já existiam com valor diferente e foram mantidas (use --on-conflict update para trocar)", l.Conflicts)
 			}
 			fmt.Printf("✓ %-50s %d variáveis%s\n", l.Project, l.Count, extra)
 		}
@@ -1284,7 +1291,11 @@ func cmdRender(v *vault.Vault, args []string) error {
 			return nil
 		})
 	case "import-all":
-		rep, err := renderimport.All(ctx, v)
+		opt, err := varImportOptions(rest)
+		if err != nil {
+			return err
+		}
+		rep, err := renderimport.All(ctx, v, opt)
 		if err != nil {
 			return err
 		}
@@ -1299,6 +1310,9 @@ func cmdRender(v *vault.Vault, args []string) error {
 			extra := ""
 			if l.Skipped > 0 {
 				extra = fmt.Sprintf(" (%d ignoradas)", l.Skipped)
+			}
+			if l.Conflicts > 0 {
+				extra += fmt.Sprintf(" — %d já existiam com valor diferente e foram mantidas (use --on-conflict update para trocar)", l.Conflicts)
 			}
 			fmt.Printf("✓ %-50s %d variáveis%s\n", l.Project, l.Count, extra)
 		}
@@ -1740,6 +1754,56 @@ func askDuplicate() func(vault.ImportConflict) string {
 			}
 			if err != nil {
 				return vault.DupKeep
+			}
+		}
+	}
+}
+
+// varImportOptions lê --on-conflict keep|update. Sem a opção, num terminal, pergunta
+// a cada variável que já existe com valor diferente; sem terminal, mantém o valor atual.
+func varImportOptions(args []string) (vault.VarImportOptions, error) {
+	fs := flag.NewFlagSet("import", flag.ContinueOnError)
+	mode := fs.String("on-conflict", "", "se a variável já existir com outro valor: keep (padrão) | update (o antigo vai para o histórico). Sem a opção, num terminal, o Ferrolho pergunta")
+	if err := fs.Parse(args); err != nil {
+		return vault.VarImportOptions{}, err
+	}
+	if fs.NArg() > 0 {
+		return vault.VarImportOptions{}, fmt.Errorf("argumento inesperado %q", fs.Arg(0))
+	}
+	if *mode != "" && *mode != vault.VarKeep && *mode != vault.VarUpdate {
+		return vault.VarImportOptions{}, fmt.Errorf("--on-conflict deve ser keep ou update")
+	}
+	o := vault.VarImportOptions{OnConflict: *mode}
+	if *mode == "" && term.IsTerminal(int(os.Stdin.Fd())) {
+		o.Decide = askVarConflict()
+	}
+	return o, nil
+}
+
+func askVarConflict() func(vault.VarConflict) string {
+	sticky := ""
+	return func(c vault.VarConflict) string {
+		if sticky != "" {
+			return sticky
+		}
+		fmt.Fprintf(os.Stderr, "\nA variável %s em %s/%s tem valor diferente no serviço.\n", c.Key, c.Project, c.Env)
+		for {
+			fmt.Fprint(os.Stderr, "  [a] atualizar  [m] manter a atual  [ta] atualizar todas  [tm] manter todas  (padrão: m): ")
+			line, err := stdinReader.ReadString('\n')
+			switch strings.ToLower(strings.TrimSpace(line)) {
+			case "a":
+				return vault.VarUpdate
+			case "", "m":
+				return vault.VarKeep
+			case "ta":
+				sticky = vault.VarUpdate
+				return sticky
+			case "tm":
+				sticky = vault.VarKeep
+				return sticky
+			}
+			if err != nil {
+				return vault.VarKeep
 			}
 		}
 	}

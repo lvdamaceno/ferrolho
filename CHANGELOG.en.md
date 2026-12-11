@@ -4,6 +4,9 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## 0.7.1 (2026-12-11)
+- **Security**: removing a paired device from phone access now takes effect immediately on every system. Before, the list was cached by the file's modification time and, in rare cases (writes very close together, or removal through `ferrolho lan revoke` in another process), a removed device could keep getting in.
+
 ## 0.7.0 (2026-12-11)
 - **Phone**: the home-screen icon now ships inside the page itself (iOS fetches it outside Safari and, without trusting the certificate, showed just a letter); the pairing page warns when the browser does not trust the certificate yet.
 - **Phone**: Passwords tab adapted (sideways-scrolling sub-tabs, cards with the full text and just the copy button) and the unlock screen no longer offers Touch ID, Windows Hello or security key on the phone.

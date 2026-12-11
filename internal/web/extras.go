@@ -325,7 +325,11 @@ func (s *Server) healthBreach(w http.ResponseWriter, r *http.Request, v *vault.V
 // ---------- import from other managers ----------
 
 func (s *Server) importManager(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{ Format, Text, Project, Category string }
+	var in struct {
+		Format, Text, Project, Category string
+		DryRun                          bool   `json:"dry_run"`
+		OnDuplicate                     string `json:"on_duplicate"`
+	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
 		return
@@ -335,16 +339,33 @@ func (s *Server) importManager(w http.ResponseWriter, r *http.Request, v *vault.
 		jsonErr(w, 400, err.Error())
 		return
 	}
-	var added, skipped int
-	err = v.Update(func(d *vault.Data) (err error) {
-		added, skipped, err = d.ImportInto(items, in.Project, in.Category)
-		return
-	})
+	opt := vault.ImportOptions{DefaultProject: in.Project, Category: in.Category, OnDuplicate: in.OnDuplicate, DryRun: in.DryRun}
+	var rep vault.ImportReport
+	run := func(d *vault.Data) (err error) { rep, err = d.ImportWith(items, opt); return }
+	if in.DryRun {
+		err = v.View(run)
+	} else {
+		err = v.Update(run)
+	}
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
 	}
-	writeJSON(w, map[string]int{"found": len(items), "added": added, "skipped": skipped})
+	type conflict struct {
+		Project  string `json:"project"`
+		Existing string `json:"existing"`
+		Site     string `json:"site"`
+		User     string `json:"user"`
+	}
+	list := []conflict{}
+	for _, c := range rep.List {
+		list = append(list, conflict{c.Project, c.Existing, c.Site, c.User})
+	}
+	writeJSON(w, map[string]any{
+		"found": len(items), "new": rep.New, "identical": rep.Identical, "conflicts": rep.Conflicts,
+		"added": rep.New + rep.Added, "kept": rep.Added, "skipped": rep.Skipped + rep.Identical, "updated": rep.Updated,
+		"dry_run": in.DryRun, "list": list,
+	})
 }
 
 // ---------- backups ----------

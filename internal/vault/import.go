@@ -45,7 +45,11 @@ type ImportConflict struct {
 type ImportReport struct {
 	New, Identical, Conflicts int
 	Added, Skipped, Updated   int
+	List                      []ImportConflict // os conflitos (no máximo MaxImportList), sem valores secretos
 }
+
+// MaxImportList limita quantos conflitos entram em ImportReport.List.
+const MaxImportList = 200
 
 // ImportItems stores imported entries as project secrets. Entries without a
 // folder go to defaultProject. Identical entries (same name and value) are
@@ -235,12 +239,15 @@ func (d *Data) importOne(it importers.Item, defaultProject, category string, o I
 	}
 	rep.Conflicts++
 	mode := o.OnDuplicate
+	c := ImportConflict{Project: project, Existing: conflict, Incoming: name}
+	if ex := p.Secrets[conflict]; ex != nil {
+		c.Site = importHost(fieldByNames(ex.Fields, "url", "site", "link", "website"))
+		c.User = fieldByNames(ex.Fields, "usuário", "usuario", "user", "username", "e-mail", "email", "login")
+	}
+	if len(rep.List) < MaxImportList {
+		rep.List = append(rep.List, c)
+	}
 	if o.Decide != nil {
-		c := ImportConflict{Project: project, Existing: conflict, Incoming: name}
-		if ex := p.Secrets[conflict]; ex != nil {
-			c.Site = importHost(fieldByNames(ex.Fields, "url", "site", "link", "website"))
-			c.User = fieldByNames(ex.Fields, "usuário", "usuario", "user", "username", "e-mail", "email", "login")
-		}
 		switch m := o.Decide(c); m {
 		case DupKeep, DupSkip, DupUpdate:
 			mode = m

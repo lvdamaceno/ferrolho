@@ -968,14 +968,18 @@ func (s *Server) renderImport(w http.ResponseWriter, r *http.Request, v *vault.V
 	writeJSON(w, map[string]int{"imported": len(remote)})
 }
 
+func validOnConflict(m string) bool { return m == "" || m == vault.VarKeep || m == vault.VarUpdate }
+
 // renderImportAll imports every service of every stored key (see renderimport).
 func (s *Server) renderImportAll(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{}
-	if r.Method != "POST" || readJSON(r, &in) != nil {
+	var in struct {
+		OnConflict string `json:"on_conflict"`
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil || !validOnConflict(in.OnConflict) {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
-	rep, err := renderimport.All(r.Context(), v, vault.VarImportOptions{})
+	rep, err := renderimport.All(r.Context(), v, vault.VarImportOptions{OnConflict: in.OnConflict})
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
@@ -1118,14 +1122,17 @@ func (s *Server) connectorServices(w http.ResponseWriter, r *http.Request, v *va
 }
 
 func (s *Server) connectorImportAll(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{ ID string }
-	if r.Method != "POST" || readJSON(r, &in) != nil {
+	var in struct {
+		ID         string
+		OnConflict string `json:"on_conflict"`
+	}
+	if r.Method != "POST" || readJSON(r, &in) != nil || !validOnConflict(in.OnConflict) {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
-	rep, err := connimport.All(ctx, v, in.ID, vault.VarImportOptions{})
+	rep, err := connimport.All(ctx, v, in.ID, vault.VarImportOptions{OnConflict: in.OnConflict})
 	if err != nil {
 		jsonErr(w, 502, err.Error())
 		return

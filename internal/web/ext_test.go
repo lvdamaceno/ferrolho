@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -231,5 +232,52 @@ func TestFirefoxExtensionOrigin(t *testing.T) {
 	const ff = "moz-extension://3f2c1a9e-0000-4000-8000-123456789abc"
 	if rr, _ := ts.do("/ext/logins", ff, strings.Repeat("a", 64), nil, map[string]any{"URL": "https://instagram.com"}); rr.Code != 401 {
 		t.Fatalf("Firefox sem pareamento deve receber 401, veio %d", rr.Code)
+	}
+}
+
+func TestImportManagerPreviewAndModes(t *testing.T) {
+	ts := newTestSrv(t)
+	const origin = "http://127.0.0.1:47821"
+	rr, _ := ts.do("/api/setup", origin, "", nil, map[string]any{"Password": "Correct-Horse-Battery-Staple-42!"})
+	var cookie *http.Cookie
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == "ferrolho_session" {
+			cookie = c
+		}
+	}
+	if cookie == nil {
+		t.Fatal("sem sessão")
+	}
+	csv := func(pw string) string {
+		return "name,url,username,password\nGitHub,https://github.com,ana@x.com," + pw + "\n"
+	}
+	imp := func(extra map[string]any) map[string]any {
+		body := map[string]any{"format": "csv", "text": csv("velha"), "project": "Senhas"}
+		for k, v := range extra {
+			body[k] = v
+		}
+		_, out := ts.do("/api/import-manager", origin, "", cookie, body)
+		return out
+	}
+	if out := imp(nil); out["new"] != float64(1) || out["added"] != float64(1) {
+		t.Fatalf("primeira importação: %v", out)
+	}
+	// mesma conta, outra senha, em simulação: lista o conflito e não grava
+	out := imp(map[string]any{"text": csv("nova"), "dry_run": true})
+	list, _ := out["list"].([]any)
+	if out["conflicts"] != float64(1) || len(list) != 1 || out["dry_run"] != true {
+		t.Fatalf("preview: %v", out)
+	}
+	if strings.Contains(fmt.Sprint(out), "nova") || strings.Contains(fmt.Sprint(out), "velha") {
+		t.Fatal("a resposta não pode conter senhas")
+	}
+	if out := imp(map[string]any{"text": csv("nova"), "dry_run": true}); out["conflicts"] != float64(1) {
+		t.Fatalf("a simulação não deve gravar: %v", out)
+	}
+	if out := imp(map[string]any{"text": csv("nova"), "on_duplicate": "update"}); out["updated"] != float64(1) {
+		t.Fatalf("update: %v", out)
+	}
+	if out := imp(map[string]any{"text": csv("nova"), "on_duplicate": "bogus"}); out["error"] == nil && out["updated"] != nil {
+		t.Fatalf("modo inválido deveria falhar: %v", out)
 	}
 }

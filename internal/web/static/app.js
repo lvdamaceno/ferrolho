@@ -71,7 +71,7 @@ const I18N = {
     backupsHelp: 'Cópias criptografadas do cofre, com rotação automática. Pasta:', backupAuto: 'Fazer backups automáticos', backupKeep: 'Quantos guardar', backupEvery: 'Intervalo mínimo (horas)', backupNow: 'Fazer backup agora', backupList: 'Backups existentes', backupNone: 'Nenhum backup ainda.', backupVerify: 'Verificar', backupVerifyHelp: 'Abre o backup com a senha para provar que está íntegro (nada é alterado).', backupOk: 'Backup íntegro: abre normalmente ({n} projetos).',
     trashHelp: 'Itens apagados ficam aqui por 30 dias e podem ser restaurados.', trashNone: 'A lixeira está vazia.', trashPurge: 'Apagar definitivamente', trashEmpty: 'Esvaziar lixeira', trashEmptyAsk: 'Apagar tudo da lixeira definitivamente?',
     healthSummary: '{n} itens analisados. Nenhum valor é exibido aqui.', healthOk: 'Nenhum problema encontrado.', healthWeak: 'Senhas fracas', healthReused: 'Mesma senha em vários itens', healthOld: 'Sem troca há muito tempo', healthExpiring: 'Expirando ou expirados', healthBreach: 'Verificar vazamentos', healthBreachHelp: 'Consulta o serviço Have I Been Pwned. Só os 5 primeiros caracteres do hash de cada senha saem do seu computador; as senhas nunca são enviadas. Só roda quando você clica.', healthBreachRun: 'Verificar agora', healthBreachDone: '{n} senhas verificadas; {f} apareceram em vazamentos.', healthBreachFound: 'Senhas vazadas (troque!)',
-    importFromHelp: 'Importe uma exportação do Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass ou KeePass (CSV). Apague o arquivo depois: ele contém senhas em texto puro.', importAuto: 'Detectar automaticamente', importFormat: 'Formato', importPaste: 'Cole o conteúdo do arquivo aqui ou escolha o arquivo', importProject: 'Projeto para itens sem pasta', importRun: 'Importar', importResult: '{f} itens: {a} importados, {s} ignorados (duplicados).',
+    importFromHelp: 'Importe uma exportação do Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass ou KeePass (CSV). Apague o arquivo depois: ele contém senhas em texto puro.', importAuto: 'Detectar automaticamente', importFormat: 'Formato', importPaste: 'Cole o conteúdo do arquivo aqui ou escolha o arquivo', importProject: 'Projeto para itens sem pasta', importRun: 'Importar', importResult: '{f} itens: {a} importados, {s} ignorados (duplicados).', importResult2: '{f} itens: {n} novos, {u} atualizados, {k} mantidos como cópia, {s} ignorados.', importPreview: '{f} itens: {n} novos, {i} já existem iguais e {c} já existem com senha diferente.', importConflictAsk: 'O que fazer com os {c} itens que já existem com senha diferente?', importModeKeep: 'Manter as duas (a nova ganha um número)', importModeUpdate: 'Atualizar a senha existente (a antiga vai para o histórico)', importModeSkip: 'Pular esses itens', importConfirm: 'Importar agora', varConflictNote: '{n} variáveis já existiam com valor diferente e foram mantidas.', varUpdateAll: 'Atualizar essas {n}', varUpdatedDone: 'Variáveis atualizadas; os valores antigos ficaram no histórico.',
     kinds: { generic: 'Genérico', login: 'Login', wifi: 'Rede Wi-Fi', card: 'Cartão', identity: 'Identidade', ssh: 'Chave SSH', license: 'Licença', note: 'Nota segura' }, kindLabel: 'Tipo', tags: 'Etiquetas', tagsPh: 'ex.: banco, trabalho', favorite: 'Favorito', fields: 'Campos', fieldName: 'Nome', fieldValue: 'Valor', hiddenField: 'Campo oculto', addField: 'Adicionar campo', totpPh: 'Chave TOTP (base32) ou otpauth://', totpTitle: 'Código de 2 etapas', rotateDays: 'Lembrar de trocar a cada (dias, 0 = nunca)', expires: 'Expira em', attachments: 'Anexos', addFile: 'Anexar arquivo (até 1 MiB)', editDetails: 'Detalhes', dueTitle: 'Trocar / expirando',
     renderTitle: 'Conexão com o Render', renderHelp: 'No Render, cada API key vale para UM workspace. Se você usa vários, crie uma key por workspace e adicione todas aqui. Ficam guardadas só dentro do cofre criptografado.',
     renderPerms: 'Ao criar a key, escolha o workspace e marque: Services → Read; Environment variables and secret files → Read & write; Projects and environments → Read (para agrupar como no Render). Ou use "All".',
@@ -153,7 +153,7 @@ const I18N = {
     backupsHelp: 'Encrypted copies of the vault with automatic rotation. Folder:', backupAuto: 'Make automatic backups', backupKeep: 'How many to keep', backupEvery: 'Minimum interval (hours)', backupNow: 'Back up now', backupList: 'Existing backups', backupNone: 'No backups yet.', backupVerify: 'Verify', backupVerifyHelp: 'Opens the backup with the password to prove it is intact (nothing is changed).', backupOk: 'Backup is intact: opens normally ({n} projects).',
     trashHelp: 'Deleted items stay here for 30 days and can be restored.', trashNone: 'The trash is empty.', trashPurge: 'Delete permanently', trashEmpty: 'Empty trash', trashEmptyAsk: 'Permanently delete everything in the trash?',
     healthSummary: '{n} items analysed. No values are shown here.', healthOk: 'No problems found.', healthWeak: 'Weak passwords', healthReused: 'Same password on several items', healthOld: 'Not changed for a long time', healthExpiring: 'Expiring or expired', healthBreach: 'Check for breaches', healthBreachHelp: 'Queries Have I Been Pwned. Only the first 5 characters of each password hash leave your computer; passwords are never sent. Runs only when you click.', healthBreachRun: 'Check now', healthBreachDone: '{n} passwords checked; {f} appeared in breaches.', healthBreachFound: 'Breached passwords (change them!)',
-    importFromHelp: 'Import an export from Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass or KeePass (CSV). Delete the file afterwards: it holds plain-text passwords.', importAuto: 'Detect automatically', importFormat: 'Format', importPaste: 'Paste the file contents here or choose the file', importProject: 'Project for items without a folder', importRun: 'Import', importResult: '{f} items: {a} imported, {s} skipped (duplicates).',
+    importFromHelp: 'Import an export from Bitwarden (JSON/CSV), 1Password, Chrome/Edge/Brave, LastPass or KeePass (CSV). Delete the file afterwards: it holds plain-text passwords.', importAuto: 'Detect automatically', importFormat: 'Format', importPaste: 'Paste the file contents here or choose the file', importProject: 'Project for items without a folder', importRun: 'Import', importResult: '{f} items: {a} imported, {s} skipped (duplicates).', importResult2: '{f} items: {n} new, {u} updated, {k} kept as a copy, {s} skipped.', importPreview: '{f} items: {n} new, {i} already exist identical and {c} already exist with a different password.', importConflictAsk: 'What should happen to the {c} items that already exist with a different password?', importModeKeep: 'Keep both (the new one gets a number)', importModeUpdate: 'Update the existing password (the old one goes to the history)', importModeSkip: 'Skip those items', importConfirm: 'Import now', varConflictNote: '{n} variables already existed with a different value and were kept.', varUpdateAll: 'Update those {n}', varUpdatedDone: 'Variables updated; the old values are in the history.',
     kinds: { generic: 'Generic', login: 'Login', wifi: 'Wi-Fi network', card: 'Card', identity: 'Identity', ssh: 'SSH key', license: 'License', note: 'Secure note' }, kindLabel: 'Type', tags: 'Tags', tagsPh: 'e.g. bank, work', favorite: 'Favorite', fields: 'Fields', fieldName: 'Name', fieldValue: 'Value', hiddenField: 'Hidden field', addField: 'Add field', totpPh: 'TOTP key (base32) or otpauth://', totpTitle: '2-step code', rotateDays: 'Remind to change every (days, 0 = never)', expires: 'Expires on', attachments: 'Attachments', addFile: 'Attach file (up to 1 MiB)', editDetails: 'Details', dueTitle: 'Change / expiring',
     renderTitle: 'Render connection', renderHelp: 'On Render, each API key is scoped to ONE workspace. If you use several, create one key per workspace and add them all here. They are stored only inside the encrypted vault.',
     renderPerms: 'When creating the key, pick the workspace and grant: Services → Read; Environment variables and secret files → Read & write; Projects and environments → Read (to group like Render). Or use "All".',
@@ -1499,6 +1499,7 @@ async function openConnector(info) {
         await refresh();
         report.replaceChildren(...r.errors.map((e) => h('div', { class: 'callout warn' }, e)),
           h('div', { class: 'callout info' }, t('connImported') + ': ' + r.results.filter((x) => !x.error).length + '/' + r.results.length),
+          conflictNote(r.results, () => api('connectors/import-all', 'POST', { id: info.id, on_conflict: 'update' })),
           h('div', { class: 'list' }, r.results.map((x) => h('div', { class: 'svc' }, icon(x.error ? 'x' : 'check'), h('span', { class: 'nm grow' }, x.project), h('span', { class: x.error ? 'err' : 'faint' }, x.error || x.count + ' ' + t('vars'))))));
       } catch (e) { report.replaceChildren(h('div', { class: 'callout danger' }, e.message)); }
     };
@@ -1802,10 +1803,24 @@ async function importEverything() {
       out.replaceChildren(
         h('div', { class: ok ? 'callout info' : 'callout warn' }, t('importedTotal', { n: ok, t: rows.length })),
         warns.map((w) => h('div', { class: 'callout warn' }, '⚠ ' + w)),
+        conflictNote(rows, async () => { for (const c of active) await api(c.builtin ? 'render/import-all' : 'connectors/import-all', 'POST', c.builtin ? { on_conflict: 'update' } : { id: c.id, on_conflict: 'update' }); }),
         h('div', { class: 'list' }, rows.map((x) => h('div', { class: 'svc' }, icon(x.error ? 'x' : 'check'), h('span', { class: 'nm grow' }, x.project || x.service), h('span', { class: 'faint' }, x.from),
           h('span', { class: x.error ? 'err' : 'faint', style: 'margin:0' }, x.error ? x.error : x.count + ' ' + t('varsImported'))))));
       b.remove();
     } })] });
+}
+
+// Aviso depois de importar variáveis: algumas já existiam com outro valor e foram mantidas.
+function conflictNote(rows, rerun) {
+  const n = rows.reduce((a, x) => a + (x.conflicts || 0), 0);
+  if (!n) return null;
+  const box = h('div', { class: 'callout warn' });
+  const b = btn(t('varUpdateAll', { n }), { onclick: async () => {
+    b.disabled = true;
+    try { await rerun(); await refresh(); box.replaceChildren(t('varUpdatedDone')); } catch (e) { box.replaceChildren(e.message); }
+  } });
+  box.replaceChildren(t('varConflictNote', { n }), ' ', b);
+  return box;
 }
 
 function importAll(n, warnings = []) {
@@ -1819,6 +1834,7 @@ function importAll(n, warnings = []) {
         await refresh();
         modal({ title: t('importAll'), wide: true,
           body: h('div', {}, r.errors.map((e) => h('div', { class: 'callout danger' }, '⚠ ' + e)),
+            conflictNote(r.results, () => api('render/import-all', 'POST', { on_conflict: 'update' })),
             h('div', { class: 'list' }, r.results.map((x) => h('div', { class: 'svc' }, icon(x.error ? 'x' : 'check'), h('span', { class: 'nm grow' }, x.project || x.service),
               h('span', { class: x.error ? 'err' : 'faint', style: 'margin:0' }, x.error ? x.error : x.count + ' ' + t('varsImported') + (x.skipped ? ' · ' + x.skipped + ' ' + t('ignored') : '')))))),
           actions: (c) => [btn(t('close'), { cls: 'primary', onclick: c })] });
@@ -2172,7 +2188,24 @@ function openImportFrom() {
       h('label', { class: 'field' }, h('span', {}, t('importProject')), proj), catRow, err, ok),
     actions: (c) => [btn(t('close'), { onclick: c }), btn(t('importRun'), { cls: 'primary', onclick: async () => {
       err.textContent = ok.textContent = '';
-      try { const r = await api('import-manager', 'POST', { format: fmt.value, text: text.value, project: proj.value.trim(), category: cat.value }); text.value = ''; ok.textContent = t('importResult', { f: r.found, a: r.added, s: r.skipped }) + ' ' + t('importDest', { v: S.vault || '—' }); await refresh(); } catch (e) { err.textContent = e.message; }
+      const payload = { format: fmt.value, text: text.value, project: proj.value.trim(), category: cat.value };
+      const finish = async (mode) => {
+        const r = await api('import-manager', 'POST', { ...payload, on_duplicate: mode });
+        text.value = '';
+        ok.replaceChildren(h('div', {}, t('importResult2', { f: r.found, n: r.new, u: r.updated, k: r.kept, s: r.skipped }) + ' ' + t('importDest', { v: S.vault || '—' })));
+        await refresh();
+      };
+      try {
+        const p = await api('import-manager', 'POST', { ...payload, dry_run: true });
+        if (!p.conflicts) { await finish('keep'); return; }
+        const mode = h('select', { class: 'input' }, [['keep', t('importModeKeep')], ['update', t('importModeUpdate')], ['skip', t('importModeSkip')]].map(([v, l]) => h('option', { value: v }, l)));
+        ok.replaceChildren(h('div', {},
+          h('div', { class: 'callout warn' }, t('importPreview', { f: p.found, n: p.new, i: p.identical, c: p.conflicts })),
+          h('div', { class: 'list' }, p.list.map((c) => h('div', { class: 'svc' }, icon('lock', 15), h('span', { class: 'nm grow' }, c.existing), h('span', { class: 'faint' }, [c.site, c.user].filter(Boolean).join(' · '))))),
+          p.conflicts > p.list.length ? h('p', { class: 'help' }, '…') : null,
+          h('label', { class: 'field' }, h('span', {}, t('importConflictAsk', { c: p.conflicts })), mode),
+          btn(t('importConfirm'), { cls: 'primary', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { await finish(mode.value); } catch (e) { err.textContent = e.message; b.disabled = false; } } })));
+      } catch (e) { err.textContent = e.message; }
     } })] });
 }
 

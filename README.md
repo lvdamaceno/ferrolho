@@ -797,6 +797,9 @@ internal/renderimport/ organização/importação dos serviços do Render
 internal/touchid/      Touch ID + Keychain (macOS; stub nas outras plataformas)
 assets/                ícone do projeto
 scripts/package.sh     gera os pacotes de macOS/Windows/Linux em dist/
+docs/                  site (GitHub Pages): index.html feito à mão; guide.html gerado por scripts/build_site.py
+docs/stats.json        números públicos do GitHub (downloads, versões); atualize com scripts/update_stats.py
+docs/depoimentos.json  depoimentos do site (com autorização); vazio = seção escondida
 ```
 A interface é JavaScript puro, sem build nem CDN (a política de segurança do servidor proíbe scripts e estilos inline e recursos externos). Contribuições são bem-vindas: abra uma issue descrevendo a ideia antes de um PR grande.
 

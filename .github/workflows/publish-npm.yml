@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          # release: o commit da tag; execução manual: a branch escolhida (a tag antiga pode não ter packaging/)
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

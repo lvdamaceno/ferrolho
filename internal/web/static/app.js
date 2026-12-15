@@ -1,5 +1,6 @@
 'use strict';
-// Ferrolho UI. All DOM is built with createElement/textContent (never innerHTML) to rule out XSS.
+// Ferrolho UI. All DOM is built with createElement/textContent to rule out XSS. The only innerHTML are the QR codes
+// (our own generator's SVG: numbers and paths only); xss_test.go fails if any other HTML sink is added.
 
 // ---------------------------------------------------------------- i18n
 const I18N = {

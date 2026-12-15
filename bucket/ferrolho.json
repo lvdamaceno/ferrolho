@@ -1,16 +1,16 @@
 {
-    "version": "0.8.1",
+    "version": "0.9.0",
     "description": "Local, encrypted, open-source vault for environment variables, keys and passwords",
     "homepage": "https://lvdamaceno.github.io/ferrolho/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/lvdamaceno/ferrolho/releases/download/v0.8.1/ferrolho-windows-amd64.zip",
-            "hash": "fd69182358f2048a639bcff23a71d6cbb45424e5f8386d09d46eb6c33a7a95a0"
+            "url": "https://github.com/lvdamaceno/ferrolho/releases/download/v0.9.0/ferrolho-windows-amd64.zip",
+            "hash": "707ad28a1923a01c0676e27ef376359992b7ea873e0b274de2ff8e164d07b168"
         },
         "arm64": {
-            "url": "https://github.com/lvdamaceno/ferrolho/releases/download/v0.8.1/ferrolho-windows-arm64.zip",
-            "hash": "3b2c77772e750d1d96774c9c762e0b2813207dce85743a6d794ee3bd38e1dbc5"
+            "url": "https://github.com/lvdamaceno/ferrolho/releases/download/v0.9.0/ferrolho-windows-arm64.zip",
+            "hash": "6688e8ceafaa352260ddbf4891255c8a530a7a43abb478d996e736c86acb936c"
         }
     },
     "bin": "cli\\ferrolho.exe",

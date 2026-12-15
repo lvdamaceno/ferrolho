@@ -1,6 +1,6 @@
 {
   "name": "ferrolho",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Local, encrypted, open-source vault for environment variables, keys and passwords. / Cofre local, criptografado e open source.",
   "keywords": [
     "vault",

@@ -7,6 +7,7 @@
 <a href="https://github.com/lvdamaceno/ferrolho/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/lvdamaceno/ferrolho?color=22c55e"></a>
 <a href="https://github.com/lvdamaceno/ferrolho/actions/workflows/windows-build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/lvdamaceno/ferrolho/windows-build.yml?label=build"></a>
 <a href="https://github.com/lvdamaceno/ferrolho/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/lvdamaceno/ferrolho/total?label=downloads&color=0ea5e9"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/actions/workflows/govulncheck.yml"><img alt="govulncheck" src="https://img.shields.io/github/actions/workflow/status/lvdamaceno/ferrolho/govulncheck.yml?label=govulncheck"></a>
 <a href="https://github.com/lvdamaceno/ferrolho/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/lvdamaceno/ferrolho?color=64748b"></a>
 <a href="https://socket.dev/npm/package/ferrolho"><img alt="Socket" src="https://badge.socket.dev/npm/package/ferrolho"></a>
 <a href="https://github.com/sponsors/lvdamaceno"><img alt="Sponsors" src="https://img.shields.io/badge/sponsor-%E2%99%A5-db2777"></a>

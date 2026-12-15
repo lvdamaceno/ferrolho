@@ -1,0 +1,36 @@
+name: govulncheck
+
+# Procura vulnerabilidades conhecidas no código Go e nas dependências (banco oficial do Go).
+# Roda quando muda código Go, e uma vez por semana (novas vulnerabilidades surgem sem o código mudar).
+# Custo: ~1 minuto por execução, só Linux; gratuito em repositório público.
+on:
+  push:
+    branches: [main]
+    paths: ["**.go", "go.mod", "go.sum", ".github/workflows/govulncheck.yml"]
+  pull_request:
+    paths: ["**.go", "go.mod", "go.sum", ".github/workflows/govulncheck.yml"]
+  schedule:
+    - cron: "17 6 * * 1"   # segundas, 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: govulncheck-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable     # a biblioteca padrão mais recente; evita alarme por patch de Go já corrigido
+          cache: true
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

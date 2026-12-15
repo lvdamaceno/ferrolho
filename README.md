@@ -81,6 +81,20 @@ O Ferrolho foi criado para quem está cansado de entregar seus dados para sistem
 - **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 
+**Pelo terminal** (instala a linha de comando; depois `ferrolho ui` abre a interface no navegador):
+
+| Canal | Comando |
+|---|---|
+| macOS / Linux | `curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh \| sh` |
+| Windows | `irm https://lvdamaceno.github.io/ferrolho/install.ps1 \| iex` |
+| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew install ferrolho` |
+| npm | `npx ferrolho ui` ou `npm i -g ferrolho` |
+| Go | `go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest` |
+| Scoop | `scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho && scoop install ferrolho` |
+| Nix | `nix run github:lvdamaceno/ferrolho -- ui` |
+
+Os manifestos ficam em `Formula/`, `bucket/`, `flake.nix` e `packaging/` (winget, AUR, npm, .deb/.rpm); veja `packaging/README.md`.
+
 O app abre a interface no navegador e reaproveita a instância já aberta. Fechar a aba do navegador **não** encerra o app: no macOS ele fica com um ícone no Dock e, no Windows, na bandeja do sistema (clique nele para voltar à interface). Para encerrar: *Menu ≡ → Sair do Ferrolho*, ou Dock → Sair (Mac) / bandeja → Sair (Windows) / `Cmd+Q` no Mac (também fecha sozinho após 2 h sem uso). **O CLI continua existindo:** todos os pacotes trazem o `ferrolho` (no Windows, em `cli/`), e `ferrolho app` faz o mesmo que o duplo clique. Touch ID só no macOS.
 
 ### Requisitos

@@ -67,6 +67,20 @@ Ferrolho was created for people who are tired of handing their data over to thir
 - **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 
+**From the terminal** (installs the command line; then `ferrolho ui` opens the interface in your browser):
+
+| Channel | Command |
+|---|---|
+| macOS / Linux | `curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh \| sh` |
+| Windows | `irm https://lvdamaceno.github.io/ferrolho/install.ps1 \| iex` |
+| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew install ferrolho` |
+| npm | `npx ferrolho ui` or `npm i -g ferrolho` |
+| Go | `go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest` |
+| Scoop | `scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho && scoop install ferrolho` |
+| Nix | `nix run github:lvdamaceno/ferrolho -- ui` |
+
+Manifests live in `Formula/`, `bucket/`, `flake.nix` e `packaging/` (winget, AUR, npm, .deb/.rpm); see `packaging/README.md`.
+
 The app opens the UI in your browser and reuses an already-running instance. Closing the browser tab does **not** quit the app: it keeps an icon in the Dock on macOS and in the system tray on Windows (click it to get the interface back). To quit: *Menu ≡ → Quit Ferrolho*, or Dock → Quit / `Cmd+Q` on a Mac (it also exits after 2 h idle). **The CLI is still there:** every package ships `ferrolho` (in `cli/` on Windows), and `ferrolho app` does what the double-click does. Touch ID is macOS-only.
 
 ### Requirements

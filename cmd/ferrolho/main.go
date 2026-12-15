@@ -15,6 +15,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,6 +40,17 @@ import (
 // version is set at build time (-X main.version=vX.Y.Z, see scripts/package.sh and the
 // VERSION file); a plain `go build` reports "dev".
 var version = "dev"
+
+// With `go install ...@vX.Y.Z` there is no -X flag; the module version recorded by the
+// toolchain is used instead, so the CLI reports its real version.
+func init() {
+	if version != "dev" {
+		return
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && strings.HasPrefix(bi.Main.Version, "v") && !strings.Contains(bi.Main.Version, "devel") && !strings.Contains(bi.Main.Version, "+dirty") {
+		version = bi.Main.Version
+	}
+}
 
 // defaultApp is set to "1" at build time for the double-click desktop build
 // (Windows GUI executable, macOS app): with no arguments it runs `app`.

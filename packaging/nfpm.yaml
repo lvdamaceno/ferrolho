@@ -1,0 +1,25 @@
+# Pacotes .deb, .rpm e .apk do CLI (via nfpm). Use scripts/build_linux_packages.sh.
+# .deb, .rpm and .apk packages of the CLI (via nfpm). Use scripts/build_linux_packages.sh.
+name: ferrolho
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${NFPM_VERSION}
+section: utils
+priority: optional
+maintainer: lvdamaceno <https://github.com/lvdamaceno>
+description: |
+  Cofre local, criptografado e open source para variáveis de ambiente, chaves e senhas.
+  Local, encrypted, open-source vault for environment variables, keys and passwords.
+  Run `ferrolho ui` to open the interface in your browser.
+vendor: lvdamaceno
+homepage: https://lvdamaceno.github.io/ferrolho/
+license: Apache-2.0
+contents:
+  - src: ${NFPM_BINARY}
+    dst: /usr/bin/ferrolho
+    file_info:
+      mode: 0755
+  - src: ./LICENSE
+    dst: /usr/share/doc/ferrolho/LICENSE
+    file_info:
+      mode: 0644

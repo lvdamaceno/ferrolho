@@ -1,0 +1,44 @@
+{
+  "name": "ferrolho",
+  "version": "0.8.1",
+  "description": "Local, encrypted, open-source vault for environment variables, keys and passwords. / Cofre local, criptografado e open source.",
+  "keywords": [
+    "vault",
+    "secrets",
+    "password-manager",
+    "env",
+    "dotenv",
+    "encryption",
+    "cli"
+  ],
+  "homepage": "https://lvdamaceno.github.io/ferrolho/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lvdamaceno/ferrolho.git",
+    "directory": "packaging/npm"
+  },
+  "bugs": {
+    "url": "https://github.com/lvdamaceno/ferrolho/issues"
+  },
+  "license": "Apache-2.0",
+  "bin": {
+    "ferrolho": "bin/ferrolho.js"
+  },
+  "files": [
+    "bin/ferrolho.js",
+    "checksums.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ]
+}

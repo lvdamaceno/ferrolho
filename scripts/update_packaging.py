@@ -63,7 +63,6 @@ w("Formula/ferrolho.rb", f'''class Ferrolho < Formula
   desc "Local, encrypted, open-source vault for secrets and environment variables"
   homepage "{HOME}"
   url "{U("Ferrolho-macos.zip")}"
-  version "{V}"
   sha256 "{H["Ferrolho-macos.zip"]}"
   license "Apache-2.0"
 

@@ -2,7 +2,6 @@ class Ferrolho < Formula
   desc "Local, encrypted, open-source vault for secrets and environment variables"
   homepage "https://lvdamaceno.github.io/ferrolho/"
   url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.8.1/Ferrolho-macos.zip"
-  version "0.8.1"
   sha256 "0bbb7e89f15832de3778c7356707607bfa7dd4f830f3c6bb9b66e1d1d0615049"
   license "Apache-2.0"
 

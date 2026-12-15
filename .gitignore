@@ -1,6 +1,8 @@
 # Build output (anchored so cmd/ferrolho/ is NOT ignored)
 /ferrolho
 /ferrolho.exe
+/cmd/ferrolho/ferrolho
+/cmd/ferrolho/ferrolho.exe
 /dist/
 
 # Vaults and backups: NEVER commit these (they are your encrypted secrets)

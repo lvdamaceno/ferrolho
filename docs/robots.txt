@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lvdamaceno.github.io/ferrolho/sitemap.xml

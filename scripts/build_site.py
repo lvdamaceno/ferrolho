@@ -97,6 +97,7 @@ figure{margin:6px 0 20px}figure img{width:100%;height:auto;display:block;border:
 JS = """
 var TX=__TX__;
 var L=localStorage.getItem('fl')||((navigator.language||'pt').toLowerCase().indexOf('pt')===0?'pt':'en'),B='ui';
+function hb(){var h=(location.hash||'').slice(1);if(h==='ui'||h==='cli'||h==='tec')B=h}hb();addEventListener('hashchange',function(){hb();show()});
 function show(){
   document.documentElement.lang=L==='pt'?'pt-BR':'en';
   var x=TX[L];document.getElementById('t').textContent=x[0];document.getElementById('s').textContent=x[1];

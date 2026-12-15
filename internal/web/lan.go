@@ -45,8 +45,17 @@ const (
 	lanCodeTTL  = 2 * time.Minute
 	lanMaxTries = 5
 	lanMaxDevs  = 10
-	lanCookie   = "ferrolho_device"
-	lanCertDays = 365
+	lanMaxTotal = 30 // palpites somados, de qualquer origem, por código
+	// Aparelho sem uso por tanto tempo deixa de valer (precisa parear de novo).
+	lanDeviceTTL = 90 * 24 * time.Hour
+	// A data de "visto por último" só é regravada depois deste intervalo.
+	lanTouchEvery = time.Hour
+	// Faltando menos que isto, ligar o modo gera outro certificado (e os celulares precisam confiar de novo).
+	lanCertRenewWithin = 30 * 24 * time.Hour
+	// O app avisa com esta antecedência.
+	lanCertWarnWithin = 60 * 24 * time.Hour
+	lanCookie         = "ferrolho_device"
+	lanCertDays       = 365
 )
 
 type lanCtxKey struct{}
@@ -58,6 +67,37 @@ type lanDevice struct {
 	Name    string    `json:"name"`
 	Hash    string    `json:"hash,omitempty"`
 	Created time.Time `json:"created"`
+	// LastSeen é o último uso do aparelho (vazio em aparelhos pareados por versões antigas).
+	LastSeen time.Time `json:"last_seen,omitempty"`
+	// Expired só é preenchido na listagem.
+	Expired bool `json:"expired,omitempty"`
+}
+
+// lanDevMu serializa toda leitura-alteração-gravação de devices.json (pareamento, revogação e
+// "visto por último"), inclusive a de `ferrolho lan revoke` feita neste mesmo processo.
+var lanDevMu sync.Mutex
+
+func readLANDevices(dir string) []lanDevice {
+	var d []lanDevice
+	if b, err := os.ReadFile(filepath.Join(dir, "devices.json")); err == nil {
+		_ = json.Unmarshal(b, &d)
+	}
+	return d
+}
+
+// lanDevUpdate lê a lista, aplica fn e grava, tudo sob o mesmo trinco.
+func lanDevUpdate(dir string, fn func([]lanDevice) ([]lanDevice, error)) error {
+	lanDevMu.Lock()
+	defer lanDevMu.Unlock()
+	out, err := fn(readLANDevices(dir))
+	if err != nil {
+		return err
+	}
+	return saveLANDevices(dir, out)
+}
+
+func lanDevExpired(d lanDevice, now time.Time) bool {
+	return !d.LastSeen.IsZero() && now.Sub(d.LastSeen) > lanDeviceTTL
 }
 
 type lanState struct {
@@ -69,12 +109,13 @@ type lanState struct {
 	hosts map[string]bool // host:port aceitos (minúsculas)
 	ips   []net.IP
 
+	notAfter time.Time
+
 	mu    sync.Mutex // código de pareamento
 	code  string
 	exp   time.Time
-	tries int
-
-	devMu sync.Mutex
+	tries map[string]int // palpites por endereço de origem
+	total int
 }
 
 // LANInfo é o que o comando mostra ao ligar o modo.
@@ -82,6 +123,7 @@ type LANInfo struct {
 	URLs        []string
 	Fingerprint string
 	CertPath    string
+	CertExpires time.Time
 }
 
 // LANDir é a pasta do certificado e dos aparelhos pareados, ao lado do cofre.
@@ -127,7 +169,7 @@ func loadOrCreateLANCert(dir string, names []string, ips []net.IP, needIPs bool)
 	}
 	certPath, keyPath := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
 	if c, err := tls.LoadX509KeyPair(certPath, keyPath); err == nil {
-		if leaf, err := x509.ParseCertificate(c.Certificate[0]); err == nil && time.Until(leaf.NotAfter) > 30*24*time.Hour {
+		if leaf, err := x509.ParseCertificate(c.Certificate[0]); err == nil && time.Until(leaf.NotAfter) > lanCertRenewWithin {
 			ok := true
 			for _, n := range names {
 				if leaf.VerifyHostname(n) != nil {
@@ -168,10 +210,17 @@ func loadOrCreateLANCert(dir string, names []string, ips []net.IP, needIPs bool)
 		PermittedDNSDomainsCritical: true,
 		PermittedDNSDomains:         names,
 	}
-	// Só endereços privados (RFC 1918), qualquer que seja a rede em que o computador estiver.
-	for _, cidr := range []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"} {
-		_, n, _ := net.ParseCIDR(cidr)
-		tpl.PermittedIPRanges = append(tpl.PermittedIPRanges, n)
+	// Só a sub-rede (/24) de cada endereço atual deste computador: se a chave vazasse, não serviria para
+	// falsificar outros aparelhos da rede (roteador, impressora...) diante do celular.
+	seen := map[string]bool{}
+	for _, ip := range ips {
+		if v4 := ip.To4(); v4 != nil {
+			n := &net.IPNet{IP: v4.Mask(net.CIDRMask(24, 32)), Mask: net.CIDRMask(24, 32)}
+			if !seen[n.String()] {
+				seen[n.String()] = true
+				tpl.PermittedIPRanges = append(tpl.PermittedIPRanges, n)
+			}
+		}
 	}
 	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &key.PublicKey, key)
 	if err != nil {
@@ -205,7 +254,10 @@ func (s *Server) EnableLAN(dir string, port int) (*LANInfo, error) {
 		return nil, err
 	}
 	l := &lanState{dir: dir, port: port, cert: cert, der: der, fp: fingerprint(der), hosts: map[string]bool{}, ips: ips}
-	info := &LANInfo{Fingerprint: l.fp, CertPath: filepath.Join(dir, "cert.pem")}
+	if leaf, err := x509.ParseCertificate(der); err == nil {
+		l.notAfter = leaf.NotAfter
+	}
+	info := &LANInfo{Fingerprint: l.fp, CertPath: filepath.Join(dir, "cert.pem"), CertExpires: l.notAfter}
 	l.hosts[fmt.Sprintf("%s:%d", name, port)] = true
 	info.URLs = append(info.URLs, fmt.Sprintf("https://%s:%d/lan.html", name, port))
 	for _, ip := range ips {
@@ -216,13 +268,13 @@ func (s *Server) EnableLAN(dir string, port int) (*LANInfo, error) {
 	return info, nil
 }
 
-// NewLANCode cria um código de pareamento (uso único, 2 min, 5 tentativas).
+// NewLANCode cria um código de pareamento (uso único, 2 min, 5 tentativas por origem).
 func (s *Server) NewLANCode() string {
 	n, _ := rand.Int(rand.Reader, big.NewInt(100000000))
 	code := fmt.Sprintf("%08d", n.Int64())
 	if l := s.lan.Load(); l != nil {
 		l.mu.Lock()
-		l.code, l.exp, l.tries = code, time.Now().Add(lanCodeTTL), 0
+		l.code, l.exp, l.tries, l.total = code, time.Now().Add(lanCodeTTL), map[string]int{}, 0
 		l.mu.Unlock()
 	}
 	return code
@@ -374,6 +426,10 @@ type lanView struct {
 	URLName     string      `json:"url_name"` // endereço pelo nome (iPhone e computadores)
 	URLIP       string      `json:"url_ip"`   // endereço pelo IP (Android costuma não resolver .local)
 	Devices     []lanDevice `json:"devices"`
+	CertExpires time.Time   `json:"cert_expires"`
+	CertDays    int         `json:"cert_days"`   // dias até vencer (negativo se já venceu)
+	CertWarn    bool        `json:"cert_warn"`   // vence em breve: avisar
+	DeviceDays  int         `json:"device_days"` // dias sem uso até o aparelho deixar de valer
 }
 
 func (s *Server) lanViewNow() lanView {
@@ -381,7 +437,15 @@ func (s *Server) lanViewNow() lanView {
 	if l == nil {
 		return lanView{Devices: []lanDevice{}}
 	}
-	v := lanView{Enabled: true, Port: l.port, Fingerprint: l.fp, Devices: LANDevices(l.dir)}
+	v := lanView{Enabled: true, Port: l.port, Fingerprint: l.fp, Devices: LANDevices(l.dir), DeviceDays: int(lanDeviceTTL / (24 * time.Hour))}
+	if !l.notAfter.IsZero() {
+		v.CertExpires = l.notAfter
+		v.CertDays = int(time.Until(l.notAfter).Hours() / 24)
+		if time.Until(l.notAfter) < 0 {
+			v.CertDays = -1
+		}
+		v.CertWarn = time.Until(l.notAfter) < lanCertWarnWithin
+	}
 	if v.Devices == nil {
 		v.Devices = []lanDevice{}
 	}
@@ -466,19 +530,10 @@ func (s *Server) lanRevokeAPI(w http.ResponseWriter, r *http.Request, _ *vault.V
 
 func (l *lanState) devFile() string { return filepath.Join(l.dir, "devices.json") }
 
-// devices relê o arquivo quando ele muda (assim `ferrolho lan revoke` vale na hora).
 // devices lê a lista do disco a cada chamada. O arquivo é minúsculo e não há cache: remover um aparelho
 // (pelo app ou por `ferrolho lan revoke`, outro processo) vale na hora, sem depender da data de modificação
 // do arquivo, que no Windows tem resolução grosseira.
-func (l *lanState) devices() []lanDevice {
-	l.devMu.Lock()
-	defer l.devMu.Unlock()
-	var d []lanDevice
-	if b, err := os.ReadFile(l.devFile()); err == nil {
-		_ = json.Unmarshal(b, &d)
-	}
-	return d
-}
+func (l *lanState) devices() []lanDevice { return readLANDevices(l.dir) }
 
 func saveLANDevices(dir string, d []lanDevice) error {
 	b, err := json.MarshalIndent(d, "", "  ")
@@ -498,48 +553,61 @@ func (l *lanState) paired(r *http.Request) bool {
 		return false
 	}
 	h := sha256hex(c.Value)
-	ok := false
+	now := time.Now()
 	for _, d := range l.devices() {
-		if subtle.ConstantTimeCompare([]byte(d.Hash), []byte(h)) == 1 {
-			ok = true
+		if subtle.ConstantTimeCompare([]byte(d.Hash), []byte(h)) != 1 {
+			continue
 		}
+		if lanDevExpired(d, now) {
+			return false // sem uso por muito tempo: parear de novo
+		}
+		if d.LastSeen.IsZero() || now.Sub(d.LastSeen) > lanTouchEvery {
+			id := d.ID
+			_ = lanDevUpdate(l.dir, func(all []lanDevice) ([]lanDevice, error) {
+				for i := range all {
+					if all[i].ID == id {
+						all[i].LastSeen = now.UTC()
+					}
+				}
+				return all, nil
+			})
+		}
+		return true
 	}
-	return ok
+	return false
 }
 
 // LANDevices lista os aparelhos pareados (sem o token).
 func LANDevices(dir string) []lanDevice {
-	var d []lanDevice
-	if b, err := os.ReadFile(filepath.Join(dir, "devices.json")); err == nil {
-		_ = json.Unmarshal(b, &d)
-	}
+	d := readLANDevices(dir)
+	now := time.Now()
 	for i := range d {
 		d[i].Hash = ""
+		d[i].Expired = lanDevExpired(d[i], now)
 	}
 	return d
 }
 
 // LANRevoke remove um aparelho pelo ID; o servidor em execução percebe na próxima requisição.
 func LANRevoke(dir, id string) error {
-	var d []lanDevice
-	b, err := os.ReadFile(filepath.Join(dir, "devices.json"))
-	if err != nil {
-		return errors.New("nenhum aparelho pareado")
-	}
-	_ = json.Unmarshal(b, &d)
-	out := d[:0]
-	found := false
-	for _, x := range d {
-		if x.ID == id {
-			found = true
-			continue
+	return lanDevUpdate(dir, func(d []lanDevice) ([]lanDevice, error) {
+		if len(d) == 0 {
+			return nil, errors.New("nenhum aparelho pareado")
 		}
-		out = append(out, x)
-	}
-	if !found {
-		return fmt.Errorf("aparelho %q não encontrado", id)
-	}
-	return saveLANDevices(dir, out)
+		out := d[:0]
+		found := false
+		for _, x := range d {
+			if x.ID == id {
+				found = true
+				continue
+			}
+			out = append(out, x)
+		}
+		if !found {
+			return nil, fmt.Errorf("aparelho %q não encontrado", id)
+		}
+		return out, nil
+	})
 }
 
 // ---------- portão de pareamento ----------
@@ -669,12 +737,19 @@ func (s *Server) lanPair(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
+	src, _, _ := net.SplitHostPort(r.RemoteAddr)
 	l.mu.Lock()
 	valid := l.code != "" && time.Now().Before(l.exp)
 	if valid {
-		l.tries++
-		if l.tries > lanMaxTries {
-			l.code, valid = "", false // palpites demais: o código morre
+		if l.tries == nil {
+			l.tries = map[string]int{}
+		}
+		l.tries[src]++
+		l.total++
+		if l.total > lanMaxTotal {
+			l.code, valid = "", false // palpites demais, somando todas as origens: o código morre
+		} else if l.tries[src] > lanMaxTries {
+			valid = false // esta origem esgotou as tentativas; as outras (e o dono) ainda podem usar o código
 		}
 	}
 	match := valid && subtle.ConstantTimeCompare([]byte(strings.TrimSpace(in.Code)), []byte(l.code)) == 1
@@ -690,16 +765,25 @@ func (s *Server) lanPair(w http.ResponseWriter, r *http.Request) {
 	if name == "" || len([]rune(name)) > 60 {
 		name = "Celular"
 	}
-	devs := l.devices()
-	if len(devs) >= lanMaxDevs {
-		jsonErr(w, 400, "aparelhos demais pareados (máximo 10): remova algum com `ferrolho lan revoke`")
+	token := randHex(32)
+	errTooMany := errors.New("aparelhos demais pareados (máximo 10): remova algum com `ferrolho lan revoke`")
+	err := lanDevUpdate(l.dir, func(devs []lanDevice) ([]lanDevice, error) {
+		now := time.Now()
+		keep := devs[:0]
+		for _, d := range devs {
+			if !lanDevExpired(d, now) { // aparelhos vencidos por falta de uso liberam a vaga
+				keep = append(keep, d)
+			}
+		}
+		if len(keep) >= lanMaxDevs {
+			return nil, errTooMany
+		}
+		return append(keep, lanDevice{ID: randHex(4), Name: name, Hash: sha256hex(token), Created: now.UTC(), LastSeen: now.UTC()}), nil
+	})
+	if errors.Is(err, errTooMany) {
+		jsonErr(w, 400, err.Error())
 		return
 	}
-	token := randHex(32)
-	devs = append(devs, lanDevice{ID: randHex(4), Name: name, Hash: sha256hex(token), Created: time.Now().UTC()})
-	l.devMu.Lock()
-	err := saveLANDevices(l.dir, devs)
-	l.devMu.Unlock()
 	if err != nil {
 		jsonErr(w, 500, err.Error())
 		return

@@ -26,7 +26,7 @@ func TestLANCert(t *testing.T) {
 	if leaf.VerifyHostname("meu-mac.local") != nil || leaf.VerifyHostname("192.168.1.20") != nil || leaf.VerifyHostname("evil.example") == nil {
 		t.Fatal("o certificado deve cobrir só o nome e o IP informados")
 	}
-	if len(leaf.PermittedDNSDomains) != 1 || len(leaf.PermittedIPRanges) != 3 || !leaf.PermittedDNSDomainsCritical {
+	if len(leaf.PermittedDNSDomains) != 1 || len(leaf.PermittedIPRanges) != 1 || leaf.PermittedIPRanges[0].String() != "192.168.1.0/24" || !leaf.PermittedDNSDomainsCritical {
 		t.Fatalf("restrições de nome ausentes: %+v", leaf)
 	}
 	if st, err := os.Stat(filepath.Join(dir, "key.pem")); err != nil || st.Mode().Perm() != 0o600 {
@@ -195,7 +195,7 @@ func TestLANPairingCode(t *testing.T) {
 	if rr := ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": code}); rr.Code != 403 {
 		t.Fatalf("reuso do código: %d", rr.Code)
 	}
-	// palpites demais matam o código, inclusive o certo
+	// palpites demais da mesma origem esgotam as tentativas dela, inclusive com o código certo
 	code = ts.s.NewLANCode()
 	for i := 0; i < lanMaxTries; i++ {
 		ts.lanReq("POST", "/api/lan/pair", lanHost, nil, map[string]any{"Code": "11111111"})

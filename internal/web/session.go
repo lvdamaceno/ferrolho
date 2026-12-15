@@ -24,7 +24,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		kf, _ = vault.NeedsKeyFile(s.Path)
 	}
 	// Pelo celular (acesso restrito) não há Touch ID, Windows Hello nem chave de segurança: são do computador.
-	restricted := isLANReq(r) || s.isRemote(r)
+	restricted := s.restricted(r)
 	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path) && !restricted, "hello": winhello.Enabled(s.Path) && !restricted, "hello_ok": winhello.Supported() && !restricted, "fido": fidoEnabled(s.Path) && !restricted, "keyfile": kf,
 		"restricted": restricted, "app": s.AppMode, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
@@ -75,10 +75,8 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 429, fmt.Sprintf("muitas tentativas; aguarde %ds", int(wait.Seconds())+1))
 		return
 	}
-	if s.v != nil {
-		s.v.Lock()
-		s.v = nil
-	}
+	// A senha é conferida antes de travar o cofre aberto: uma tentativa errada (por exemplo, no celular)
+	// não derruba a sessão de quem está usando o computador.
 	v, err := vault.OpenWithKeyFile(s.Path, in.Password, in.Keyfile)
 	if errors.Is(err, vault.ErrKeyFile) { // not a guess: don't penalize
 		jsonErr(w, 401, err.Error())
@@ -91,9 +89,22 @@ func (s *Server) unlock(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 401, err.Error())
 		return
 	}
+	s.replaceOpen()
 	s.startSession(w, v)
 	writeJSON(w, map[string]bool{"ok": true})
 }
+
+// replaceOpen trava o cofre aberto (se houver) logo antes de uma nova sessão ocupar o lugar.
+// Chamar com s.mu preso.
+func (s *Server) replaceOpen() {
+	if s.v != nil {
+		s.v.Lock()
+		s.v = nil
+	}
+}
+
+// restricted diz se a requisição chegou pelo celular (rede local) ou pelo acesso remoto.
+func (s *Server) restricted(r *http.Request) bool { return isLANReq(r) || s.isRemote(r) }
 
 // quickUnlock builds the handler of a biometric unlock (Touch ID, Windows Hello): the
 // system shows its own prompt, hands back the stored master password, and the
@@ -121,15 +132,12 @@ func (s *Server) quickUnlock(name string, enabled func(string) bool, get func(st
 			jsonErr(w, 401, name+" não concluído: "+err.Error())
 			return
 		}
-		if s.v != nil {
-			s.v.Lock()
-			s.v = nil
-		}
 		v, err := vault.OpenWithKeyFile(s.Path, pw, tin.Keyfile)
 		if err != nil {
 			jsonErr(w, 401, err.Error()+" — "+redo)
 			return
 		}
+		s.replaceOpen()
 		s.startSession(w, v)
 		writeJSON(w, map[string]bool{"ok": true})
 	}
@@ -160,6 +168,11 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, _ *vault.Vault) 
 	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	// Touch ID é do computador: um celular não pode fazer o prompt aparecer aqui para ganhar a reautenticação.
+	if in.Touchid && s.restricted(r) {
+		jsonErr(w, http.StatusForbidden, "Touch ID só está disponível no computador")
 		return
 	}
 	s.mu.Lock()

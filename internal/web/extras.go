@@ -250,6 +250,11 @@ func (s *Server) trash(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
+	// Apagar de vez é irreversível: só no computador. Pelo celular dá para restaurar, não destruir.
+	if (in.Action == "purge" || in.Action == "empty") && s.restricted(r) {
+		jsonErr(w, http.StatusForbidden, "apagar definitivamente só é possível no computador")
+		return
+	}
 	respond(w, v.Update(func(d *vault.Data) error {
 		switch in.Action {
 		case "restore":

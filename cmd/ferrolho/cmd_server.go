@@ -49,7 +49,14 @@ func cmdLAN(path string, args []string) error {
 			fmt.Println("Nenhum aparelho pareado.")
 		}
 		for _, x := range d {
-			fmt.Printf("%s  %-30s pareado em %s\n", x.ID, x.Name, x.Created.Local().Format("2006-01-02 15:04"))
+			seen := ""
+			if !x.LastSeen.IsZero() {
+				seen = ", visto " + x.LastSeen.Local().Format("2006-01-02 15:04")
+			}
+			if x.Expired {
+				seen += " (expirado por falta de uso)"
+			}
+			fmt.Printf("%s  %-30s pareado em %s%s\n", x.ID, x.Name, x.Created.Local().Format("2006-01-02 15:04"), seen)
 		}
 		return nil
 	case "revoke":

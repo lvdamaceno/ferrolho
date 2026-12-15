@@ -24,7 +24,7 @@ func ValidRemoteHost(name string) bool { return len(name) <= 253 && remoteHostRe
 var remoteStatic = map[string]bool{
 	"/": true, "/index.html": true, "/app.js": true, "/style.css": true, "/brands.js": true, "/qr.js": true,
 	"/favicon.svg": true, "/favicon.ico": true, "/apple-touch-icon.png": true, "/icon.png": true,
-	"/icon-512.png": true, "/manifest.webmanifest": true,
+	"/icon-512.png": true, "/icon-maskable.png": true, "/manifest.webmanifest": true,
 }
 
 // remoteAPI são as rotas liberadas para quem chega pelo acesso remoto.

@@ -16,6 +16,7 @@ sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas 
 - **Rede local, segurança**: uma senha errada digitada no celular não trava mais o cofre aberto no computador; o celular não consegue mais acionar o Touch ID do computador nem apagar definitivamente itens da lixeira; o certificado passa a valer só para a sub-rede (/24) atual (vale a partir da próxima renovação); o código de pareamento tem tentativas por origem (e um teto geral), então um intruso não o invalida para você.
 - **Rede local, aparelhos**: a lista mostra quando cada aparelho foi visto pela última vez; aparelho sem uso por 90 dias deixa de valer e precisa parear de novo (`ferrolho lan devices` também mostra); pareamento e remoção simultâneos não se perdem mais.
 - **Rede local, certificado**: o app mostra até quando o certificado vale e avisa 60 dias antes do vencimento que, ao renová-lo, cada celular precisará confiar nele de novo.
+- **Android**: o app instalado na tela de início agora tem ícone adaptável (`maskable`), sem moldura branca nem selo cortado.
 - **Interno**: código do app e do servidor dividido por responsabilidade, sem mudar comportamento, e muito mais testes (servidor web, conectores, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

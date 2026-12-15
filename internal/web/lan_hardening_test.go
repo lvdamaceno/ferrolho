@@ -219,3 +219,20 @@ func TestLANViewCertExpiry(t *testing.T) {
 		t.Fatalf("vencido: %+v", v)
 	}
 }
+
+func TestLANMaskableIcon(t *testing.T) {
+	ts, _ := lanSrv(t)
+	// o manifesto declara o ícone maskable e ele abre sem pareamento (o Android busca o manifesto por fora)
+	if rr := ts.lanReq("GET", "/manifest.webmanifest", lanHost, nil, nil); rr.Code != 200 || !strings.Contains(rr.Body.String(), `"maskable"`) {
+		t.Fatalf("manifesto: %d %s", rr.Code, rr.Body)
+	}
+	rr := ts.lanReq("GET", "/icon-maskable.png", lanHost, nil, nil)
+	if rr.Code != 200 || rr.Header().Get("Content-Type") != "image/png" {
+		t.Fatalf("ícone maskable: %d %v", rr.Code, rr.Header())
+	}
+	// no celular é a versão com selo de telefone, diferente da do computador
+	local, _ := staticFS.ReadFile("static/icon-maskable.png")
+	if bytes.Equal(rr.Body.Bytes(), local) {
+		t.Fatal("na rede local o ícone maskable deve ter o selo de telefone")
+	}
+}

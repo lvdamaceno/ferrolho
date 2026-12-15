@@ -636,7 +636,7 @@ func (s *Server) lanGuard(w http.ResponseWriter, r *http.Request) bool {
 	switch {
 	case r.Method == http.MethodGet && (p == "/lan.html" || p == "/lan.js" || p == "/lan.css" || p == "/favicon.svg" || p == "/icon.png" ||
 		// o iOS busca o ícone e o manifesto sem o cookie de pareamento: são arquivos públicos
-		p == "/apple-touch-icon.png" || p == "/icon-512.png" || p == "/favicon.ico" || p == "/manifest.webmanifest" ||
+		p == "/apple-touch-icon.png" || p == "/icon-512.png" || p == "/icon-maskable.png" || p == "/favicon.ico" || p == "/manifest.webmanifest" ||
 		p == "/lan/cert.crt" || p == "/lan/ferrolho.mobileconfig" || p == "/lan/info"),
 		r.Method == http.MethodPost && p == "/api/lan/pair":
 		return true
@@ -664,7 +664,7 @@ func lanPageWithIcon(path string) []byte {
 }
 
 // phoneIcons são os ícones que, na rede local, têm a versão com selo de telefone (static/phone/).
-var phoneIcons = map[string]bool{"/icon.png": true, "/icon-512.png": true, "/apple-touch-icon.png": true, "/favicon.svg": true}
+var phoneIcons = map[string]bool{"/icon.png": true, "/icon-512.png": true, "/icon-maskable.png": true, "/apple-touch-icon.png": true, "/favicon.svg": true}
 
 // lanProfile é o perfil do iPhone com o certificado: um toque instala (ainda é preciso ligar a
 // confiança em Ajustes, regra do iOS). Os UUIDs saem da impressão digital, então são estáveis.

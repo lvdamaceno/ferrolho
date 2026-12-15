@@ -10,6 +10,7 @@ a test and `scripts/package.sh` enforce it. What is not released yet stays under
 - **Local network, security**: a wrong password typed on the phone no longer locks the vault open on the computer; the phone can no longer trigger the computer's Touch ID or permanently delete trash items; the certificate now covers only the current (/24) subnet (applies from the next renewal); the pairing code counts attempts per origin (plus an overall cap), so an intruder cannot invalidate it for you.
 - **Local network, devices**: the list shows when each device was last seen; a device unused for 90 days stops working and must be paired again (`ferrolho lan devices` shows it too); simultaneous pairing and removal no longer overwrite each other.
 - **Local network, certificate**: the app shows until when the certificate is valid and warns 60 days before expiry that, once renewed, each phone must trust it again.
+- **Android**: the app installed on the home screen now has an adaptive (`maskable`) icon, with no white frame or cropped badge.
 - **Internal**: app and server code split by responsibility with no behavior change, and many more tests (web server, connectors, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

@@ -4,6 +4,10 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Linux packages**: the `.tar.gz` files no longer carry macOS extended attributes, so extracting on Linux no longer prints «Ignoring unknown extended header keyword» warnings.
+- **Internal**: app and server code split by responsibility with no behavior change, and many more tests (web server, connectors, Render, Windows Hello).
+
 ## 0.9.0 (2026-12-15)
 - **Guide**: new **Technical analysis** tab (pt/en) with the system's architecture and security analysis, and the articles as PDF in the repository's `papers/` folder.
 - **Guide**: larger, more comfortable text (16 px in the online guide and a bigger font in the in-app guide); in the technical analysis the text is justified and tables and figures use the same width as the text.

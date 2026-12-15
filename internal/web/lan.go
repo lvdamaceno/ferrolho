@@ -401,7 +401,11 @@ func (s *Server) lanStatusAPI(w http.ResponseWriter, r *http.Request, _ *vault.V
 }
 
 func (s *Server) lanEnableAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
-	if r.Method != "POST" || s.needReauth(w) {
+	if r.Method != "POST" {
+		jsonErr(w, 405, "método não permitido")
+		return
+	}
+	if s.needReauth(w) {
 		return
 	}
 	if err := s.LANStart(); err != nil {
@@ -421,7 +425,11 @@ func (s *Server) lanDisableAPI(w http.ResponseWriter, r *http.Request, _ *vault.
 }
 
 func (s *Server) lanCodeAPI(w http.ResponseWriter, r *http.Request, _ *vault.Vault) {
-	if r.Method != "POST" || s.needReauth(w) {
+	if r.Method != "POST" {
+		jsonErr(w, 405, "método não permitido")
+		return
+	}
+	if s.needReauth(w) {
 		return
 	}
 	if s.lan.Load() == nil {

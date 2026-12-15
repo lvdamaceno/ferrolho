@@ -10,7 +10,7 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
-## Próxima versão
+## 0.9.0 (2026-12-15)
 - **Guia**: nova aba **Análise técnica** (pt/en) com a análise de arquitetura e segurança do sistema, e os artigos em PDF na pasta `papers/` do repositório.
 - **Guia**: texto maior e mais confortável de ler (16 px no guia online e fonte maior no guia do app); na análise técnica, o texto fica justificado e as tabelas e figuras ocupam a mesma largura do texto.
 - **Instalação pelo terminal**: `curl … | sh` (macOS/Linux) e `irm … | iex` (Windows) com conferência de SHA-256, Homebrew (`brew tap`), Scoop, Nix, npm (`npx ferrolho ui`) e `go install`; `go install` agora mostra a versão correta. Manifestos gerados por `scripts/update_packaging.py`.

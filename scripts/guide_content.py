@@ -4,6 +4,16 @@ C=lambda x:{'t':'code','x':x}
 TIP=lambda x:{'t':'tip','x':x}
 T=lambda rows:{'t':'table','rows':rows}
 pt=[
+{'id':'install','title':'Instalar pelo terminal','items':[
+{'t': 'p', 'x': 'Escolha **um** jeito, o que você já usa. Todos instalam a linha de comando `ferrolho`; depois, `ferrolho ui` abre a interface no navegador. Os instaladores por script e o npm **conferem o SHA-256** do arquivo baixado antes de instalar.'},
+{'t': 'table', 'rows': [['Sistema', 'Comando'], ['macOS · Linux', '`curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh | sh`'], ['Windows (PowerShell)', '`irm https://lvdamaceno.github.io/ferrolho/install.ps1 | iex`'], ['Homebrew', '`brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew trust lvdamaceno/ferrolho && brew install ferrolho`'], ['npm', '`npx ferrolho ui` (ou `npm install -g ferrolho`)'], ['Go', '`go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest`'], ['Scoop (Windows)', '`scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho` + `scoop install ferrolho`'], ['Nix', '`nix run github:lvdamaceno/ferrolho -- ui`']]},
+{'t': 'p', 'x': '**Script (macOS · Linux):** instala em `~/.local/bin`. Se o terminal disser que `ferrolho` não foi encontrado, adicione a pasta ao PATH (o instalador mostra a linha certa). Para uma versão específica ou outra pasta, acrescente `-s -- --version v0.8.1 --prefix ~/bin` depois do `sh`.'},
+{'t': 'p', 'x': '**Windows:** instala em `%LOCALAPPDATA%\\Ferrolho` e coloca a pasta `cli` no PATH do usuário; abra um novo terminal depois. Também instala o app `Ferrolho.exe` (duplo clique).'},
+{'t': 'p', 'x': '**Homebrew:** o `brew trust` é exigido pelo Homebrew atual para repositórios (taps) de terceiros; ele só autoriza este. **Go:** precisa do Go 1.26+ e não inclui o Touch ID. **npm:** baixa o programa na primeira execução e guarda em cache.'},
+{'t': 'p', 'x': '**Atualizar:** rode o mesmo comando de novo (script, `go install`) ou use o do gerenciador (`brew upgrade ferrolho`, `scoop update ferrolho`). Para conferir a versão:'},
+{'t': 'code', 'x': 'ferrolho version'},
+{'t': 'tip', 'x': 'Quer o aplicativo de duplo clique? Baixe pela seção Baixar da página inicial. A linha de comando e o app usam o **mesmo cofre**.'},
+]},
 {'id':'start','title':'Antes de começar','items':[
 P('O Ferrolho tem duas formas de uso que mexem no **mesmo cofre**: a interface (`ferrolho ui` ou o app) e a linha de comando (CLI). Tudo que você guarda numa aparece na outra.'),
 P('**Abrir o terminal:** no Mac, o app *Terminal*; no Windows, o *PowerShell*; no Linux, o terminal da sua distribuição. Os comandos abaixo são digitados lá e confirmados com Enter. Se o `ferrolho` não for encontrado, rode-o pela pasta onde ele está (`./ferrolho` no Mac/Linux, `.\\ferrolho.exe` no Windows) ou veja *Usar de qualquer pasta* na instalação.'),
@@ -83,6 +93,16 @@ P('Para ver todos os comandos a qualquer momento: `ferrolho help`.'),
 ]},
 ]
 en=[
+{'id':'install','title':'Install from the terminal','items':[
+{'t': 'p', 'x': 'Pick **one** way, the one you already use. All of them install the `ferrolho` command line; then `ferrolho ui` opens the interface in your browser. The script installers and npm **verify the SHA-256** of the downloaded file before installing.'},
+{'t': 'table', 'rows': [['System', 'Command'], ['macOS · Linux', '`curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh | sh`'], ['Windows (PowerShell)', '`irm https://lvdamaceno.github.io/ferrolho/install.ps1 | iex`'], ['Homebrew', '`brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew trust lvdamaceno/ferrolho && brew install ferrolho`'], ['npm', '`npx ferrolho ui` (or `npm install -g ferrolho`)'], ['Go', '`go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest`'], ['Scoop (Windows)', '`scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho` + `scoop install ferrolho`'], ['Nix', '`nix run github:lvdamaceno/ferrolho -- ui`']]},
+{'t': 'p', 'x': '**Script (macOS · Linux):** installs to `~/.local/bin`. If the terminal says `ferrolho` was not found, add that folder to your PATH (the installer prints the right line). For a specific version or another folder, append `-s -- --version v0.8.1 --prefix ~/bin` after `sh`.'},
+{'t': 'p', 'x': '**Windows:** installs to `%LOCALAPPDATA%\\Ferrolho` and adds the `cli` folder to the user PATH; open a new terminal afterwards. It also installs the `Ferrolho.exe` app (double-click).'},
+{'t': 'p', 'x': '**Homebrew:** `brew trust` is required by current Homebrew for third-party repositories (taps); it only authorizes this one. **Go:** needs Go 1.26+ and does not include Touch ID. **npm:** downloads the program on first run and caches it.'},
+{'t': 'p', 'x': '**Updating:** run the same command again (script, `go install`) or use your manager (`brew upgrade ferrolho`, `scoop update ferrolho`). To check the version:'},
+{'t': 'code', 'x': 'ferrolho version'},
+{'t': 'tip', 'x': 'Want the double-click app? Download it from the Download section of the home page. The command line and the app use the **same vault**.'},
+]},
 {'id':'start','title':'Before you start','items':[
 P('Ferrolho has two ways to use the **same vault**: the interface (`ferrolho ui` or the app) and the command line (CLI). Whatever you save in one shows up in the other.'),
 P('**Opening a terminal:** on a Mac, the *Terminal* app; on Windows, *PowerShell*; on Linux, your distribution\'s terminal. You type the commands below there and press Enter. If `ferrolho` is not found, run it from the folder where it lives (`./ferrolho` on Mac/Linux, `.\\ferrolho.exe` on Windows) or see *Use it from anywhere* under installation.'),

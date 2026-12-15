@@ -2,6 +2,34 @@
 
 # Ferrolho
 
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/lvdamaceno/ferrolho?label=release&color=6366f1"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/lvdamaceno/ferrolho?color=22c55e"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/actions/workflows/windows-build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/lvdamaceno/ferrolho/windows-build.yml?label=build"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/lvdamaceno/ferrolho/total?label=downloads&color=0ea5e9"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/lvdamaceno/ferrolho?color=64748b"></a>
+<a href="https://github.com/sponsors/lvdamaceno"><img alt="Sponsors" src="https://img.shields.io/badge/sponsor-%E2%99%A5-db2777"></a>
+</p>
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/go.mod"><img alt="Go" src="https://img.shields.io/github/go-mod/go-version/lvdamaceno/ferrolho?logo=go&logoColor=white&color=00ADD8"></a>
+<a href="#"><img alt="Argon2id" src="https://img.shields.io/badge/KDF-Argon2id-4f46e5"></a>
+<a href="#"><img alt="XChaCha20-Poly1305" src="https://img.shields.io/badge/cipher-XChaCha20--Poly1305-4f46e5"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/go.mod"><img alt="Dependencies" src="https://img.shields.io/badge/deps-golang.org%2Fx%20only-0f766e"></a>
+<a href="#"><img alt="Offline" src="https://img.shields.io/badge/100%25%20local%20%C2%B7%20offline-0f766e"></a>
+<a href="#"><img alt="Telemetry" src="https://img.shields.io/badge/no%20telemetry-0f766e"></a>
+<a href="#"><img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-334155"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/security%20policy-SECURITY.md-b91c1c"></a>
+</p>
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-app%20%2B%20CLI-6366f1?style=for-the-badge&logo=github&logoColor=white"></a>
+<a href="https://www.npmjs.com/package/ferrolho"><img alt="npm" src="https://img.shields.io/npm/v/ferrolho?style=for-the-badge&logo=npm&logoColor=white&label=npm&color=cb3837"></a>
+<a href="#install"><img alt="Homebrew" src="https://img.shields.io/badge/brew-tap-fbb040?style=for-the-badge&logo=homebrew&logoColor=white"></a>
+<a href="#install"><img alt="Scoop" src="https://img.shields.io/badge/scoop-bucket-4f46e5?style=for-the-badge"></a>
+<a href="#install"><img alt="Go install" src="https://img.shields.io/badge/go%20install-ferrolho-00ADD8?style=for-the-badge&logo=go&logoColor=white"></a>
+<a href="#install"><img alt="Nix" src="https://img.shields.io/badge/nix%20run-ferrolho-5277C3?style=for-the-badge&logo=nixos&logoColor=white"></a>
+</p>
+<p align="center"><a href="https://lvdamaceno.github.io/ferrolho/">🌐 Website</a> · <a href="https://lvdamaceno.github.io/ferrolho/guide.html">📖 Guides</a> · <a href="https://lvdamaceno.github.io/ferrolho/guide.html#cli">⌨️ Install from the terminal</a> · <a href="https://lvdamaceno.github.io/ferrolho/share.html">🔁 Secure swap</a> · <a href="https://github.com/lvdamaceno/ferrolho/blob/main/CHANGELOG.en.md">📝 Changelog</a></p>
+
 **A local, encrypted, open-source vault for environment variables, keys and secrets.**
 The vault is stored **on your computer**. You can create, unlock and use it offline through the browser UI or the CLI. Built to manage the environment variables of many hosting services ([Render](https://render.com), Vercel, Netlify, Heroku, Railway and more) without spreadsheets, scattered `.env` files or passwords in chat — and as a full password manager too (logins, cards, SSH keys, 2-step codes).
 

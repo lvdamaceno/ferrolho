@@ -2,6 +2,34 @@
 
 # Ferrolho
 
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/lvdamaceno/ferrolho?label=release&color=6366f1"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/lvdamaceno/ferrolho?color=22c55e"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/actions/workflows/windows-build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/lvdamaceno/ferrolho/windows-build.yml?label=build"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/lvdamaceno/ferrolho/total?label=downloads&color=0ea5e9"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/lvdamaceno/ferrolho?color=64748b"></a>
+<a href="https://github.com/sponsors/lvdamaceno"><img alt="Sponsors" src="https://img.shields.io/badge/sponsor-%E2%99%A5-db2777"></a>
+</p>
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/go.mod"><img alt="Go" src="https://img.shields.io/github/go-mod/go-version/lvdamaceno/ferrolho?logo=go&logoColor=white&color=00ADD8"></a>
+<a href="#"><img alt="Argon2id" src="https://img.shields.io/badge/KDF-Argon2id-4f46e5"></a>
+<a href="#"><img alt="XChaCha20-Poly1305" src="https://img.shields.io/badge/cipher-XChaCha20--Poly1305-4f46e5"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/go.mod"><img alt="Dependencies" src="https://img.shields.io/badge/deps-golang.org%2Fx%20only-0f766e"></a>
+<a href="#"><img alt="Offline" src="https://img.shields.io/badge/100%25%20local%20%C2%B7%20offline-0f766e"></a>
+<a href="#"><img alt="Telemetry" src="https://img.shields.io/badge/sem%20telemetria-0f766e"></a>
+<a href="#"><img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-334155"></a>
+<a href="https://github.com/lvdamaceno/ferrolho/blob/main/SECURITY.md"><img alt="Security policy" src="https://img.shields.io/badge/pol%C3%ADtica%20de%20seguran%C3%A7a-SECURITY.md-b91c1c"></a>
+</p>
+<p align="center">
+<a href="https://github.com/lvdamaceno/ferrolho/releases/latest"><img alt="Download" src="https://img.shields.io/badge/baixar-app%20%2B%20CLI-6366f1?style=for-the-badge&logo=github&logoColor=white"></a>
+<a href="https://www.npmjs.com/package/ferrolho"><img alt="npm" src="https://img.shields.io/npm/v/ferrolho?style=for-the-badge&logo=npm&logoColor=white&label=npm&color=cb3837"></a>
+<a href="#instalação"><img alt="Homebrew" src="https://img.shields.io/badge/brew-tap-fbb040?style=for-the-badge&logo=homebrew&logoColor=white"></a>
+<a href="#instalação"><img alt="Scoop" src="https://img.shields.io/badge/scoop-bucket-4f46e5?style=for-the-badge"></a>
+<a href="#instalação"><img alt="Go install" src="https://img.shields.io/badge/go%20install-ferrolho-00ADD8?style=for-the-badge&logo=go&logoColor=white"></a>
+<a href="#instalação"><img alt="Nix" src="https://img.shields.io/badge/nix%20run-ferrolho-5277C3?style=for-the-badge&logo=nixos&logoColor=white"></a>
+</p>
+<p align="center"><a href="https://lvdamaceno.github.io/ferrolho/">🌐 Site</a> · <a href="https://lvdamaceno.github.io/ferrolho/guide.html">📖 Guias</a> · <a href="https://lvdamaceno.github.io/ferrolho/guide.html#cli">⌨️ Instalar pelo terminal</a> · <a href="https://lvdamaceno.github.io/ferrolho/share.html">🔁 Troca segura</a> · <a href="https://github.com/lvdamaceno/ferrolho/blob/main/CHANGELOG.md">📝 Changelog</a></p>
+
 **Cofre local, criptografado e open source para variáveis de ambiente, chaves e segredos.**
 O cofre fica **no seu computador**. Você pode criá-lo, desbloqueá-lo e usá-lo offline pela interface no navegador ou pela linha de comando. Feito para gerenciar as variáveis de vários serviços de hospedagem ([Render](https://render.com), Vercel, Netlify, Heroku, Railway e mais) sem planilhas, `.env` espalhados ou mensagens com senhas — e também como gerenciador de senhas completo (logins, cartões, chaves SSH, códigos de 2 etapas).
 

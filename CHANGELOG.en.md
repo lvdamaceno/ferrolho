@@ -6,6 +6,7 @@ a test and `scripts/package.sh` enforce it. What is not released yet stays under
 
 ## Next version
 - **Linux packages**: the `.tar.gz` files no longer carry macOS extended attributes, so extracting on Linux no longer prints «Ignoring unknown extended header keyword» warnings.
+- **Local network**: `GET` on `/api/lan/enable` and `/api/lan/code` now answers `405 Method Not Allowed` (only `POST` is accepted).
 - **Internal**: app and server code split by responsibility with no behavior change, and many more tests (web server, connectors, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

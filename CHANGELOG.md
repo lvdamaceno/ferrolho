@@ -12,6 +12,7 @@ sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas 
 
 ## Próxima versão
 - **Pacotes Linux**: os `.tar.gz` deixam de carregar atributos estendidos do macOS, então extrair no Linux não mostra mais avisos «Ignoring unknown extended header keyword».
+- **Rede local**: `GET` em `/api/lan/enable` e `/api/lan/code` agora responde `405 Método não permitido` (só `POST` é aceito).
 - **Interno**: código do app e do servidor dividido por responsabilidade, sem mudar comportamento, e muito mais testes (servidor web, conectores, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

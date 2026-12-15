@@ -153,7 +153,8 @@ sed "s|^Exec=.*|Exec=$HOME/.local/bin/ferrolho app|" "$here/ferrolho.desktop" > 
 echo "Instalado. Procure 'Ferrolho' no menu de aplicativos, ou rode: ferrolho help (garanta que ~/.local/bin está no PATH)."
 INST
   chmod +x "$d/install.sh"
-  tar -C "$T/linux-$arch" -czf "$OUT/ferrolho-linux-$arch.tar.gz" "ferrolho-${VERSION}"
+  # Sem atributos estendidos do macOS: senão o tar do Linux avisa "Ignoring unknown extended header keyword" ao extrair.
+  COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$T/linux-$arch" -czf "$OUT/ferrolho-linux-$arch.tar.gz" "ferrolho-${VERSION}"
 done
 
 echo "== browser extension"

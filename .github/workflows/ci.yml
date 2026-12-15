@@ -1,0 +1,60 @@
+name: ci
+
+# Testes baratos: só Linux, só quando muda código, cancela execuções antigas do mesmo PR.
+# Em repositório público os minutos de runner padrão do GitHub Actions são gratuitos;
+# mesmo assim o fluxo é enxuto (≈1–2 min) para continuar barato se o repositório virar privado.
+on:
+  pull_request:
+    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
+  push:
+    branches: [main]
+    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: vet
+        run: go vet ./...
+      - name: testes
+        run: go test ./...
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: instaladores (sintaxe e shellcheck)
+        run: |
+          sh -n docs/install.sh
+          shellcheck -s sh docs/install.sh
+          bash -n scripts/build_linux_packages.sh
+      - name: JSON e Python dos manifestos
+        run: |
+          python3 -c "import json; json.load(open('bucket/ferrolho.json')); json.load(open('packaging/npm/package.json')); json.load(open('packaging/npm/checksums.json'))"
+          python3 -m py_compile scripts/update_packaging.py
+          node --check packaging/npm/bin/ferrolho.js
+      - name: guia gerado está em dia
+        run: |
+          python3 scripts/build_site.py
+          git diff --exit-code -- docs/guide.html internal/web/static/app.js

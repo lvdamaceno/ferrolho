@@ -60,15 +60,12 @@ def w(rel, content, mode=None):
 
 # ---------------------------------------------------------------- Homebrew
 w("Formula/ferrolho.rb", f'''class Ferrolho < Formula
-  desc "{DESC_EN}"
+  desc "Local, encrypted, open-source vault for secrets and environment variables"
   homepage "{HOME}"
+  url "{U("Ferrolho-macos.zip")}"
   version "{V}"
+  sha256 "{H["Ferrolho-macos.zip"]}"
   license "Apache-2.0"
-
-  on_macos do
-    url "{U("Ferrolho-macos.zip")}"
-    sha256 "{H["Ferrolho-macos.zip"]}"
-  end
 
   on_linux do
     on_arm do
@@ -82,11 +79,8 @@ w("Formula/ferrolho.rb", f'''class Ferrolho < Formula
   end
 
   def install
-    if OS.mac?
-      bin.install "ferrolho"
-    else
-      bin.install Dir["ferrolho-v*/ferrolho"].first => "ferrolho"
-    end
+    # No macOS o zip traz o app e o binario na raiz; no Linux o Homebrew entra na pasta unica do tar.
+    bin.install "ferrolho"
   end
 
   def caveats

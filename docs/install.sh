@@ -69,7 +69,7 @@ say "SHA-256 conferido." "SHA-256 verified."
 
 mkdir "$tmp/x"
 if [ "$kind" = zip ]; then unzip -q "$tmp/$asset" -d "$tmp/x"; src="$tmp/x/ferrolho"
-else tar -xzf "$tmp/$asset" -C "$tmp/x"; src=$(ls "$tmp"/x/ferrolho-*/ferrolho 2>/dev/null | head -n 1); fi
+else tar -xzf "$tmp/$asset" -C "$tmp/x"; src=""; for f in "$tmp"/x/ferrolho-*/ferrolho; do src=$f; break; done; fi
 [ -f "$src" ] || die "binário não encontrado no pacote" "binary not found in the package"
 
 mkdir -p "$PREFIX"

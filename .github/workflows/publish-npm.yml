@@ -1,0 +1,50 @@
+name: publish-npm
+
+# Publica o pacote npm `ferrolho` quando uma release é publicada no GitHub.
+# Usa "trusted publishing" (OIDC): não há token npm guardado em lugar nenhum.
+# Configuração única, no npmjs.com: pacote ferrolho → Settings → Trusted Publisher → GitHub Actions
+#   Owner: lvdamaceno · Repository: ferrolho · Workflow: publish-npm.yml
+# Custo: um job de ~1 minuto por release (gratuito em repositório público).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex.: v0.8.1)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write   # necessário para o trusted publishing e a proveniência
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm recente (trusted publishing exige npm >= 11.5.1)
+        run: npm install -g npm@latest
+      - name: Gera package.json e checksums.json a partir da release
+        run: |
+          python3 scripts/update_packaging.py "${TAG#v}"
+          cat packaging/npm/package.json | grep '"version"'
+      - name: Publica
+        working-directory: packaging/npm
+        run: npm publish --access public --provenance

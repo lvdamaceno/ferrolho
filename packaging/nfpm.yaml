@@ -15,7 +15,7 @@ vendor: lvdamaceno
 homepage: https://lvdamaceno.github.io/ferrolho/
 license: Apache-2.0
 contents:
-  - src: ${NFPM_BINARY}
+  - src: ./dist/pkgroot/ferrolho
     dst: /usr/bin/ferrolho
     file_info:
       mode: 0755

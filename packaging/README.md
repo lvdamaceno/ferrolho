@@ -26,7 +26,12 @@ git diff && git commit                         # Formula/, bucket/, flake.nix e 
 - **AUR** (`ferrolho-bin`): `git clone ssh://aur@aur.archlinux.org/ferrolho-bin.git`, copie `packaging/aur/ferrolho-bin/{PKGBUILD,.SRCINFO}`, commit e push (precisa de conta e chave SSH no AUR).
 - **.deb / .rpm / .apk**: `scripts/package.sh && scripts/build_linux_packages.sh` (precisa do `nfpm`), anexe os arquivos à release e gere o `SHA256SUMS.txt` de novo. Para um repositório apt/yum de verdade, seria preciso hospedar um (ex.: Cloudsmith/packagecloud), o que não está configurado.
 
-## O que foi testado
+## Release em um comando
 
-Testado de verdade (macOS, release v0.8.1): `docs/install.sh`, o launcher do npm e a sintaxe do Ruby da fórmula.
-**Não testado** (sem a ferramenta aqui): `install.ps1`, Scoop, winget, AUR, Nix, nfpm e o mise. Confira cada um no primeiro uso real.
+Depois de publicar a release no GitHub: `python3 scripts/release_channels.py vX.Y.Z` (simulação) e, se estiver certo, com `--go`.
+Ele atualiza os manifestos, a `stats.json`, faz commit e push em `main` e abre o PR do winget. O **npm** é publicado sozinho pelo workflow `publish-npm.yml` (trusted publishing, sem token). Configuração única no npmjs.com: pacote `ferrolho` → *Settings* → *Trusted Publisher* → GitHub Actions, owner `lvdamaceno`, repo `ferrolho`, workflow `publish-npm.yml`.
+
+## O que foi testado (v0.8.1, em containers Linux arm64 e no macOS)
+
+Testado de ponta a ponta: `install.sh` (Ubuntu, Debian, Alpine, Fedora), Homebrew no Linux (`brew install`, `brew test`, `brew audit --strict`), Nix (`nix run`), npm (`npx` e `npm i -g`), `go install`, `.deb` (Ubuntu), `.rpm` (Fedora), `.apk` (Alpine) e AUR (`makepkg` + `pacman -U` no Arch, amd64 emulado).
+**Não testado** (precisa de Windows): `install.ps1`, Scoop e a instalação do winget (a Microsoft valida no PR). O `brew install` no macOS não rodou aqui por causa do Command Line Tools desatualizado desta máquina.

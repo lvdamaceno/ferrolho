@@ -1,13 +1,10 @@
 class Ferrolho < Formula
-  desc "Local, encrypted, open-source vault for environment variables, keys and passwords"
+  desc "Local, encrypted, open-source vault for secrets and environment variables"
   homepage "https://lvdamaceno.github.io/ferrolho/"
+  url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.8.1/Ferrolho-macos.zip"
   version "0.8.1"
+  sha256 "0bbb7e89f15832de3778c7356707607bfa7dd4f830f3c6bb9b66e1d1d0615049"
   license "Apache-2.0"
-
-  on_macos do
-    url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.8.1/Ferrolho-macos.zip"
-    sha256 "0bbb7e89f15832de3778c7356707607bfa7dd4f830f3c6bb9b66e1d1d0615049"
-  end
 
   on_linux do
     on_arm do
@@ -21,11 +18,8 @@ class Ferrolho < Formula
   end
 
   def install
-    if OS.mac?
-      bin.install "ferrolho"
-    else
-      bin.install Dir["ferrolho-v*/ferrolho"].first => "ferrolho"
-    end
+    # No macOS o zip traz o app e o binario na raiz; no Linux o Homebrew entra na pasta unica do tar.
+    bin.install "ferrolho"
   end
 
   def caveats

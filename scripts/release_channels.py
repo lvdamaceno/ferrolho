@@ -28,7 +28,7 @@ V = TAG[1:]
 def sh(cmd, cwd=ROOT, check=True, show=True):
     if show:
         print("  $", " ".join(cmd))
-    if not a.go and cmd[0] in ("git",) and cmd[1] in ("commit", "push"):
+    if not a.go and show:  # simulação: só consultas (show=False) rodam; tudo que altera algo só é mostrado
         return ""
     r = subprocess.run(cmd, cwd=cwd, text=True, capture_output=True)
     if check and r.returncode:

@@ -13,7 +13,7 @@ git diff && git commit                         # Formula/, bucket/, flake.nix e 
 |---|---|---|---|
 | Script (macOS/Linux) | `curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh \| sh` | `docs/install.sh` | nada (pega a última release) |
 | Script (Windows) | `irm https://lvdamaceno.github.io/ferrolho/install.ps1 \| iex` | `docs/install.ps1` | nada |
-| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew install ferrolho` | `Formula/ferrolho.rb` | rodar o `update_packaging.py` e commitar |
+| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew trust lvdamaceno/ferrolho && brew install ferrolho` | `Formula/ferrolho.rb` | rodar o `update_packaging.py` e commitar |
 | Scoop | `scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho` e `scoop install ferrolho` | `bucket/ferrolho.json` | idem (o `autoupdate` do Scoop também funciona) |
 | Go | `go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest` | — | nada (a tag da release basta); sem Touch ID |
 | Nix | `nix run github:lvdamaceno/ferrolho -- ui` | `flake.nix` | rodar o `update_packaging.py` e commitar |

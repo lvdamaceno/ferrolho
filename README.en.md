@@ -73,7 +73,7 @@ Ferrolho was created for people who are tired of handing their data over to thir
 |---|---|
 | macOS / Linux | `curl -fsSL https://lvdamaceno.github.io/ferrolho/install.sh \| sh` |
 | Windows | `irm https://lvdamaceno.github.io/ferrolho/install.ps1 \| iex` |
-| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew install ferrolho` |
+| Homebrew | `brew tap lvdamaceno/ferrolho https://github.com/lvdamaceno/ferrolho && brew trust lvdamaceno/ferrolho && brew install ferrolho` |
 | npm | `npx ferrolho ui` or `npm i -g ferrolho` |
 | Go | `go install github.com/lvdamaceno/ferrolho/cmd/ferrolho@latest` |
 | Scoop | `scoop bucket add ferrolho https://github.com/lvdamaceno/ferrolho && scoop install ferrolho` |

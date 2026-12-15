@@ -12,6 +12,7 @@ sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas 
 
 ## Próxima versão
 - **Guia**: nova aba **Análise técnica** (pt/en) com a análise de arquitetura e segurança do sistema, e os artigos em PDF na pasta `papers/` do repositório.
+- **Guia**: texto maior e mais confortável de ler (16 px no guia online e fonte maior no guia do app); na análise técnica, o texto fica justificado e as tabelas e figuras ocupam a mesma largura do texto.
 
 ## 0.8.1 (2026-12-11)
 - **Celular**: se o religar automático depois de trocar de rede falhar, o app tenta abrir a porta de novo por ~2 s e, se ainda falhar, mostra o acesso como desligado (antes aparecia «ligado» com as portas fechadas) e registra o motivo.

@@ -6,6 +6,7 @@ a test and `scripts/package.sh` enforce it. What is not released yet stays under
 
 ## Next version
 - **Guide**: new **Technical analysis** tab (pt/en) with the system's architecture and security analysis, and the articles as PDF in the repository's `papers/` folder.
+- **Guide**: larger, more comfortable text (16 px in the online guide and a bigger font in the in-app guide); in the technical analysis the text is justified and tables and figures use the same width as the text.
 
 ## 0.8.1 (2026-12-11)
 - **Phone**: if the automatic rebind after a network change fails, the app retries opening the port for ~2 s and, if it still fails, shows access as off (it used to say "on" with the ports closed) and logs the reason.

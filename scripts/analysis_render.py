@@ -55,23 +55,24 @@ def sections(lang):
 
 
 SITE_CSS = af.FIG_CSS + """
-.pane[data-tab=tec] h3{font-size:16.5px;margin:26px 0 8px}
-.pane[data-tab=tec] p,.pane[data-tab=tec] li{max-width:78ch;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.pane[data-tab=tec] h3{font-size:17.5px;margin:26px 0 8px}
+.pane[data-tab=tec] p,.pane[data-tab=tec] li{max-width:none;text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;line-height:1.7}
+.pane[data-tab=tec] .note,.pane[data-tab=tec] .abs p,.pane[data-tab=tec] ol.refs li{text-align:justify;text-justify:inter-word}
 .pane[data-tab=tec] .abs p{text-align:justify}
 .pane[data-tab=tec] ul{margin:0 0 16px;padding-left:22px}.pane[data-tab=tec] li{margin:0 0 8px}
 .pane[data-tab=tec] .note{background:var(--sf2);border-left:3px solid var(--ac);border-radius:8px;padding:12px 14px;margin:0 0 16px}
 .pane[data-tab=tec] figure.fig{margin:6px 0 22px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);padding:14px}
-.pane[data-tab=tec] figcaption{color:var(--mu);font-size:13px;text-align:left;margin-top:8px}
+.pane[data-tab=tec] figcaption{color:var(--mu);font-size:14px;text-align:justify;margin-top:8px}
 .pane[data-tab=tec] figure.tw{margin:6px 0 22px;overflow:auto}
-.pane[data-tab=tec] .tcap{color:var(--mu);font-size:13px;margin:0 0 8px}
-.pane[data-tab=tec] table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--sf);border:1px solid var(--ln)}
+.pane[data-tab=tec] .tcap{color:var(--mu);font-size:14px;margin:0 0 8px;text-align:justify}
+.pane[data-tab=tec] table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--sf);border:1px solid var(--ln)}
 .pane[data-tab=tec] th{background:var(--sf2);text-align:left;font-weight:700}
 .pane[data-tab=tec] th,.pane[data-tab=tec] td{border:1px solid var(--ln);padding:8px 10px;vertical-align:top}
 .pane[data-tab=tec] .abs{border:1px solid var(--ln);border-radius:12px;background:var(--sf);padding:14px 18px;margin:0 0 30px}
 .pane[data-tab=tec] .abs h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 6px}
-.pane[data-tab=tec] .abs .kw{color:var(--mu);font-size:13.5px}
-.pane[data-tab=tec] .pdf{margin:0 0 22px;font-size:14px}
-.pane[data-tab=tec] ol.refs{padding-left:22px}.pane[data-tab=tec] ol.refs li{margin:0 0 8px;font-size:14px}
+.pane[data-tab=tec] .abs .kw{color:var(--mu);font-size:14.5px}
+.pane[data-tab=tec] .pdf{margin:0 0 22px;font-size:15px}
+.pane[data-tab=tec] ol.refs{padding-left:22px}.pane[data-tab=tec] ol.refs li{margin:0 0 8px;font-size:15px}
 """
 
 
@@ -107,8 +108,8 @@ code{font:8.7pt ui-monospace,Menlo,Consolas,monospace;background:#f1f3f7;border-
 a{color:var(--ac);text-decoration:none}
 .note{border-left:2.5pt solid var(--ac);background:var(--acs);padding:6pt 9pt;margin:0 0 8pt;font-size:9.8pt;break-inside:avoid}
 figure{margin:0 0 9pt;break-inside:avoid}figure.fig{border:.6pt solid var(--ln);padding:7pt;border-radius:3pt}
-figcaption{font:8.8pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:var(--mu);margin-top:4pt;text-align:left}
-.tcap{font:8.8pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:var(--mu);margin:0 0 3pt;text-align:left}
+figcaption{font:8.8pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:var(--mu);margin-top:4pt;text-align:justify}
+.tcap{font:8.8pt/1.35 -apple-system,Helvetica,Arial,sans-serif;color:var(--mu);margin:0 0 3pt;text-align:justify}
 table{width:100%;border-collapse:collapse;font:8.6pt/1.35 -apple-system,Helvetica,Arial,sans-serif;text-align:left;hyphens:none}
 th,td{border:.5pt solid var(--ln);padding:3pt 5pt;vertical-align:top}th{background:var(--sf2)}tr{break-inside:avoid}
 li{text-align:justify}ol.refs{font-size:9.2pt;padding-left:18pt}ol.refs li{margin:0 0 3pt}

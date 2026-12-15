@@ -308,21 +308,21 @@ kbd{font:11px var(--mono);padding:1px 5px;border:1px solid var(--line-strong);bo
 .guide-side{display:flex;flex-direction:column;gap:12px;min-height:0}
 .guide-search{margin:0}
 .guide-toc{display:flex;flex-direction:column;gap:2px;overflow:auto}
-.g-toc-item{text-align:left;border:0;background:none;color:var(--muted);padding:7px 10px;border-radius:8px;font:500 13px inherit;cursor:pointer}
+.g-toc-item{text-align:left;border:0;background:none;color:var(--muted);padding:7px 10px;border-radius:8px;font:500 14px inherit;cursor:pointer}
 .g-toc-item:hover{background:var(--surface-2);color:var(--text)}
 .guide-main{overflow:auto;padding-right:8px;min-height:0}
 .g-sec{margin-bottom:30px}
-.g-sec h3{font-size:17px;letter-spacing:-.01em;margin:0 0 12px}
-.g-p{margin:0 0 12px;line-height:1.6;color:var(--text)}
+.g-sec h3{font-size:18px;letter-spacing:-.01em;margin:0 0 12px}
+.g-p{margin:0 0 12px;font-size:15.5px;line-height:1.7;color:var(--text)}
 .g-code{position:relative;margin:0 0 14px}
-.g-code pre{margin:0;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:auto;font:12.5px/1.6 var(--mono)}
+.g-code pre{margin:0;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:auto;font:13.5px/1.6 var(--mono)}
 .g-code .btn{position:absolute;top:6px;right:6px}
-code.ic{font:12.5px var(--mono);padding:1px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
+code.ic{font:13.5px var(--mono);padding:1px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
 .g-tip{margin:0 0 14px}
 .g-table{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;overflow:hidden}
-.g-row{display:grid;grid-template-columns:minmax(150px,2fr) 3fr;gap:14px;padding:10px 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;align-items:start}
+.g-row{display:grid;grid-template-columns:minmax(150px,2fr) 3fr;gap:14px;padding:10px 12px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55;align-items:start}
 .g-row:first-child{border-top:0}
-.g-cmd{font:12.5px var(--mono);color:var(--accent);word-break:break-word}
+.g-cmd{font:13.5px var(--mono);color:var(--accent);word-break:break-word}
 @media (max-width:900px){.guide{grid-template-columns:1fr;height:auto}.guide-side{display:none}}
 
 .guide-page{max-width:1240px}

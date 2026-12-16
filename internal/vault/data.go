@@ -16,6 +16,7 @@ import (
 const (
 	maxHistory = 10
 	maxAudit   = 500
+	maxEgress  = 500
 )
 
 // Project/environment/secret names may contain any letter or digit (accents included).
@@ -27,6 +28,7 @@ type Data struct {
 	Projects   map[string]*Project `json:"projects"`
 	Settings   Settings            `json:"settings"`
 	Audit      []AuditEntry        `json:"audit"`
+	Egress     []EgressEntry       `json:"egress,omitempty"` // operações que falaram com a internet (só campos fixos)
 	Trash      []TrashItem         `json:"trash,omitempty"`
 	Categories []Category          `json:"categories,omitempty"`
 }
@@ -163,6 +165,24 @@ func (d *Data) addAudit(action, detail string) {
 	d.Audit = append(d.Audit, AuditEntry{At: time.Now().UTC(), Action: action, Detail: detail})
 	if len(d.Audit) > maxAudit {
 		d.Audit = d.Audit[len(d.Audit)-maxAudit:]
+	}
+}
+
+// EgressEntry é uma operação que contatou um serviço externo. Só campos fixos: nada de valores,
+// tokens, hashes, URLs nem mensagens de erro entra aqui.
+type EgressEntry struct {
+	At        time.Time `json:"at"`
+	Service   string    `json:"service"`   // id do catálogo (web/egress.go)
+	Action    string    `json:"action"`    // list, diff, pull, push, import, check, download
+	Initiator string    `json:"initiator"` // quem iniciou: "user" (clique no app) ou "extension"
+	OK        bool      `json:"ok"`
+}
+
+// LogEgress registra uma operação externa. Quem chama só passa constantes do código.
+func (d *Data) LogEgress(service, action, initiator string, ok bool) {
+	d.Egress = append(d.Egress, EgressEntry{At: time.Now().UTC(), Service: service, Action: action, Initiator: initiator, OK: ok})
+	if len(d.Egress) > maxEgress {
+		d.Egress = d.Egress[len(d.Egress)-maxEgress:]
 	}
 }
 

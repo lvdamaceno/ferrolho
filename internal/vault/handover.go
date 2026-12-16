@@ -82,6 +82,7 @@ func (v *Vault) WriteHandoverCopy(dst, newPassword string, opt HandoverOptions, 
 		cp.Settings.RenderKeys = nil
 		cp.Settings.Connectors = nil
 	}
+	cp.Egress = nil // descreve a atividade deste computador: nunca vai na cópia
 	if opt.DropAudit {
 		cp.Audit = nil
 	}

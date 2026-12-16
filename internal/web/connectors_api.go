@@ -86,6 +86,9 @@ func (s *Server) connectorAccount(w http.ResponseWriter, r *http.Request, v *vau
 }
 
 func (s *Server) connectorServices(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	if id := r.URL.Query().Get("id"); connectorReady(v, id) {
+		markEgress(r, id)
+	}
 	svcs, warns, err := connimport.ListServices(r.Context(), v, r.URL.Query().Get("id"))
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -108,6 +111,9 @@ func (s *Server) connectorImportAll(w http.ResponseWriter, r *http.Request, v *v
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
+	if connectorReady(v, in.ID) {
+		markEgress(r, in.ID)
+	}
 	rep, err := connimport.All(ctx, v, in.ID, vault.VarImportOptions{OnConflict: in.OnConflict})
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -151,6 +157,7 @@ func (s *Server) connectorDiff(w http.ResponseWriter, r *http.Request, v *vault.
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, t.Link.Connector)
 	remote, err := t.Conn.GetVars(r.Context(), t.Token, t.Service)
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -171,6 +178,7 @@ func (s *Server) connectorPull(w http.ResponseWriter, r *http.Request, v *vault.
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, t.Link.Connector)
 	remote, err := t.Conn.GetVars(r.Context(), t.Token, t.Service)
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -201,6 +209,7 @@ func (s *Server) connectorPush(w http.ResponseWriter, r *http.Request, v *vault.
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, t.Link.Connector)
 	if err := t.Conn.SetVars(r.Context(), t.Token, t.Service, t.Local); err != nil {
 		jsonErr(w, 502, err.Error())
 		return

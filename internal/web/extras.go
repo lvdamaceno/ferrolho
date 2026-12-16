@@ -28,7 +28,7 @@ func (s *Server) registerExtras(mux *http.ServeMux) {
 	mux.HandleFunc("/api/attachment", s.auth(s.attachment))
 	mux.HandleFunc("/api/trash", s.auth(s.trash))
 	mux.HandleFunc("/api/health", s.auth(s.health))
-	mux.HandleFunc("/api/health/breach", s.auth(s.healthBreach))
+	mux.HandleFunc("/api/health/breach", s.auth(s.egress(egHIBP, "check", s.healthBreach)))
 	mux.HandleFunc("/api/import-manager", s.auth(s.importManager))
 	mux.HandleFunc("/api/backups", s.auth(s.backups))
 	mux.HandleFunc("/api/security", s.auth(s.security))
@@ -300,6 +300,9 @@ func (s *Server) healthBreach(w http.ResponseWriter, r *http.Request, v *vault.V
 		}
 		return nil
 	})
+	if len(targets) > 0 {
+		markEgress(r, egHIBP)
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
 	defer cancel()
 	found, failed := []vault.ItemRef{}, 0

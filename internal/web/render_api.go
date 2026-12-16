@@ -60,6 +60,7 @@ func (s *Server) renderServices(w http.ResponseWriter, r *http.Request, v *vault
 		jsonErr(w, 400, "configure a API key do Render primeiro (⚙ Render)")
 		return
 	}
+	markEgress(r, egRender)
 	svcs, errs := render.AllServices(r.Context(), keys)
 	type svcOut struct {
 		ID        string `json:"id"`
@@ -131,6 +132,7 @@ func (s *Server) renderDiff(w http.ResponseWriter, r *http.Request, v *vault.Vau
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, egRender)
 	remote, err := c.EnvVars(r.Context(), id)
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -163,6 +165,7 @@ func (s *Server) renderPull(w http.ResponseWriter, r *http.Request, v *vault.Vau
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, egRender)
 	remote, err := c.EnvVars(r.Context(), id)
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -198,6 +201,7 @@ func (s *Server) renderPush(w http.ResponseWriter, r *http.Request, v *vault.Vau
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, egRender)
 	if err := c.SetEnvVars(r.Context(), id, local); err != nil {
 		jsonErr(w, 502, err.Error())
 		return
@@ -225,6 +229,7 @@ func (s *Server) renderImport(w http.ResponseWriter, r *http.Request, v *vault.V
 		jsonErr(w, 400, err.Error())
 		return
 	}
+	markEgress(r, egRender)
 	remote, err := c.EnvVars(r.Context(), in.ServiceID)
 	if err != nil {
 		jsonErr(w, 502, err.Error())
@@ -262,6 +267,9 @@ func (s *Server) renderImportAll(w http.ResponseWriter, r *http.Request, v *vaul
 	if r.Method != "POST" || readJSON(r, &in) != nil || !validOnConflict(in.OnConflict) {
 		jsonErr(w, 400, "requisição inválida")
 		return
+	}
+	if connectorReady(v, egRender) {
+		markEgress(r, egRender)
 	}
 	rep, err := renderimport.All(r.Context(), v, vault.VarImportOptions{OnConflict: in.OnConflict})
 	if err != nil {

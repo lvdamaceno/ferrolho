@@ -4,13 +4,14 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
-## Next version
+## 0.10.0 (2026-12-15)
 - **Linux packages**: the `.tar.gz` files no longer carry macOS extended attributes, so extracting on Linux no longer prints «Ignoring unknown extended header keyword» warnings.
 - **Local network**: `GET` on `/api/lan/enable` and `/api/lan/code` now answers `405 Method Not Allowed` (only `POST` is accepted).
 - **Local network, security**: a wrong password typed on the phone no longer locks the vault open on the computer; the phone can no longer trigger the computer's Touch ID or permanently delete trash items; the certificate now covers only the current (/24) subnet (applies from the next renewal); the pairing code counts attempts per origin (plus an overall cap), so an intruder cannot invalidate it for you.
 - **Local network, devices**: the list shows when each device was last seen; a device unused for 90 days stops working and must be paired again (`ferrolho lan devices` shows it too); simultaneous pairing and removal no longer overwrite each other.
 - **Local network, certificate**: the app shows until when the certificate is valid and warns 60 days before expiry that, once renewed, each phone must trust it again.
 - **Android**: the app installed on the home screen now has an adaptive (`maskable`) icon, with no white frame or cropped badge.
+- **«What can leave this computer?» panel**: new item in the ≡ menu (works offline) showing what stays on the computer and network (extension, phone, remote access), which external services the app can talk to and what each receives (enabled connectors, Render, breached-password check, update check), and the external operations already made. The log lives inside the encrypted vault and keeps only service, action, time, who started it and result (never passwords, tokens, values or addresses); it is not included in handover copies and does not exist on the phone.
 - **Internal**: app and server code split by responsibility with no behavior change, and many more tests (web server, connectors, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

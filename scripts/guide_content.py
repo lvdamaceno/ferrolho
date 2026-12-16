@@ -243,6 +243,10 @@ P('**No celular, uma vez só:** escaneie o QR do endereço, instale o certificad
 P('**Depois:** use *Adicionar à tela de início* para ter o ícone do Ferrolho (com um selo de telefone) no celular. Aparelhos pareados e o certificado ficam guardados ao lado do cofre e valem nas próximas versões; remova um aparelho na mesma tela.'),
 TIP('Pelo celular o acesso é **restrito**: ele não exporta, não faz backup e não mexe em conectores, extensão ou segurança. Use só em Wi-Fi que você controla. Se você trocar de Wi-Fi, o acesso se refaz sozinho; o endereço pelo nome (`.local`) continua valendo, e o pelo IP pode precisar de um certificado novo se ainda não houver aparelhos pareados.'),
 ]},
+{'id':'u-egress','title':'O que pode sair deste computador','items':[
+P('Menu ≡ → **O que pode sair deste computador?** mostra, **sem internet**, para onde o Ferrolho pode falar e o que cada destino recebe: a **extensão**, o **celular** e o **acesso remoto** ficam na sua máquina ou na sua rede; já os **conectores** ligados (Render, Vercel e outros), a **verificação de senhas vazadas** e a **checagem de atualização** contatam serviços externos, e só quando você clica.'),
+P('A tela também lista as **operações externas já feitas**: serviço, ação, horário, quem iniciou e se deu certo. Esse registro fica **dentro do cofre cifrado** (as 500 mais recentes) e guarda só esses campos: nunca senhas, tokens, valores ou endereços completos. Pedidos recusados antes de sair não entram. Pelo celular essa tela não existe.'),
+]},
 {'id':'u-updates','title':'Novidades, histórico e atualização','items':[
 P('Na **primeira abertura de cada versão** o Ferrolho mostra um resumo do que mudou. O **Histórico de versões** (menu ≡) lista as mudanças de todas as versões, da mais recente para a mais antiga, com a data de lançamento.'),
 P('A etiqueta de versão na barra do topo (`v0.6.0`) verifica se há versão nova **só quando você clica** (é a única conexão que o app faz por conta própria, e só ao seu pedido). Se houver, ela vira **Atualizar para vX**: clicar baixa o pacote do seu sistema para a pasta Downloads, confere o hash SHA-256 com o da versão publicada e mostra o arquivo. A instalação é sua: o app não se substitui sozinho.'),
@@ -350,6 +354,10 @@ P('**Turn on:** menu ≡ → **Use on your phone** → **Turn on phone access** 
 P('**On the phone, once:** scan the address QR, install the certificate (on iPhone the **Install certificate** button downloads a profile; then turn trust on in *Settings → General → About → Certificate Trust Settings*) and scan the **pairing QR** (or type the code). Name the device and sign in with the master password.'),
 P('**Afterwards:** use *Add to Home Screen* to get the Ferrolho icon (with a phone badge) on the phone. Paired devices and the certificate are kept next to the vault and stay valid in later versions; remove a device on the same screen.'),
 TIP('On the phone access is **restricted**: no export, no backups, no connectors, extension or security. Use it only on Wi-Fi you control. If you change Wi-Fi, access rebuilds itself; the name address (`.local`) keeps working, and the IP one may need a new certificate if no devices are paired yet.'),
+]},
+{'id':'u-egress','title':'What can leave this computer','items':[
+P('Menu ≡ → **What can leave this computer?** shows, **offline**, where Ferrolho can talk to and what each destination receives: the **extension**, the **phone** and **remote access** stay on your machine or network; the enabled **connectors** (Render, Vercel and others), the **breached-password check** and the **update check** contact external services, and only when you click.'),
+P('The screen also lists the **external operations already made**: service, action, time, who started it and whether it worked. This log lives **inside the encrypted vault** (the 500 most recent) and keeps only those fields: never passwords, tokens, values or full addresses. Requests refused before leaving are not logged. This screen does not exist on the phone.'),
 ]},
 {'id':'u-updates','title':'What\'s new, history and updating','items':[
 P('On the **first open of each version** Ferrolho shows a summary of what changed. **Version history** (menu ≡) lists the changes of every version, newest first, with the release date.'),

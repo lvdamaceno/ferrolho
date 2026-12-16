@@ -24,7 +24,7 @@ var protectedRoutes = []string{
 	"/api/connectors", "/api/connectors/enable", "/api/connectors/account", "/api/connectors/services",
 	"/api/connectors/import-all", "/api/connectors/link", "/api/connectors/diff", "/api/connectors/pull", "/api/connectors/push",
 	"/api/tree", "/api/reveal", "/api/var", "/api/secret", "/api/env", "/api/import", "/api/export",
-	"/api/generate", "/api/audit",
+	"/api/generate", "/api/audit", "/api/egress",
 	"/api/render/key", "/api/render/services", "/api/render/link", "/api/render/diff",
 	"/api/render/import-all", "/api/render/import", "/api/render/pull", "/api/render/push",
 }

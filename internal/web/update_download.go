@@ -113,6 +113,7 @@ func (s *Server) updateDownload(w http.ResponseWriter, r *http.Request) {
 		jsonErr(w, 400, "sem pacote para este sistema")
 		return
 	}
+	markEgress(r, egUpdate)
 	req, _ := http.NewRequestWithContext(r.Context(), "GET", latestReleaseURL, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "ferrolho")

@@ -10,13 +10,14 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
-## Próxima versão
+## 0.10.0 (2026-12-15)
 - **Pacotes Linux**: os `.tar.gz` deixam de carregar atributos estendidos do macOS, então extrair no Linux não mostra mais avisos «Ignoring unknown extended header keyword».
 - **Rede local**: `GET` em `/api/lan/enable` e `/api/lan/code` agora responde `405 Método não permitido` (só `POST` é aceito).
 - **Rede local, segurança**: uma senha errada digitada no celular não trava mais o cofre aberto no computador; o celular não consegue mais acionar o Touch ID do computador nem apagar definitivamente itens da lixeira; o certificado passa a valer só para a sub-rede (/24) atual (vale a partir da próxima renovação); o código de pareamento tem tentativas por origem (e um teto geral), então um intruso não o invalida para você.
 - **Rede local, aparelhos**: a lista mostra quando cada aparelho foi visto pela última vez; aparelho sem uso por 90 dias deixa de valer e precisa parear de novo (`ferrolho lan devices` também mostra); pareamento e remoção simultâneos não se perdem mais.
 - **Rede local, certificado**: o app mostra até quando o certificado vale e avisa 60 dias antes do vencimento que, ao renová-lo, cada celular precisará confiar nele de novo.
 - **Android**: o app instalado na tela de início agora tem ícone adaptável (`maskable`), sem moldura branca nem selo cortado.
+- **Painel «O que pode sair deste computador?»**: novo item no menu ≡ (funciona offline) que mostra o que fica no computador e na rede (extensão, celular, acesso remoto), para quais serviços externos o app pode falar e o que cada um recebe (conectores ligados, Render, verificação de senhas vazadas, atualização), e as operações externas já feitas. O registro fica dentro do cofre cifrado e guarda só serviço, ação, horário, quem iniciou e resultado (nunca senhas, tokens, valores ou endereços); não vai em cópias de entrega e não existe pelo celular.
 - **Interno**: código do app e do servidor dividido por responsabilidade, sem mudar comportamento, e muito mais testes (servidor web, conectores, Render, Windows Hello).
 
 ## 0.9.0 (2026-12-15)

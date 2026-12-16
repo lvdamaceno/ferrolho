@@ -1,10 +1,10 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "assets": {
-    "Ferrolho-macos.zip": "1b50ebb3d3c42694c77f43105cce4c8b1c1a07bd68738ce54ca590048566b194",
-    "ferrolho-linux-amd64.tar.gz": "6edc8fc0d560a85494d3a8ec82ea9361196be3c157f560ce70078e2ac1dfe711",
-    "ferrolho-linux-arm64.tar.gz": "dc335d60a741bdfde2519561c1b0cfe83ea63ba7405becf9996e3c862a6e7e6a",
-    "ferrolho-windows-amd64.zip": "9dd490cb4e5f02f4ca38357cd103243f537ad57646e228e421725551f150dc1f",
-    "ferrolho-windows-arm64.zip": "e73a22ccb46be06247804a426baaf2e51db7367fc1d65eb2a2dfc353fb23c8f6"
+    "Ferrolho-macos.zip": "58d7ea882bc0ddc06f8320eabd6d23d012a73de59f6a96423b6a0051738d08b3",
+    "ferrolho-linux-amd64.tar.gz": "f6cf08907bef9e71b268084c7342878bc45ef4114ff922df0eb1c25c630934ec",
+    "ferrolho-linux-arm64.tar.gz": "ab5114df42a2205d992f9612f0a6f76bbb4122ee5de1d3eb2d395ad03b18aae2",
+    "ferrolho-windows-amd64.zip": "0b7636bd6a0ffc12749813e8b6295b106a6ffdfed4303cef46effd8bd112a5bc",
+    "ferrolho-windows-arm64.zip": "63c99530a2465926314fcabf8a2dbd383db987f0fb5cf763da0fce529dd7e74f"
   }
 }

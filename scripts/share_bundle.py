@@ -22,7 +22,7 @@ import argparse, base64, hashlib, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 FOLDER = "ferrolho-troca-segura"
-FILES = ["share.html", "share-crypto.js", "share.js"]
+FILES = ["share.html", "share-crypto.js", "share.js", "icon.png"]  # icon.png: a página o usa (<img> e ícone da aba)
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)  # data fixa: o zip é reprodutível
 
 README = """FERROLHO · TROCA SEGURA · PACOTE OFFLINE v{v}
@@ -93,12 +93,12 @@ def sha256(b):
 def offline_html(html):
     """Ajusta o share.html para abrir direto do disco (file://). Lá o navegador trata cada arquivo como origem
     «null» e bloqueia scripts com SRI/crossorigin (exigem CORS), então no pacote a integridade vem da assinatura
-    do zip e do SHA256SUMS, e não do SRI. Também tira o <link rel=manifest> (inexistente no pacote) e o
+    do zip e do SHA256SUMS, e não do SRI. Também tira o <link rel=manifest> e o apple-touch-icon (inexistentes no pacote) e o
     script inline do botão de compartilhar (a política da página já o bloqueia). A política (CSP) não muda."""
     html = re.sub(r'( integrity="[^"]*")|( crossorigin="[^"]*")', "", html)
-    html = re.sub(r'<link rel="manifest"[^>]*>', "", html)
+    html = re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>', "", html)
     html = re.sub(r"<script>(?:(?!</script>).)*</script>", "", html, flags=re.S)
-    if re.search(r"integrity=|crossorigin=|<script>|rel=\"manifest\"", html):
+    if re.search(r"integrity=|crossorigin=|<script>|rel=\"manifest\"|apple-touch-icon", html):
         sys.exit("share.html: sobrou algo que quebra a abertura offline")
     return html
 

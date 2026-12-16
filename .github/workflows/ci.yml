@@ -5,10 +5,10 @@ name: ci
 # mesmo assim o fluxo é enxuto (≈1–2 min) para continuar barato se o repositório virar privado.
 on:
   pull_request:
-    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
+    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "docs/share*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
   push:
     branches: [main]
-    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
+    paths: ["**.go", "go.mod", "go.sum", "docs/install.*", "docs/share*", "scripts/**", "Formula/**", "packaging/**", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -59,3 +59,19 @@ jobs:
         run: |
           python3 scripts/build_site.py
           git diff --exit-code -- docs/guide.html internal/web/static/app.js
+
+  share-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Chrome (já vem no runner) + DevTools Protocol, sem dependências: gera identidade, criptografa, abre,
+      # copia, limpa e provoca erros com segredos fictícios; vigia rede/CSP/console/armazenamento; confere os SRI,
+      # recusa script adulterado e repete tudo no pacote offline aberto de file://.
+      - name: página de Troca segura no navegador (vazamentos)
+        run: node scripts/test_share_page.mjs

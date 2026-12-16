@@ -68,7 +68,7 @@
   document.querySelector('[data-theme-btn]').onclick = function () { var d = document.documentElement, n = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = n; try { localStorage.setItem('ft', n); } catch (e) {} };
   var $ = function (id) { return document.getElementById(id); };
   function msg(id, text, ok) { var e = $(id); e.textContent = text || ''; e.className = 'msg ' + (ok ? 'ok' : 'err'); }
-  function copy(text, btn) { navigator.clipboard.writeText(text).then(function () { var o = btn.innerHTML; btn.textContent = '✓'; setTimeout(function () { btn.innerHTML = o; }, 1200); }); }
+  function copy(text, btn) { navigator.clipboard.writeText(text).then(function () { var o = btn.innerHTML; btn.textContent = '✓'; setTimeout(function () { btn.innerHTML = o; }, 1200); }, function () { var o = btn.innerHTML; btn.textContent = '✗'; setTimeout(function () { btn.innerHTML = o; }, 1200); }); }
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
   function guard(id, fn) { return function () { try { fn(); } catch (e) { msg(id, e.message, false); } }; }
 
@@ -96,5 +96,5 @@
   });
   $('r-copy').onclick = function () { copy($('r-val').value, this); };
   $('o-file').onchange = function () { var f = this.files[0]; if (f) f.text().then(function (t) { $('o-text').value = t; }); };
-  $('clear').onclick = function () { ['o-sk', 'o-text', 'r-val'].forEach(function (i) { $(i).value = ''; }); $('o-res').hidden = true; };
+  $('clear').onclick = function () { ['o-sk', 'o-text', 'r-val'].forEach(function (i) { $(i).value = ''; }); ['r-name', 'r-note', 'r-at'].forEach(function (i) { $(i).textContent = ''; }); $('o-res').hidden = true; };
 })();

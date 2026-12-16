@@ -22,9 +22,9 @@ class Bundle(unittest.TestCase):
     def test_contents_and_sums(self):
         with zipfile.ZipFile(self.z) as z:
             names = sorted(z.namelist())
-            self.assertEqual(names, sorted(f"{sb.FOLDER}/{n}" for n in ["LEIA-ME.txt", "SHA256SUMS", "share-crypto.js", "share.html", "share.js"]))
+            self.assertEqual(names, sorted(f"{sb.FOLDER}/{n}" for n in ["LEIA-ME.txt", "SHA256SUMS", "icon.png", "share-crypto.js", "share.html", "share.js"]))
             lines = [l for l in z.read(f"{sb.FOLDER}/SHA256SUMS").decode().split("\n") if l]
-            self.assertEqual(len(lines), 3)
+            self.assertEqual(len(lines), 4)
             for line in lines:
                 h, f = line.split("  ")
                 self.assertEqual(h, hashlib.sha256(z.read(f"{sb.FOLDER}/{f}")).hexdigest(), f)
@@ -40,7 +40,7 @@ class Bundle(unittest.TestCase):
             html = z.read(f"{sb.FOLDER}/share.html").decode()
         self.assertIn("connect-src 'none'", html)
         self.assertNotIn('src="http', html)
-        for bad in ("integrity=", "crossorigin=", "<script>", 'rel="manifest"'):
+        for bad in ("integrity=", "crossorigin=", "<script>", 'rel="manifest"', "apple-touch-icon"):
             self.assertNotIn(bad, html)
         csp = lambda h: re.search(r'Content-Security-Policy" content="([^"]+)"', h).group(1)
         self.assertEqual(csp(html), csp(read(os.path.join(sb.DOCS, "share.html")).decode()), "a política CSP não pode mudar")

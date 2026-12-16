@@ -1,6 +1,6 @@
 pkgbase = ferrolho-bin
 	pkgdesc = Local, encrypted, open-source vault for environment variables, keys and passwords
-	pkgver = 0.11.0
+	pkgver = 0.12.0
 	pkgrel = 1
 	url = https://lvdamaceno.github.io/ferrolho/
 	arch = x86_64
@@ -8,9 +8,9 @@ pkgbase = ferrolho-bin
 	license = Apache-2.0
 	provides = ferrolho
 	conflicts = ferrolho
-	source_x86_64 = ferrolho-0.11.0-amd64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v0.11.0/ferrolho-linux-amd64.tar.gz
-	sha256sums_x86_64 = ee27d852e52673aa4827bd7cabdea3791b72fdda1566ae5bde9e1568142cfd46
-	source_aarch64 = ferrolho-0.11.0-arm64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v0.11.0/ferrolho-linux-arm64.tar.gz
-	sha256sums_aarch64 = 988db21d6c85069d89c451daeea7f893224759c2e1b33151a9faa65a7e910c16
+	source_x86_64 = ferrolho-0.12.0-amd64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v0.12.0/ferrolho-linux-amd64.tar.gz
+	sha256sums_x86_64 = 6edc8fc0d560a85494d3a8ec82ea9361196be3c157f560ce70078e2ac1dfe711
+	source_aarch64 = ferrolho-0.12.0-arm64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v0.12.0/ferrolho-linux-arm64.tar.gz
+	sha256sums_aarch64 = dc335d60a741bdfde2519561c1b0cfe83ea63ba7405becf9996e3c862a6e7e6a
 
 pkgname = ferrolho-bin

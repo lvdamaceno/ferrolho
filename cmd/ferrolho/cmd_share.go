@@ -73,8 +73,9 @@ func cmdReceive(v *vault.Vault, args []string) error {
 	fs := flag.NewFlagSet("receive", flag.ExitOnError)
 	env := fs.String("env", "", "guardar como variável neste ambiente (em vez de segredo)")
 	name := fs.String("name", "", "nome a usar (padrão: o que o remetente informou)")
+	showNote := fs.Bool("show-note", false, "imprimir a observação do remetente (por padrão ela não aparece na saída)")
 	if len(args) < 2 {
-		return errors.New("uso: ferrolho receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME]")
+		return errors.New("uso: ferrolho receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME] [--show-note]")
 	}
 	file, project := args[0], args[1]
 	_ = fs.Parse(args[2:])
@@ -100,8 +101,13 @@ func cmdReceive(v *vault.Vault, args []string) error {
 		where = project + "/" + *env + " (variável)"
 	}
 	fmt.Printf("Recebido e guardado em %s como %q.\n", where, saved)
+	// A observação pode ser sensível (e a saída vai para histórico, logs de CI, gravações de tela): só com --show-note.
 	if p.Note != "" {
-		fmt.Println("Observação do remetente:", p.Note)
+		if *showNote {
+			fmt.Println("Observação do remetente:", p.Note)
+		} else {
+			fmt.Println("O remetente incluiu uma observação (não exibida; use --show-note para vê-la).")
+		}
 	}
 	return nil
 }

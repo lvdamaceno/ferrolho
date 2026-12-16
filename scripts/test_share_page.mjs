@@ -115,7 +115,14 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     const sealed2 = await ev(get('s-out'));
     // abre com a chave certa
     await ev(set('o-sk', skA) + set('o-text', sealed1) + click('open'));
-    check(`${label}: abre com a chave certa (valor, nome e nota)`, (await ev(get('r-val'))) === S1 && (await ev(txt('r-name'))) === 'CONTA_A' && (await ev(txt('r-note'))).includes(NOTE));
+    check(`${label}: ao abrir, valor e observação ficam ocultos até a ação «Mostrar» (o nome aparece)`, (await ev(get('r-val'))) === '' && (await ev(txt('r-note'))) === '' && (await ev(txt('r-name'))) === 'CONTA_A' && !(await ev('document.body.innerHTML')).includes(S1));
+    await ev(click('r-show'));
+    check(`${label}: «Mostrar» revela o valor e a observação; «Ocultar» some de novo`, (await ev(get('r-val'))) === S1 && (await ev(txt('r-note'))).includes(NOTE));
+    await ev(click('r-show'));
+    check(`${label}: «Ocultar» apaga valor e observação da tela`, (await ev(get('r-val'))) === '' && (await ev(txt('r-note'))) === '');
+    // mudar de aba interna encerra o fluxo de abertura: chave, texto, valor e observação somem
+    await ev(click('r-show') + `document.querySelector('[data-tab]:not(.on)').click();`);
+    check(`${label}: mudar de aba apaga chave, texto cifrado, valor e observação`, (await ev(get('r-val'))) === '' && (await ev(get('o-sk'))) === '' && (await ev(get('o-text'))) === '' && (await ev(txt('r-note'))) === '' && (await ev(`document.getElementById('o-res').hidden`)) === true);
     await ev(click('r-copy') + click('g-copy-addr') + click('s-copy'));
     // erros: chave de outro destinatário, texto adulterado, endereço inválido, segredo vazio
     await ev(click('clear') + set('o-sk', skB) + set('o-text', sealed1) + click('open'));
@@ -129,7 +136,7 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     check(`${label}: endereço inválido dá erro`, (await ev(txt('m-seal'))).length > 0);
     await ev(set('s-addr', addrA) + set('s-val', '') + click('seal'));
     check(`${label}: segredo vazio dá erro`, (await ev(txt('m-seal'))).length > 0);
-    await ev(set('o-sk', skB) + set('o-text', sealed2) + click('open'));
+    await ev(set('o-sk', skB) + set('o-text', sealed2) + click('open') + click('r-show'));
     check(`${label}: segundo segredo abre só com a chave dele`, (await ev(get('r-val'))) === S2);
 
     // limites: carga de exatamente 1 MiB é aceita e abre; acima disso, erro legível (criptografar, colar e arquivo)
@@ -138,7 +145,7 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     await ev(`(function(){document.getElementById('s-val').value='v'.repeat(${over});document.getElementById('s-name').value='LIM';document.getElementById('s-note').value='';document.getElementById('seal').click();})()`);
     const edge = await ev(get('s-out'));
     check(`${label}: carga de exatamente 1 MiB é criptografada`, edge.startsWith('-----BEGIN FERROLHO SECRET-----') && edge !== sealed2 && edge.length > 1.3e6, `${edge.length} ${await ev(txt('m-seal'))}`);
-    await ev(set('o-sk', skA) + set('o-text', edge) + click('open'));
+    await ev(set('o-sk', skA) + set('o-text', edge) + click('open') + click('r-show'));
     check(`${label}: a mensagem no limite abre e volta igual`, (await ev(`document.getElementById('r-val').value.length`)) === over, await ev(txt('m-open')));
     await ev(click('clear'));
     await ev(`(function(){document.getElementById('s-val').value='v'.repeat(${over + 1});document.getElementById('seal').click();})()`);

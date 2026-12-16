@@ -78,7 +78,7 @@
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
   function guard(id, fn) { return function () { try { fn(); } catch (e) { msg(id, e.message, false); } }; }
 
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.tab; }); }; });
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.tab; }); clearOpened(); $('s-val').value = ''; $('s-note').value = ''; }; });
 
   $('gen').onclick = guard('m-gen', function () {
     var id = newIdentity(); $('g-addr').value = id.address; $('g-sk').value = id.secret; $('g-fp').textContent = id.fingerprint; $('g-out').hidden = false; msg('m-gen', '');
@@ -95,13 +95,26 @@
   $('s-copy').onclick = function () { copy($('s-out').value, this); };
   $('s-dl').onclick = function () { download('segredo.ferrolho', $('s-out').value); };
 
+  // O valor e a observação recebidos ficam só nesta variável e só aparecem na tela por ação explícita («Mostrar»).
+  var opened = null, shown = false;
+  function paintOpened() {
+    $('r-val').value = opened && shown ? opened.value : ''; $('r-note').textContent = opened && shown ? (opened.note || '') : '';
+    $('r-show').firstChild.textContent = shown ? 'Ocultar' : 'Mostrar'; $('r-show').lastChild.textContent = shown ? 'Hide' : 'Show';
+  }
+  function clearOpened() {
+    opened = null; shown = false;
+    ['o-sk', 'o-text', 'r-val'].forEach(function (i) { $(i).value = ''; }); ['r-name', 'r-note', 'r-at'].forEach(function (i) { $(i).textContent = ''; });
+    $('o-res').hidden = true; paintOpened();
+  }
   $('open').onclick = guard('m-open', function () {
     var p = open($('o-sk').value, $('o-text').value);
-    $('r-name').textContent = p.name || '—'; $('r-val').value = p.value; $('r-note').textContent = p.note || ''; $('r-at').textContent = p.at ? new Date(p.at).toLocaleString() : '';
-    $('o-res').hidden = false; msg('m-open', '');
+    opened = { value: p.value, note: p.note || '' }; shown = false;
+    $('r-name').textContent = p.name || '—'; $('r-at').textContent = p.at ? new Date(p.at).toLocaleString() : '';
+    $('o-res').hidden = false; msg('m-open', ''); paintOpened();
   });
-  $('r-copy').onclick = function () { copy($('r-val').value, this); };
+  $('r-show').onclick = function () { if (!opened) return; shown = !shown; paintOpened(); };
+  $('r-copy').onclick = function () { if (opened) copy(opened.value, this); };
   $('o-file').onchange = function () { var f = this.files[0]; if (!f) return; if (f.size > MAX_ARMORED) { this.value = ''; msg('m-open', TOO_BIG, false); return; } f.text().then(function (t) { $('o-text').value = t; msg('m-open', ''); }); };
   $('o-text').oninput = function () { if (this.value.length > MAX_ARMORED) msg('m-open', TOO_BIG, false); };
-  $('clear').onclick = function () { ['o-sk', 'o-text', 'r-val'].forEach(function (i) { $(i).value = ''; }); ['r-name', 'r-note', 'r-at'].forEach(function (i) { $(i).textContent = ''; }); $('o-res').hidden = true; };
+  $('clear').onclick = clearOpened;
 })();

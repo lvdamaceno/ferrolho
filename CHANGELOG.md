@@ -10,6 +10,9 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
+## Próxima versão
+- **Página de Troca segura (site) igual à do app**: sem abas; o bloco **Meu endereço de recebimento** no topo, **Enviar** à esquerda e **Receber** à direita (empilhados em telas estreitas). Como não há mais abas, a chave e o valor recebidos somem com **Ocultar** ou **Limpar**.
+
 ## 0.13.0 (2026-12-15)
 - **Página de Troca segura (site)**: **Enviar** e **Receber** são os dois botões principais; **Criar meu endereço** saiu das abas e ficou logo abaixo do aviso de segurança, para quem ainda não tem endereço.
 - **Troca segura virou uma página**: em vez de uma janela flutuante com tudo junto, agora é uma tela própria, com o seu endereço no topo, **Enviar** à esquerda e **Receber** à direita (empilhados em telas estreitas). O fluxo de conferência antes de gravar continua o mesmo.

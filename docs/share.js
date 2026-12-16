@@ -78,7 +78,6 @@
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
   function guard(id, fn) { return function () { try { fn(); } catch (e) { msg(id, e.message, false); } }; }
 
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.tab; }); clearOpened(); $('s-val').value = ''; $('s-note').value = ''; genShown = false; paintGen(); ['g-bpw', 'g-bpw2', 'o-bk', 'o-bpw'].forEach(function (i) { $(i).value = ''; }); $('g-bpw').type = $('g-bpw2').type = 'password'; $('g-bstr').textContent = ''; }; });
 
   // ---- Backup da chave secreta protegido por senha: Argon2id (share-kdf.js) + XChaCha20-Poly1305.
   // Formato FKB1: "FKB1" | salt(16) | t(1) | memória em KiB(4, BE) | p(1) | nonce(24) | texto cifrado; o cabeçalho (até p) é autenticado.
@@ -148,7 +147,7 @@
     if (!genSk) return;
     if (pw !== $('g-bpw2').value) { msg('m-bk', 'As senhas não conferem / Passwords do not match', false); return; }
     msg('m-bk', 'Protegendo (Argon2id, alguns segundos)… / Protecting (Argon2id, a few seconds)…', true);
-    makeKeyBackup(genSk, $('g-addr').value, pw).then(function (t) { download('ferrolho-chave-protegida.txt', t); $('g-bpw').value = $('g-bpw2').value = ''; $('g-bpw').type = $('g-bpw2').type = 'password'; $('g-bstr').textContent = ''; msg('m-bk', 'Backup baixado. Teste a restauração na aba Abrir. / Backup downloaded. Test the restore in the Open tab.', true); }, function (e) { msg('m-bk', e.message, false); });
+    makeKeyBackup(genSk, $('g-addr').value, pw).then(function (t) { download('ferrolho-chave-protegida.txt', t); $('g-bpw').value = $('g-bpw2').value = ''; $('g-bpw').type = $('g-bpw2').type = 'password'; $('g-bstr').textContent = ''; msg('m-bk', 'Backup baixado. Teste a restauração no bloco Receber. / Backup downloaded. Test the restore in the Receive block.', true); }, function (e) { msg('m-bk', e.message, false); });
   };
   $('o-bkfile').onchange = function () { var f = this.files[0]; if (!f) return; if (f.size > 4096) { this.value = ''; msg('m-rbk', 'Arquivo grande demais para um backup de chave / File too large for a key backup', false); return; } f.text().then(function (t) { $('o-bk').value = t; msg('m-rbk', ''); }); };
   $('o-brestore').onclick = function () {

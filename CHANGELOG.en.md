@@ -4,6 +4,9 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Secure swap page (website) like the app's**: no tabs; the **My receiving address** block on top, **Send** on the left and **Receive** on the right (stacked on narrow screens). With no tabs, the received key and value go away with **Hide** or **Clear**.
+
 ## 0.13.0 (2026-12-15)
 - **Secure swap page (website)**: **Send** and **Receive** are the two main buttons; **Create my address** left the tabs and sits right below the security notice, for people who don't have an address yet.
 - **Secure swap is now a page**: instead of a floating window with everything together, it is its own screen, with your address on top, **Send** on the left and **Receive** on the right (stacked on narrow screens). The check-before-saving flow is unchanged.

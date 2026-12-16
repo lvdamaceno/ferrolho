@@ -152,9 +152,6 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     check(`${label}: «Mostrar» revela o valor e a observação; «Ocultar» some de novo`, (await ev(get('r-val'))) === S1 && (await ev(txt('r-note'))).includes(NOTE));
     await ev(click('r-show'));
     check(`${label}: «Ocultar» apaga valor e observação da tela`, (await ev(get('r-val'))) === '' && (await ev(txt('r-note'))) === '');
-    // mudar de aba interna encerra o fluxo de abertura: chave, texto, valor e observação somem
-    await ev(click('r-show') + `document.querySelector('[data-tab]:not(.on)').click();`);
-    check(`${label}: mudar de aba apaga chave, texto cifrado, valor e observação`, (await ev(get('r-val'))) === '' && (await ev(get('o-sk'))) === '' && (await ev(get('o-text'))) === '' && (await ev(txt('r-note'))) === '' && (await ev(`document.getElementById('o-res').hidden`)) === true);
     await ev(click('r-copy') + click('g-copy-addr') + click('s-copy'));
     // erros: chave de outro destinatário, texto adulterado, endereço inválido, segredo vazio
     await ev(click('clear') + set('o-sk', skB) + set('o-text', sealed1) + click('open'));

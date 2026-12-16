@@ -14,7 +14,9 @@ const cp = require('child_process');
 const pkg = require('../package.json');
 const sums = require('../checksums.json');
 const V = pkg.version;
-const BASE = process.env.FERROLHO_NPM_BASE || `https://github.com/lvdamaceno/ferrolho/releases/download/v${V}`;
+// Endereço do repositório vem do package.json (fonte única; sem URL escrita aqui no código).
+const REPO = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
+const BASE = process.env.FERROLHO_NPM_BASE || `${REPO}/releases/download/v${V}`;
 
 function target() {
   const p = process.platform, a = process.arch;

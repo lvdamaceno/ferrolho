@@ -5,6 +5,7 @@
   var C = FerrolhoCrypto, enc = new TextEncoder(), dec = new TextDecoder();
   var MAGIC = 'FRS1', ADDR = 'ferrolho1', SK = 'ferrolhosk1';
   var BEGIN = '-----BEGIN FERROLHO SECRET-----', END = '-----END FERROLHO SECRET-----';
+  var MAX_ARMORED = 1442981; // igual a share.MaxArmoredSize (Go): maior texto cifrado aceito (1 MiB de carga útil em Base64 com quebras)
   var A32 = 'abcdefghijklmnopqrstuvwxyz234567';
 
   function b32e(b) { var o = '', bits = 0, v = 0; for (var i = 0; i < b.length; i++) { v = (v << 8) | b[i]; bits += 8; while (bits >= 5) { o += A32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; } if (bits) o += A32[(v << (5 - bits)) & 31]; return o; }
@@ -27,6 +28,9 @@
 
   function newIdentity() { var priv = rnd(32), pub = C.x25519.getPublicKey(priv); return { secret: encodeKey(SK, priv), address: encodeKey(ADDR, pub), fingerprint: fingerprint(pub) }; }
 
+  // Base64 em blocos: String.fromCharCode.apply com ~1 MiB de argumentos estoura a pilha ("Maximum call stack size exceeded").
+  function toB64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s); }
+
   function seal(address, name, value, note) {
     var rcpt = decodeKey(ADDR, address, 'Endereço');
     if (!value) throw new Error('O segredo está vazio / The secret is empty');
@@ -37,11 +41,13 @@
     var key = deriveKey(C.x25519.getSharedSecret(eph, rcpt), ephPub, rcpt);
     var nonce = rnd(24), hdr = cat(enc.encode(MAGIC), ephPub, rcpt);
     var ct = C.xchacha20poly1305(key, nonce, hdr).encrypt(plain);
-    var b64 = btoa(String.fromCharCode.apply(null, cat(enc.encode(MAGIC), ephPub, nonce, ct)));
+    var b64 = toB64(cat(enc.encode(MAGIC), ephPub, nonce, ct));
     return BEGIN + '\n' + b64.match(/.{1,64}/g).join('\n') + '\n' + END + '\n';
   }
 
+  var TOO_BIG = 'Mensagem cifrada grande demais / Encrypted message too large (máx. ~1,4 MiB)';
   function open(secretKey, text) {
+    if (text.length > MAX_ARMORED) throw new Error(TOO_BIG);
     var priv = decodeKey(SK, secretKey, 'Chave secreta');
     var i = text.indexOf(BEGIN), j = text.indexOf(END);
     if (i < 0 || j < i) throw new Error('Não parece um segredo do Ferrolho / Not a Ferrolho secret');
@@ -95,6 +101,7 @@
     $('o-res').hidden = false; msg('m-open', '');
   });
   $('r-copy').onclick = function () { copy($('r-val').value, this); };
-  $('o-file').onchange = function () { var f = this.files[0]; if (f) f.text().then(function (t) { $('o-text').value = t; }); };
+  $('o-file').onchange = function () { var f = this.files[0]; if (!f) return; if (f.size > MAX_ARMORED) { this.value = ''; msg('m-open', TOO_BIG, false); return; } f.text().then(function (t) { $('o-text').value = t; msg('m-open', ''); }); };
+  $('o-text').oninput = function () { if (this.value.length > MAX_ARMORED) msg('m-open', TOO_BIG, false); };
   $('clear').onclick = function () { ['o-sk', 'o-text', 'r-val'].forEach(function (i) { $(i).value = ''; }); ['r-name', 'r-note', 'r-at'].forEach(function (i) { $(i).textContent = ''; }); $('o-res').hidden = true; };
 })();

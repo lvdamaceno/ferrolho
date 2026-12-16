@@ -65,6 +65,7 @@ async function launch() {
   return { send, on: (h) => handlers.push(h), close: async () => { try { sock.close(); } catch (_) {} proc.kill(); await sleep(500); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } };
 }
 
+const fileBig = (() => { const p = path.join(os.tmpdir(), `fl-big-${process.pid}.txt`); fs.writeFileSync(p, Buffer.alloc(1442982, 65)); process.on('exit', () => { try { fs.rmSync(p); } catch (_) {} }); return p; })();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Segredos fictícios, todos distintos
@@ -130,6 +131,28 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     check(`${label}: segredo vazio dá erro`, (await ev(txt('m-seal'))).length > 0);
     await ev(set('o-sk', skB) + set('o-text', sealed2) + click('open'));
     check(`${label}: segundo segredo abre só com a chave dele`, (await ev(get('r-val'))) === S2);
+
+    // limites: carga de exatamente 1 MiB é aceita e abre; acima disso, erro legível (criptografar, colar e arquivo)
+    const over = JSON.parse(await ev(`(function(){var at=new Date().toISOString();var base=JSON.stringify({name:'LIM',value:'',at:at}).length;return JSON.stringify({k:(1<<20)-base})})()`)).k;
+    await ev(set('s-addr', addrA) + set('s-name', 'LIM') + set('s-val', 'v'.repeat(0)) );
+    await ev(`(function(){document.getElementById('s-val').value='v'.repeat(${over});document.getElementById('s-name').value='LIM';document.getElementById('s-note').value='';document.getElementById('seal').click();})()`);
+    const edge = await ev(get('s-out'));
+    check(`${label}: carga de exatamente 1 MiB é criptografada`, edge.startsWith('-----BEGIN FERROLHO SECRET-----') && edge !== sealed2 && edge.length > 1.3e6, `${edge.length} ${await ev(txt('m-seal'))}`);
+    await ev(set('o-sk', skA) + set('o-text', edge) + click('open'));
+    check(`${label}: a mensagem no limite abre e volta igual`, (await ev(`document.getElementById('r-val').value.length`)) === over, await ev(txt('m-open')));
+    await ev(click('clear'));
+    await ev(`(function(){document.getElementById('s-val').value='v'.repeat(${over + 1});document.getElementById('seal').click();})()`);
+    check(`${label}: 1 byte acima do limite dá erro legível ao criptografar`, /grande demais|too large/i.test(await ev(txt('m-seal'))), await ev(txt('m-seal')));
+    await ev(set('s-val', 'x'));
+    await ev(set('o-sk', skA) + `document.getElementById('o-text').value='A'.repeat(1442982);document.getElementById('open').click();`);
+    check(`${label}: texto cifrado colado acima do limite é recusado com erro legível`, /grande demais|too large/i.test(await ev(txt('m-open'))) && (await ev(get('r-val'))) === '', await ev(txt('m-open')));
+    await ev(set('o-text', ''));
+    if (fileBig) {
+      await b.send('DOM.enable'); const doc = await b.send('DOM.getDocument', { depth: 0 });
+      const q = await b.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#o-file' });
+      await b.send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [fileBig] }); await sleep(500);
+      check(`${label}: arquivo acima do limite é recusado antes de ler, com erro legível`, /grande demais|too large/i.test(await ev(txt('m-open'))) && (await ev(get('o-text'))) === '', await ev(txt('m-open')));
+    }
 
     // «limpar»: os valores somem da página
     await ev(click('clear'));

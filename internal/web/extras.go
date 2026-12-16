@@ -400,6 +400,8 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request, v *vault.Vault)
 			Name          string
 			Password      string
 			Keyfile       []byte
+			Recovery      string
+			Query         string
 		}
 		if readJSON(r, &in) != nil {
 			jsonErr(w, 400, "requisição inválida")
@@ -421,6 +423,29 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request, v *vault.Vault)
 				d.Settings.Backup = vault.BackupSettings{Disabled: in.Disabled, Keep: in.Keep, IntervalHours: in.IntervalHours}
 				return nil
 			}))
+		case "inspect": // o que o backup exige (só lê o cabeçalho)
+			if !vault.OwnsBackup(v.Path(), in.Name) {
+				jsonErr(w, 400, "nome inválido")
+				return
+			}
+			kf, rec, err := vault.BackupFileInfo(filepath.Join(vault.BackupDir(v.Path()), in.Name))
+			if err != nil {
+				jsonErr(w, 400, err.Error())
+				return
+			}
+			writeJSON(w, map[string]bool{"keyfile": kf, "recovery": rec})
+		case "rehearse": // ensaio de recuperação: abre só em memória, não grava nada
+			if !vault.OwnsBackup(v.Path(), in.Name) {
+				jsonErr(w, 400, "nome inválido")
+				return
+			}
+			res, err := vault.RehearseBackup(filepath.Join(vault.BackupDir(v.Path()), in.Name),
+				vault.RehearsalCreds{Password: in.Password, KeyFile: in.Keyfile, RecoveryKey: in.Recovery}, in.Query)
+			if err != nil {
+				jsonErr(w, 400, err.Error())
+				return
+			}
+			writeJSON(w, res)
 		case "verify":
 			if !vault.OwnsBackup(v.Path(), in.Name) {
 				jsonErr(w, 400, "nome inválido")

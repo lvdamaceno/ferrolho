@@ -142,6 +142,7 @@ func cmdUI(path string, args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	s.Quit = stop // o menu ≡ → «Sair do Ferrolho» encerra o servidor, como o Ctrl+C
 	return s.Serve(ctx, ln)
 }
 

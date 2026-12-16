@@ -105,6 +105,9 @@ type Secret struct {
 	RotateDays  int          `json:"rotate_days,omitempty"` // remind to change every N days
 	ExpiresAt   *time.Time   `json:"expires_at,omitempty"`
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Códigos de recuperação de 2FA (uso único) deste item. Nunca saem pela árvore, pela revelação do
+	// item nem pela auditoria: só por Data.NextBackupCode, uma ação explícita e que exige reautenticação.
+	BackupCodes []BackupCode `json:"backup_codes,omitempty"`
 }
 
 // Field is an extra named value on an item (username, URL, card expiry...).
@@ -611,4 +614,6 @@ type ExtPair struct {
 	Origin    string    `json:"origin"`     // chrome-extension://<id> or moz-extension://<uuid>
 	TokenHash string    `json:"token_hash"` // hex SHA-256 of the bearer token
 	CreatedAt time.Time `json:"created_at"`
+	// LastUse é o último uso autenticado, gravado no máximo uma vez por hora (vazio = nunca usada).
+	LastUse time.Time `json:"last_use,omitempty"`
 }

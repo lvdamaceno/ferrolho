@@ -20,12 +20,14 @@ type varInfo struct {
 	TOTP      bool      `json:"totp,omitempty"`
 	Files     int       `json:"files,omitempty"`
 	Category  string    `json:"category,omitempty"`
-	User      string    `json:"user,omitempty"`     // visible "user/e-mail" field of a login
-	URL       string    `json:"url,omitempty"`      // visible "URL/site" field of a login
-	SSID      string    `json:"ssid,omitempty"`     // Wi-Fi network name (kind wifi)
-	Security  string    `json:"security,omitempty"` // Wi-Fi security type
-	Due       bool      `json:"due,omitempty"`      // rotation overdue or expiring
-	Sub       string    `json:"sub,omitempty"`      // non-secret summary of cards, identities, licenses and keys
+	User      string    `json:"user,omitempty"`       // visible "user/e-mail" field of a login
+	URL       string    `json:"url,omitempty"`        // visible "URL/site" field of a login
+	SSID      string    `json:"ssid,omitempty"`       // Wi-Fi network name (kind wifi)
+	Security  string    `json:"security,omitempty"`   // Wi-Fi security type
+	Due       bool      `json:"due,omitempty"`        // rotation overdue or expiring
+	Sub       string    `json:"sub,omitempty"`        // non-secret summary of cards, identities, licenses and keys
+	CodesLeft int       `json:"codes_left,omitempty"` // códigos de recuperação de 2FA disponíveis (só a contagem)
+	CodesUsed int       `json:"codes_used,omitempty"`
 }
 
 func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
@@ -34,7 +36,8 @@ func infoOf(k string, s *vault.Secret, now time.Time) varInfo {
 		due = true
 	}
 	user, link := loginHints(s)
-	return varInfo{Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due, Category: s.Category, User: user, URL: link, SSID: fieldValue(s, "ssid"), Sub: subOf(s), Security: fieldValue(s, "segurança", "seguranca", "security")}
+	left, used := vault.BackupCodeCounts(s)
+	return varInfo{CodesLeft: left, CodesUsed: used, Key: k, UpdatedAt: s.UpdatedAt, Versions: len(s.History) + 1, Kind: s.Kind, Favorite: s.Favorite, Tags: s.Tags, TOTP: s.TOTP != "", Files: len(s.Attachments), Due: due, Category: s.Category, User: user, URL: link, SSID: fieldValue(s, "ssid"), Sub: subOf(s), Security: fieldValue(s, "segurança", "seguranca", "security")}
 }
 
 func (s *Server) tree(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
@@ -83,6 +86,7 @@ func (s *Server) reveal(w http.ResponseWriter, r *http.Request, v *vault.Vault) 
 	q := r.URL.Query()
 	project, env, key := q.Get("project"), q.Get("env"), q.Get("key")
 	var sec vault.Secret
+	var codesLeft, codesUsed int
 	err := v.Update(func(d *vault.Data) error {
 		var p *vault.Secret
 		var err error
@@ -101,6 +105,8 @@ func (s *Server) reveal(w http.ResponseWriter, r *http.Request, v *vault.Vault) 
 			return err
 		}
 		sec = *p
+		codesLeft, codesUsed = vault.BackupCodeCounts(p)
+		sec.BackupCodes = nil // os códigos só saem por /api/codes (uma ação explícita, um por vez)
 		sec.Attachments = nil
 		for _, a := range p.Attachments {
 			sec.Attachments = append(sec.Attachments, vault.Attachment{Name: a.Name}) // names only; download is separate
@@ -111,7 +117,11 @@ func (s *Server) reveal(w http.ResponseWriter, r *http.Request, v *vault.Vault) 
 		jsonErr(w, 404, err.Error())
 		return
 	}
-	writeJSON(w, sec)
+	writeJSON(w, struct {
+		vault.Secret
+		CodesLeft int `json:"codes_left,omitempty"`
+		CodesUsed int `json:"codes_used,omitempty"`
+	}{sec, codesLeft, codesUsed})
 }
 
 func (s *Server) varHandler(w http.ResponseWriter, r *http.Request, v *vault.Vault) {

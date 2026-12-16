@@ -198,12 +198,15 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/ext/code", s.auth(s.extCodeUI))
 	mux.HandleFunc("/api/ext/list", s.auth(s.extListUI))
 	mux.HandleFunc("/api/ext/revoke", s.auth(s.extRevokeUI))
+	mux.HandleFunc("/api/ext/rename", s.auth(s.extRenameUI))
+	mux.HandleFunc("/api/codes", s.auth(s.backupCodesAPI))
 	mux.HandleFunc("/ext/status", s.extStatus)
 	mux.HandleFunc("/ext/pair", s.extPair)
 	mux.HandleFunc("/ext/logins", s.extLogins)
 	mux.HandleFunc("/ext/fill", s.extFill)
 	mux.HandleFunc("/ext/totp", s.extTOTP)
 	mux.HandleFunc("/ext/save", s.extSave)
+	mux.HandleFunc("/ext/update", s.extUpdate)
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/unlock", s.unlock)
 	mux.HandleFunc("/api/unlock-touchid", s.quickUnlock("Touch ID", touchid.Enabled, touchid.Get, "ferrolho touchid on"))
@@ -213,7 +216,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/hello", s.auth(s.helloSet))
 	mux.HandleFunc("/api/unlock-hello", s.quickUnlock("Windows Hello", winhello.Enabled, winhello.Get, "ative de novo em Configurações"))
 	mux.HandleFunc("/api/quit", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "POST" || !s.AppMode || s.Quit == nil {
+		if r.Method != "POST" || s.Quit == nil { // o app e o `ferrolho ui` definem Quit
 			jsonErr(w, 405, "indisponível")
 			return
 		}

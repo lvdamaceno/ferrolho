@@ -2,6 +2,7 @@ package web
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/lvdamaceno/ferrolho/internal/share"
 	"github.com/lvdamaceno/ferrolho/internal/vault"
@@ -19,20 +20,70 @@ func (s *Server) shareAddress(w http.ResponseWriter, r *http.Request, v *vault.V
 	writeJSON(w, map[string]string{"address": addr, "fingerprint": fp})
 }
 
+// shareSend cifra um segredo para o destinatário. Com "generate", a senha é criada aqui no servidor,
+// cifrada e nunca devolvida ao navegador (não passa pela tela nem pela área de transferência). Só com
+// "save" explícito uma cópia vai para o cofre; sem ele, cancelar, falhar ou concluir não cria item local.
 func (s *Server) shareSend(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
-	var in struct{ To, Name, Value, Note string }
+	var in struct {
+		To, Name, Value, Note string
+		Generate              *struct {
+			Length  int
+			Symbols bool
+		}
+		Save *struct{ Project, Name string }
+	}
 	if r.Method != "POST" || readJSON(r, &in) != nil {
 		jsonErr(w, 400, "requisição inválida")
 		return
 	}
-	text, err := share.Seal(in.To, share.Payload{Name: in.Name, Value: in.Value, Note: in.Note})
+	value := in.Value
+	if in.Generate != nil {
+		if strings.TrimSpace(in.Value) != "" {
+			jsonErr(w, 400, "use o segredo digitado ou a senha gerada, não os dois")
+			return
+		}
+		pw, err := vault.GeneratePassword(in.Generate.Length, in.Generate.Symbols)
+		if err != nil {
+			jsonErr(w, 400, err.Error())
+			return
+		}
+		value = pw
+	} else if in.Save != nil {
+		jsonErr(w, 400, "guardar uma cópia só vale para a senha gerada")
+		return
+	}
+	text, err := share.Seal(in.To, share.Payload{Name: in.Name, Value: value, Note: in.Note})
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return
 	}
 	fp, _ := share.Fingerprint(in.To)
-	_ = v.Update(func(d *vault.Data) error { d.Log("share.send", "para "+fp); return nil })
-	writeJSON(w, map[string]string{"text": text, "fingerprint": fp})
+	saved := ""
+	if in.Save != nil {
+		name := strings.TrimSpace(in.Save.Name)
+		if name == "" {
+			name = strings.TrimSpace(in.Name)
+		}
+		project := strings.TrimSpace(in.Save.Project)
+		if project == "" {
+			jsonErr(w, 400, "escolha o projeto onde guardar a cópia")
+			return
+		}
+		if err := v.Update(func(d *vault.Data) error { return d.SetSecret(project, name, value) }); err != nil {
+			jsonErr(w, 400, err.Error()) // nada é devolvido: o texto cifrado é descartado junto com a senha gerada
+			return
+		}
+		saved = project + " / " + name
+	}
+	detail := "para " + fp
+	if in.Generate != nil {
+		detail += ", senha gerada"
+		if saved != "" {
+			detail += ", cópia guardada"
+		}
+	}
+	_ = v.Update(func(d *vault.Data) error { d.Log("share.send", detail); return nil })
+	writeJSON(w, map[string]any{"text": text, "fingerprint": fp, "generated": in.Generate != nil, "saved": saved})
 }
 
 func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.Vault) {

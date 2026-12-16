@@ -221,6 +221,7 @@ I('passwords','Aba Senhas com categorias e ícones de marcas'),
 P('Em **Contas**, cada login aparece como um cartão dentro de uma **categoria** (E-mail, Redes sociais, Ferramentas internas, Bancos, Outros ou as que você criar em **Categorias**). O cartão mostra o ícone da marca (embutido no app: nada é baixado), o usuário e o site. Os botões do cartão **copiam a senha**, **copiam o código 2FA** (quando há), **abrem o site** e marcam como favorito. Clicar no cartão abre o painel de detalhes.'),
 P('Um aviso no topo resume a **saúde das senhas** (fracas, repetidas e antigas) e abre o relatório completo.'),
 I('pwdetail','Detalhes de uma conta com código 2FA'),
+P('**Códigos de recuperação do 2FA:** ao revelar uma conta, a seção **Códigos de recuperação (2FA)** guarda a lista de códigos de uso único que o site entrega ao ativar o 2 etapas. Use **Importar códigos** (cole a lista, um por linha), veja quantos restam e clique em **Mostrar próximo código** para ver **um por vez**. Mostrar ou copiar **não consome** o código: só depois que o site aceitá-lo, clique em **Marcar como usado**. Os usados saem da próxima seleção e dá para **Desfazer** um engano. Os códigos ficam só no cofre cifrado e nunca aparecem na auditoria; ver um exige confirmar a senha de novo.'),
 P('**Nova senha** pede nome, categoria, site, usuário e senha (há um gerador e um medidor de força).'),
 P('Em **Wi-Fi** você guarda o **nome da rede (SSID)**, o tipo de segurança e a senha. O botão de **QR Code** mostra um código que a câmera do celular lê para conectar. Ele é gerado no seu computador e não é salvo nem enviado.'),
 I('wifi','Redes Wi-Fi salvas'),
@@ -233,7 +234,9 @@ P('A extensão preenche usuário e senha nos sites usando o Ferrolho que está a
 P('**Instalar:** baixe `ferrolho-extension.zip` na página de versões do Ferrolho e descompacte. Abra `chrome://extensions` (ou `edge://extensions`, `brave://extensions`), ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta descompactada.'),
 P('**Parear (uma vez):** no Ferrolho, menu ≡ → **Extensão do navegador** → **Gerar código de pareamento**. Clique no ícone do Ferrolho no navegador e digite o código (vale 2 minutos e funciona uma única vez).'),
 I('extension','Pareamento da extensão no app'),
+P('**Vários navegadores:** cada um que você pareia aparece na lista com o nome do navegador (repetidos ganham «(2)»), o tipo, a data do pareamento e o **último uso** (ou «ainda sem uso»). Use **Renomear** para reconhecê-los (por exemplo, «Chrome do trabalho») e **Remover** para revogar só aquele navegador: ele deixa de ser aceito e os outros continuam funcionando.'),
 P('**Usar:** abra a página de login, clique no ícone e em **Preencher**. O botão **2FA** preenche o código de 2 etapas (ou o copia). Para **salvar um login novo**, digite no site, abra a extensão e clique em **Salvar login desta página**; se o mesmo usuário já existir com outra senha, ela pergunta antes de atualizar. O app precisa estar aberto e o cofre destravado.'),
+P('**Trocou a senha no site?** Antes de enviar o formulário de troca, abra a extensão e clique em **Atualizar senha depois de trocar no site**. Ela lê os campos de senha da página (atual, nova e confirmação); se não der para ter certeza de qual é a nova, pede que você escolha o campo antes de salvar. Depois você **escolhe a conta** do site que será atualizada (as outras não mudam) e confirma. Se a senha atual digitada no site não for a guardada naquela conta, a extensão avisa e só atualiza se você insistir.'),
 TIP('**Como ela protege você:** só conversa com o app em `127.0.0.1` (sem internet nem servidores); o pareamento usa código de uso único e o app guarda só o hash do token; a senha só é entregue se o endereço da aba for o mesmo salvo no item (sites parecidos são recusados, `http` só em `localhost`, nada em iframes); cada uso aparece na Auditoria. Você remove extensões pareadas no mesmo menu.'),
 ]},
 {'id':'u-phone','title':'Usar no celular','items':[
@@ -264,6 +267,7 @@ P('Para trocar um segredo sem expô-lo no WhatsApp ou e-mail, clique em **Enviar
 I('share','Enviar e receber segredos'),
 P('**Para receber:** copie o seu **endereço** (`ferrolho1…`, pode ir por WhatsApp) e mande a quem vai enviar. Quando chegar o arquivo, cole o conteúdo (ou escolha o arquivo), informe o projeto e clique em Receber.'),
 P('**Para enviar:** cole o endereço do destinatário, dê um nome e o valor, e baixe ou copie o arquivo criptografado. Não precisa nem de cofre para enviar, e é possível acrescentar uma nota.'),
+P('**Enviar uma senha nova:** marque **Gerar uma senha nova para enviar**, escolha o tamanho e os símbolos e clique em Criptografar. A senha é criada e cifrada no app: **não aparece na tela nem passa pela área de transferência**. Se quiser ficar com uma cópia, marque **Guardar também uma cópia no meu cofre** e escolha o projeto; sem essa escolha, nenhum item local é criado.'),
 ]},
 {'id':'u-health','title':'Saúde do cofre e lembretes','items':[
 P('Em **Configurações → Saúde do cofre** o Ferrolho lista, **sem mostrar valores**, as senhas **fracas**, as **repetidas** em vários itens, as **antigas** (sem troca há muito tempo) e os itens **expirando**. Clicar num item leva até ele.'),
@@ -273,7 +277,7 @@ P('**Verificar vazamentos** consulta o serviço Have I Been Pwned. Só os 5 prim
 {'id':'u-trash','title':'Lixeira e backups','items':[
 P('Tudo que você apaga vai para a **Lixeira** e fica 30 dias. Em **Configurações → Lixeira** dá para **restaurar**, apagar definitivamente ou esvaziar.'),
 I('trash','Lixeira'),
-P('Os **backups automáticos** são cópias criptografadas do cofre, em `~/.ferrolho/backups`, com rotação (por padrão a cada 24 h, mantendo as 10 últimas; ajustável). **Fazer backup agora** cria um na hora e **Verificar** prova que um backup abre com a senha, sem alterar nada.'),
+P('Os **backups automáticos** são cópias criptografadas do cofre, em `~/.ferrolho/backups`, com rotação (por padrão a cada 24 h, mantendo as 10 últimas; ajustável). **Fazer backup agora** cria um na hora e **Ensaiar recuperação** abre uma cópia do backup só na memória, com as credenciais que ele exige (senha, arquivo-chave ou **chave de recuperação**), e mostra quantos projetos, ambientes, variáveis e itens ele tem. Você pode **procurar um item conhecido** para confirmar que os dados esperados estão lá, sem ver valores. Nada é gravado: o backup e o cofre ativo ficam intactos.'),
 I('backups','Backups'),
 ]},
 {'id':'u-settings','title':'Configurações, segurança e vários cofres','items':[
@@ -333,6 +337,7 @@ I('passwords','Passwords tab with categories and brand icons'),
 P('In **Accounts**, each login is a card inside a **category** (Email, Social, Internal tools, Banks, Other, or your own under **Categories**). The card shows the brand icon (built into the app: nothing is downloaded), the username and the site. Its buttons **copy the password**, **copy the 2FA code** (when there is one), **open the site** and mark it as a favorite. Clicking the card opens the details panel.'),
 P('A notice at the top sums up **password health** (weak, reused and old) and opens the full report.'),
 I('pwdetail','Account details with a 2FA code'),
+P('**2FA recovery codes:** when you reveal an account, the **Recovery codes (2FA)** section keeps the list of single-use codes the site gives you when you turn on 2-step. Use **Import codes** (paste the list, one per line), see how many are left and click **Show next code** to see **one at a time**. Showing or copying does **not use up** the code: only after the site accepts it, click **Mark as used**. Used ones leave the next pick and you can **Undo** a mistake. The codes live only in the encrypted vault and never appear in the audit log; viewing one asks you to confirm your password again.'),
 P('**New password** asks for a name, category, site, username and password (with a generator and a strength meter).'),
 P('In **Wi-Fi** you keep the **network name (SSID)**, the security type and the password. The **QR code** button shows a code your phone camera can scan to connect. It is made on your computer and is neither saved nor sent.'),
 I('wifi','Saved Wi-Fi networks'),
@@ -345,7 +350,9 @@ P('The extension fills usernames and passwords on websites using the Ferrolho th
 P('**Install:** download `ferrolho-extension.zip` from the Ferrolho releases page and unzip it. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder.'),
 P('**Pair (once):** in Ferrolho, menu ≡ → **Browser extension** → **Generate pairing code**. Click the Ferrolho icon in the browser and type the code (it lasts 2 minutes and works only once).'),
 I('extension','Extension pairing in the app'),
+P('**Several browsers:** each one you pair shows in the list with the browser name (repeats get «(2)»), its type, the pairing date and its **last use** (or «not used yet»). Use **Rename** to tell them apart (for example, «Work Chrome») and **Remove** to revoke only that browser: it stops being accepted and the others keep working.'),
 P('**Use:** open the login page, click the icon and **Fill**. The **2FA** button fills the 2-step code (or copies it). To **save a new login**, type it on the site, open the extension and click **Save the login on this page**; if the same username already exists with another password, it asks before updating. The app must be open and the vault unlocked.'),
+P('**Changed the password on the site?** Before submitting the change form, open the extension and click **Update password after changing it on the site**. It reads the page password fields (current, new and confirmation); if it cannot be sure which one is the new password, it asks you to pick the field before saving. Then you **choose the account** of that site to update (the others stay as they are) and confirm. If the current password typed on the site is not the one stored for that account, the extension warns you and only updates if you insist.'),
 TIP('**How it protects you:** it only talks to the app on `127.0.0.1` (no internet, no servers); pairing uses a one-time code and the app keeps only a hash of the token; a password is only handed over if the tab address matches the one saved in the item (look-alikes are refused, `http` only on `localhost`, nothing in iframes); every use shows up in the Audit log. You remove paired extensions from the same menu.'),
 ]},
 {'id':'u-phone','title':'Use it on your phone','items':[
@@ -376,6 +383,7 @@ P('To exchange a secret without exposing it on WhatsApp or email, click **Share*
 I('share','Send and receive secrets'),
 P('**To receive:** copy your **address** (`ferrolho1…`, can go over WhatsApp) and send it to the sender. When the file arrives, paste its content (or choose the file), name the project and click Receive.'),
 P('**To send:** paste the recipient\'s address, give a name and the value, and download or copy the encrypted file. You do not even need a vault to send, and you can add a note.'),
+P('**Sending a new password:** tick **Generate a new password to send**, choose the length and symbols and click Encrypt. The password is created and encrypted in the app: it **never shows on screen or goes through the clipboard**. To keep a copy, tick **Also keep a copy in my vault** and choose the project; without that choice, no local item is created.'),
 ]},
 {'id':'u-health','title':'Vault health and reminders','items':[
 P('Under **Settings → Vault health** Ferrolho lists, **without showing values**, the **weak** passwords, those **reused** across items, the **old** ones (not changed for a long time) and items **expiring**. Clicking an item takes you to it.'),
@@ -385,7 +393,7 @@ P('**Check for breaches** queries Have I Been Pwned. Only the first 5 characters
 {'id':'u-trash','title':'Trash and backups','items':[
 P('Everything you delete goes to the **Trash** for 30 days. Under **Settings → Trash** you can **restore**, delete permanently or empty it.'),
 I('trash','Trash'),
-P('**Automatic backups** are encrypted copies of the vault in `~/.ferrolho/backups` with rotation (by default every 24 h, keeping the last 10; adjustable). **Back up now** makes one immediately and **Verify** proves a backup opens with the password, changing nothing.'),
+P('**Automatic backups** are encrypted copies of the vault in `~/.ferrolho/backups` with rotation (by default every 24 h, keeping the last 10; adjustable). **Back up now** makes one immediately and **Rehearse recovery** opens a copy of the backup in memory only, with the credentials it requires (password, key file or **recovery key**), and shows how many projects, environments, variables and items it holds. You can **look for a known item** to confirm the expected data is there, without seeing values. Nothing is written: the backup and the active vault stay intact.'),
 I('backups','Backups'),
 ]},
 {'id':'u-settings','title':'Settings, security and multiple vaults','items':[

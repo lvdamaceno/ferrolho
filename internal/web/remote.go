@@ -31,7 +31,7 @@ var remoteStatic = map[string]bool{
 var remoteAPI = map[string]bool{
 	"/api/state": true, "/api/unlock": true, "/api/lock": true, "/api/reauth": true,
 	"/api/tree": true, "/api/reveal": true, "/api/secret": true, "/api/var": true, "/api/env": true,
-	"/api/meta": true, "/api/totp": true, "/api/generate": true, "/api/categories": true,
+	"/api/meta": true, "/api/totp": true, "/api/codes": true, "/api/generate": true, "/api/categories": true,
 	"/api/trash": true, "/api/health": true, "/api/audit": true, "/api/releases": true, "/api/releases/seen": true,
 	// troca segura: só cifra o que o celular manda ou grava um segredo recebido; não lê nada do cofre
 	"/api/share/address": true, "/api/share/send": true, "/api/share/receive": true,

@@ -281,3 +281,99 @@ func TestImportManagerPreviewAndModes(t *testing.T) {
 		t.Fatalf("modo inválido deveria falhar: %v", out)
 	}
 }
+
+func TestExtensionUpdateChosenAccount(t *testing.T) {
+	ts := newTestSrv(t)
+	const ext = "chrome-extension://abcdefghijklmnop"
+	rr, _ := ts.do("/api/setup", "http://127.0.0.1:47821", "", nil, map[string]any{"Password": "Correct-Horse-Battery-Staple-42!"})
+	var cookie *http.Cookie
+	for _, c := range rr.Result().Cookies() {
+		cookie = c
+	}
+	ts.do("/api/ext/code", "http://127.0.0.1:47821", "", cookie, map[string]any{})
+	ts.s.mu.Lock()
+	code, v := ts.s.ext.code, ts.s.v
+	ts.s.mu.Unlock()
+	_, out := ts.do("/ext/pair", ext, "", nil, map[string]any{"Code": code, "Name": "T"})
+	tok := out["token"].(string)
+
+	// duas contas do mesmo site e uma de outro site (senhas fictícias)
+	mk := func(name, user, site, pass string) {
+		if err := v.Update(func(d *vault.Data) error {
+			if _, err := d.EnsureProject(pwProject); err != nil {
+				return err
+			}
+			if err := d.SetSecret(pwProject, name, pass); err != nil {
+				return err
+			}
+			sec := d.Projects[pwProject].Secrets[name]
+			sec.Kind, sec.Fields = "login", []vault.Field{{Name: "usuário", Value: user}, {Name: "URL", Value: site}}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mk("loja-ana", "ana@x.com", "https://loja.exemplo.com", "ana-antiga-1!")
+	mk("loja-bia", "bia@x.com", "https://loja.exemplo.com", "bia-antiga-2!")
+	mk("banco", "ana@x.com", "https://banco.exemplo.com", "banco-antiga-3!")
+	upd := func(m map[string]any) (int, map[string]any) {
+		m["URL"] = "https://loja.exemplo.com/conta/senha"
+		rr, o := ts.do("/ext/update", ext, tok, nil, m)
+		return rr.Code, o
+	}
+	val := func(k string) string {
+		var s string
+		_ = v.View(func(d *vault.Data) error { s = d.Projects[pwProject].Secrets[k].Value; return nil })
+		return s
+	}
+
+	// a senha atual digitada no site não bate com a conta escolhida: nada muda até confirmar
+	if c, o := upd(map[string]any{"Key": "loja-ana", "Password": "ana-nova-9!", "Current": "bia-antiga-2!"}); c != 200 || o["status"] != "mismatch" || val("loja-ana") != "ana-antiga-1!" {
+		t.Fatalf("mismatch: %d %v", c, o)
+	}
+	// com a atual certa, atualiza só a conta escolhida
+	if c, o := upd(map[string]any{"Key": "loja-ana", "Password": "ana-nova-9!", "Current": "ana-antiga-1!"}); c != 200 || o["status"] != "updated" || o["user"] != "ana@x.com" {
+		t.Fatalf("update: %d %v", c, o)
+	}
+	if val("loja-ana") != "ana-nova-9!" || val("loja-bia") != "bia-antiga-2!" || val("banco") != "banco-antiga-3!" {
+		t.Fatal("só a conta escolhida pode mudar")
+	}
+	// repetir a mesma senha: sem mudança; forçar passa por cima do aviso
+	if _, o := upd(map[string]any{"Key": "loja-ana", "Password": "ana-nova-9!"}); o["status"] != "same" {
+		t.Fatalf("same: %v", o)
+	}
+	if _, o := upd(map[string]any{"Key": "loja-bia", "Password": "bia-nova-8!", "Current": "outra-coisa", "Force": true}); o["status"] != "updated" || val("loja-bia") != "bia-nova-8!" {
+		t.Fatalf("force: %v", o)
+	}
+	// conta de outro site, conta inexistente, senha vazia: recusados e sem alteração
+	if c, _ := upd(map[string]any{"Key": "banco", "Password": "x-qualquer-1!"}); c != 403 || val("banco") != "banco-antiga-3!" {
+		t.Fatalf("outro site: %d", c)
+	}
+	if c, _ := upd(map[string]any{"Key": "nao-existe", "Password": "x-qualquer-1!"}); c != 404 {
+		t.Fatalf("inexistente: %d", c)
+	}
+	if c, _ := upd(map[string]any{"Key": "loja-ana", "Password": ""}); c != 400 {
+		t.Fatalf("vazia: %d", c)
+	}
+	if rr, _ := ts.do("/ext/update", ext, tok, nil, map[string]any{"URL": "http://loja.exemplo.com/", "Key": "loja-ana", "Password": "x-qualquer-1!"}); rr.Code != 400 {
+		t.Fatalf("http: %d", rr.Code)
+	}
+	// sem token / origem web: recusado
+	if rr, _ := ts.do("/ext/update", ext, "", nil, map[string]any{"URL": "https://loja.exemplo.com/", "Key": "loja-ana", "Password": "x-qualquer-1!"}); rr.Code != 401 {
+		t.Fatalf("sem token: %d", rr.Code)
+	}
+	if rr, _ := ts.do("/ext/update", "https://evil.example", tok, nil, map[string]any{"URL": "https://loja.exemplo.com/", "Key": "loja-ana", "Password": "x-qualquer-1!"}); rr.Code != 403 {
+		t.Fatalf("origem web: %d", rr.Code)
+	}
+	// a auditoria registra a conta, nunca as senhas
+	var log string
+	_ = v.View(func(d *vault.Data) error { b, _ := json.Marshal(d.Audit); log = string(b); return nil })
+	if !strings.Contains(log, "ext.update") {
+		t.Error("auditoria sem ext.update")
+	}
+	for _, p := range []string{"ana-nova-9!", "bia-nova-8!", "ana-antiga-1!", "bia-antiga-2!"} {
+		if strings.Contains(log, p) {
+			t.Fatalf("auditoria não pode conter senhas: %s", p)
+		}
+	}
+}

@@ -4,6 +4,15 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## 0.11.0 (2026-12-15)
+- **Extension**: new **Update password after changing it on the site** button. The extension reads the page password fields, tells current, new and confirmation apart (it asks you to pick the field when it cannot be sure), shows the site and lets you **choose the account** to update; the site's other accounts do not change. If the current password typed is not the one stored for that account, it warns before saving. Needs the new `ferrolho-extension.zip`.
+- **2FA recovery codes**: each account can keep the site's list of single-use codes in the encrypted vault. Import by pasting the list, see how many are left and reveal **one at a time** (asks for your password again). Showing or copying does **not use up** a code: only **Mark as used**, once the site accepts it, removes it from the next pick (undo is possible). The values never appear in the tree, in the item reveal or in the audit log.
+- **Login screen**: shows the Ferrolho version in use (for example, «Ferrolho v0.10.0») below the card, before unlocking.
+- **Extension**: each paired browser is now identified in the list: the name comes from the browser (Chrome, Edge, Brave, Firefox...), repeated names get «(2)», you can **rename** it («Work Chrome») and the list shows its type, when it was paired and its **last use** (or «not used yet»), which is now saved in the vault and survives restarting the app. **Remove** revokes only that browser: it is refused from then on and the others keep working.
+- **Backups**: **Verify** is now **Rehearse recovery**: it opens a copy of the backup in memory only, with the password, key file or recovery key it requires, and shows how many projects, environments, variables and items it holds. You can look for a known item (names only, never values). Nothing is written: the backup and the active vault stay intact and the opened data is discarded from memory.
+- **Secure swap**: new «Generate a new password to send» option: the password is created and encrypted in the app, with the length and symbols you choose, and never shows on screen or goes through the clipboard. A copy stays here only with «Also keep a copy in my vault»; without it, cancelling or finishing creates no local item.
+- **Quit from the browser**: the ≡ menu → «Quit Ferrolho» now also appears when you open from the terminal (`ferrolho ui`), and stops the server like Ctrl+C. It does not exist on the phone.
+
 ## 0.10.0 (2026-12-15)
 - **Linux packages**: the `.tar.gz` files no longer carry macOS extended attributes, so extracting on Linux no longer prints «Ignoring unknown extended header keyword» warnings.
 - **Local network**: `GET` on `/api/lan/enable` and `/api/lan/code` now answers `405 Method Not Allowed` (only `POST` is accepted).

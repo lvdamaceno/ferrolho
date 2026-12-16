@@ -476,3 +476,5 @@ code.ic{font:13.5px var(--mono);padding:1px 6px;border-radius:6px;background:var
 }
 @keyframes sheet{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.modal{animation:none}}
+[hidden]{display:none!important}
+.auth-ver{margin-top:16px;text-align:center;font-size:12px;color:var(--muted,#6b7280)}

@@ -29,6 +29,8 @@ import (
 const (
 	extCodeTTL  = 2 * time.Minute
 	extMaxTries = 5
+	// o horário do último uso de cada navegador só vai para o cofre depois deste intervalo
+	extPersistUseEvery = time.Hour
 )
 
 func isExtOrigin(o string) bool {
@@ -188,7 +190,8 @@ func (s *Server) extListUI(w http.ResponseWriter, r *http.Request, v *vault.Vaul
 		Name      string    `json:"name"`
 		Origin    string    `json:"origin"`
 		CreatedAt time.Time `json:"created_at"`
-		LastUse   time.Time `json:"last_use"`
+		LastUse   time.Time `json:"last_use"` // zero = ainda sem uso
+		Kind      string    `json:"kind"`     // chromium (Chrome, Edge, Brave) ou firefox
 	}
 	out := []row{}
 	s.mu.Lock()
@@ -196,7 +199,15 @@ func (s *Server) extListUI(w http.ResponseWriter, r *http.Request, v *vault.Vaul
 	s.mu.Unlock()
 	_ = v.View(func(d *vault.Data) error {
 		for _, e := range d.Settings.Extensions {
-			out = append(out, row{e.ID, e.Name, e.Origin, e.CreatedAt, last[e.ID]})
+			use := e.LastUse
+			if t := last[e.ID]; t.After(use) {
+				use = t // o horário em memória é mais preciso que o gravado (no máximo 1 h de defasagem)
+			}
+			kind := "chromium"
+			if strings.HasPrefix(e.Origin, "moz-extension://") {
+				kind = "firefox"
+			}
+			out = append(out, row{e.ID, e.Name, e.Origin, e.CreatedAt, use, kind})
 		}
 		return nil
 	})
@@ -225,6 +236,67 @@ func (s *Server) extRevokeUI(w http.ResponseWriter, r *http.Request, v *vault.Va
 		d.Settings.Extensions = list
 		d.Log("ext.revoke", in.ID)
 		return nil
+	}))
+	s.mu.Lock()
+	delete(s.ext.lastUse, in.ID)
+	s.mu.Unlock()
+}
+
+// cleanExtName normaliza o nome dado a um navegador pareado (1 a 60 caracteres, sem controles).
+func cleanExtName(name string) (string, bool) {
+	name = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r < 32 || r == 127 {
+			return -1
+		}
+		return r
+	}, name))
+	if name == "" || len([]rune(name)) > 60 {
+		return "", false
+	}
+	return name, true
+}
+
+// uniqueExtName evita dois navegadores com o mesmo nome: acrescenta « (2)», « (3)»... Chamar dentro do Update.
+func uniqueExtName(list []vault.ExtPair, name, exceptID string) string {
+	taken := func(n string) bool {
+		for _, e := range list {
+			if e.ID != exceptID && strings.EqualFold(e.Name, n) {
+				return true
+			}
+		}
+		return false
+	}
+	if !taken(name) {
+		return name
+	}
+	for i := 2; ; i++ {
+		if n := fmt.Sprintf("%s (%d)", name, i); !taken(n) {
+			return n
+		}
+	}
+}
+
+// extRenameUI dá outro nome a um navegador já pareado (para distingui-lo na lista).
+func (s *Server) extRenameUI(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	var in struct{ ID, Name string }
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida")
+		return
+	}
+	name, ok := cleanExtName(in.Name)
+	if !ok {
+		jsonErr(w, 400, "nome inválido (1 a 60 caracteres)")
+		return
+	}
+	respond(w, v.Update(func(d *vault.Data) error {
+		for i := range d.Settings.Extensions {
+			if d.Settings.Extensions[i].ID == in.ID {
+				d.Settings.Extensions[i].Name = uniqueExtName(d.Settings.Extensions, name, in.ID)
+				d.Log("ext.rename", in.ID)
+				return nil
+			}
+		}
+		return errors.New("extensão não encontrada")
 	}))
 }
 
@@ -323,6 +395,7 @@ func (s *Server) extPair(w http.ResponseWriter, r *http.Request) {
 		if len(d.Settings.Extensions) >= 10 {
 			return errors.New("extensões demais pareadas (máximo 10): remova alguma no app")
 		}
+		pair.Name = uniqueExtName(d.Settings.Extensions, pair.Name, "")
 		d.Settings.Extensions = append(d.Settings.Extensions, pair)
 		d.Log("ext.pair", name+" "+pair.Origin)
 		return nil
@@ -428,8 +501,19 @@ func (s *Server) extAuth(w http.ResponseWriter, r *http.Request) (*vault.Vault, 
 	if s.ext.lastUse == nil {
 		s.ext.lastUse = map[string]time.Time{}
 	}
-	s.ext.lastUse[pair.ID] = time.Now()
+	now := time.Now()
+	s.ext.lastUse[pair.ID] = now
 	s.mu.Unlock()
+	if pair.LastUse.IsZero() || now.Sub(pair.LastUse) > extPersistUseEvery {
+		_ = v.Update(func(d *vault.Data) error { // no máximo uma gravação por hora e por navegador
+			for i := range d.Settings.Extensions {
+				if d.Settings.Extensions[i].ID == pair.ID {
+					d.Settings.Extensions[i].LastUse = now.UTC()
+				}
+			}
+			return nil
+		})
+	}
 	return v, true
 }
 
@@ -533,5 +617,68 @@ func (s *Server) extSave(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, map[string]any{"status": status, "key": key})
 }
+
+// extUpdate troca a senha de UMA conta escolhida pela pessoa, depois de ela ter trocado a senha no site.
+// Só mexe na conta cujo endereço combina com a página (as outras contas do site ficam como estão).
+// Se a «senha atual» digitada no site não bate com a guardada, devolve «mismatch» sem alterar nada,
+// a menos que Force: ajuda a perceber que a conta escolhida não é a certa. A senha nunca vai para a auditoria.
+func (s *Server) extUpdate(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		URL, Key, Password, Current string
+		Force                       bool
+	}
+	if !s.extGuard(w, r, &in) {
+		return
+	}
+	v, ok := s.extAuth(w, r)
+	if !ok {
+		return
+	}
+	if _, okp := parseSite(in.URL, true); !okp || in.Password == "" || len(in.Password) > 1024 || len(in.Current) > 1024 || in.Key == "" {
+		jsonErr(w, 400, "não há senha para atualizar nesta página")
+		return
+	}
+	status := "updated"
+	var user string
+	err := v.Update(func(d *vault.Data) error {
+		p := d.Projects[pwProject]
+		var sec *vault.Secret
+		if p != nil {
+			sec = p.Secrets[in.Key]
+		}
+		if sec == nil || sec.Kind != "login" {
+			return errExtNotFound
+		}
+		if !matchLogin(in.URL, urlField(sec)) {
+			return errExtWrongSite
+		}
+		user = userField(sec)
+		if sec.Value == in.Password {
+			status = "same"
+			return nil
+		}
+		if in.Current != "" && in.Current != sec.Value && !in.Force {
+			status = "mismatch"
+			return nil
+		}
+		d.Log("ext.update", in.Key)
+		return d.SetSecret(pwProject, in.Key, in.Password)
+	})
+	switch {
+	case errors.Is(err, errExtNotFound):
+		jsonErr(w, 404, "conta não encontrada")
+	case errors.Is(err, errExtWrongSite):
+		jsonErr(w, 403, "esta conta não é deste site")
+	case err != nil:
+		jsonErr(w, 400, err.Error())
+	default:
+		writeJSON(w, map[string]any{"status": status, "key": in.Key, "user": user})
+	}
+}
+
+var (
+	errExtNotFound  = errors.New("conta não encontrada")
+	errExtWrongSite = errors.New("esta conta não é deste site")
+)
 
 const pwProject = "Senhas"

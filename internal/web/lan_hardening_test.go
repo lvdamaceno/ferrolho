@@ -236,3 +236,40 @@ func TestLANMaskableIcon(t *testing.T) {
 		t.Fatal("na rede local o ícone maskable deve ter o selo de telefone")
 	}
 }
+
+func TestQuitButtonInUIMode(t *testing.T) {
+	o := newOpened(t)
+	// sem Quit definido (servidor de teste) não há botão nem rota
+	if _, st := o.call("GET", "/api/state", nil); st["quit"] != false {
+		t.Fatalf("state sem Quit: %v", st["quit"])
+	}
+	if rr, _ := o.call("POST", "/api/quit", map[string]any{}); rr.Code != 405 {
+		t.Fatalf("quit sem Quit: %d", rr.Code)
+	}
+	// `ferrolho ui` (AppMode desligado) define Quit: botão e rota passam a existir
+	quit := make(chan struct{}, 1)
+	o.s.Quit = func() { quit <- struct{}{} }
+	if _, st := o.call("GET", "/api/state", nil); st["quit"] != true || st["app"] != false {
+		t.Fatalf("state com Quit no modo ui: quit=%v app=%v", st["quit"], st["app"])
+	}
+	if rr, _ := o.call("POST", "/api/quit", map[string]any{}); rr.Code != 200 {
+		t.Fatalf("quit: %d", rr.Code)
+	}
+	select {
+	case <-quit:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Quit não foi chamado")
+	}
+}
+
+func TestQuitNotForPhone(t *testing.T) {
+	ts, _ := lanSrv(t)
+	ts.s.Quit = func() { t.Error("o celular não pode encerrar o servidor") }
+	ck := pairDevice(t, ts)
+	if rr := ts.lanReqFrom("192.168.1.50:1", "POST", "/api/quit", map[string]any{}, ck); rr.Code != 403 {
+		t.Fatalf("quit pelo celular: %d", rr.Code)
+	}
+	if rr := ts.lanReqFrom("192.168.1.50:1", "GET", "/api/state", nil, ck); strings.Contains(rr.Body.String(), `"quit":true`) {
+		t.Fatalf("o celular não deve ver o botão: %s", rr.Body)
+	}
+}

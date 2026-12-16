@@ -70,6 +70,7 @@ P('**Quem vai enviar** cria o arquivo para aquele endereço (nem precisa de cofr
 C('ferrolho send --to ferrolho1abc… --name SENHA_BANCO --note "para a Ana" --out segredo.ferrolho'),
 P('**Quem recebeu** abre o arquivo e já guarda no cofre:'),
 C('ferrolho receive segredo.ferrolho meuapp --name SENHA_BANCO'),
+P('Antes de gravar, o `receive` mostra **o nome e o destino** e avisa que a **autoria não é verificada** (qualquer pessoa com o seu endereço público pode ter criado a mensagem). Em terminal ele pergunta se pode gravar; se já existir um item com o mesmo nome, pergunta se você quer **renomear**, **substituir** (o valor antigo vai para o histórico) ou **cancelar**. Em scripts, a colisão é um erro, a menos que você use `--name NOVO` ou `--overwrite`; `--yes` pula a pergunta.'),
 P('A **observação** do remetente não aparece na saída do `receive` (pode ser sensível e a saída vai para histórico e logs); use `--show-note` para vê-la.'),
 ]},
 {'id':'security','title':'Segurança extra','items':[
@@ -160,6 +161,7 @@ P('**The sender** creates the file for that address (no vault needed) and sends 
 C('ferrolho send --to ferrolho1abc… --name BANK_PASSWORD --note "for Ana" --out secret.ferrolho'),
 P('**The recipient** opens the file and stores it in the vault:'),
 C('ferrolho receive secret.ferrolho myapp --name BANK_PASSWORD'),
+P('Before saving, `receive` shows the **name and destination** and warns that the **author is not verified** (anyone with your public address may have created the message). In a terminal it asks before saving; if an item with the same name already exists, it asks whether to **rename**, **replace** (the old value goes to its history) or **cancel**. In scripts a collision is an error unless you pass `--name NEW` or `--overwrite`; `--yes` skips the question.'),
 P('The sender\'s **note** is not printed by `receive` (it may be sensitive and the output goes to history and logs); use `--show-note` to see it.'),
 ]},
 {'id':'security','title':'Extra security','items':[

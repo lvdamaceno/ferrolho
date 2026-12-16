@@ -85,7 +85,7 @@ Segurança e organização:
 Enviar/receber segredos com segurança (criptografado de ponta a ponta):
   share address                 mostra o SEU endereço de recebimento (pode mandar por WhatsApp)
   send --to ENDERECO [--name NOME] [--note TXT] [--out ARQ]   cria um arquivo criptografado só o dono do endereço abre (não precisa de cofre)
-  receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME] [--show-note]   abre o arquivo e guarda no cofre
+  receive ARQUIVO PROJETO [--env AMBIENTE] [--name NOME] [--overwrite] [--yes] [--show-note]   abre, mostra nome e destino e guarda no cofre
 
 Outros:
   gen [TAMANHO] [--no-symbols]  gera senha forte

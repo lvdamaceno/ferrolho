@@ -86,7 +86,7 @@ func TestRemoteProfile(t *testing.T) {
 		}
 	}
 	// troca segura liberada (não lê nada do cofre); o que gera ou tira dados em massa continua bloqueado
-	for _, p := range []string{"/api/share/address", "/api/share/send", "/api/share/receive"} {
+	for _, p := range []string{"/api/share/address", "/api/share/send", "/api/share/preview", "/api/share/receive"} {
 		if !remoteAllowed(httptest.NewRequest("POST", p, nil)) {
 			t.Errorf("%s deveria estar liberado no perfil restrito", p)
 		}

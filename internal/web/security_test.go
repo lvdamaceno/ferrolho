@@ -20,7 +20,7 @@ var protectedRoutes = []string{
 	"/api/lan/status", "/api/lan/enable", "/api/lan/disable", "/api/lan/code", "/api/lan/revoke",
 	"/api/ext/code", "/api/ext/list", "/api/ext/revoke", "/api/ext/rename", "/api/fido/enable", "/api/fido/disable",
 	"/api/hello", "/api/lock", "/api/reauth", "/api/update-check", "/api/update-download",
-	"/api/share/address", "/api/share/send", "/api/share/receive",
+	"/api/share/address", "/api/share/send", "/api/share/preview", "/api/share/receive",
 	"/api/connectors", "/api/connectors/enable", "/api/connectors/account", "/api/connectors/services",
 	"/api/connectors/import-all", "/api/connectors/link", "/api/connectors/diff", "/api/connectors/pull", "/api/connectors/push",
 	"/api/tree", "/api/reveal", "/api/var", "/api/secret", "/api/env", "/api/import", "/api/export",

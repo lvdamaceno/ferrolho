@@ -238,6 +238,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("/api/egress", s.auth(s.egressAPI))
 	mux.HandleFunc("/api/share/address", s.auth(s.shareAddress))
 	mux.HandleFunc("/api/share/send", s.auth(s.shareSend))
+	mux.HandleFunc("/api/share/preview", s.auth(s.sharePreview))
 	mux.HandleFunc("/api/share/receive", s.auth(s.shareReceive))
 	mux.HandleFunc("/api/connectors", s.auth(s.connectorsList))
 	mux.HandleFunc("/api/connectors/enable", s.auth(s.connectorEnable))

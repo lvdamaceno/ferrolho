@@ -324,28 +324,101 @@ func (d *Data) ShareAddress() (string, error) {
 	return share.Address(d.Settings.ShareKey)
 }
 
-// ReceiveSealed opens a sealed secret and stores it as a project secret
-// (or, if envName is set and the name is a valid variable name, as a variable).
-func (d *Data) ReceiveSealed(text, project, envName, nameOverride string) (*share.Payload, string, error) {
+// ErrReceiveCollision: já existe um item com esse nome no destino (ou ele mudou desde a pré-visualização).
+// Receber nunca substitui nada sem autorização explícita (ReceiveOpts).
+var ErrReceiveCollision = errors.New("já existe um item com esse nome no destino")
+
+// ReceivePreview descreve onde uma mensagem cifrada seria gravada, sem gravar nada e sem expor o valor.
+// A autoria NÃO é verificada: qualquer pessoa com o endereço público do destinatário pode ter criado a mensagem.
+type ReceivePreview struct {
+	SenderName string    `json:"sender_name"` // nome sugerido pelo remetente (não verificado)
+	At         time.Time `json:"at"`
+	HasNote    bool      `json:"has_note"`
+	Project    string    `json:"project"`
+	Env        string    `json:"env,omitempty"`
+	Name       string    `json:"name"` // nome final no destino
+	Kind       string    `json:"kind"` // "secret" ou "var"
+	NewProject bool      `json:"new_project"`
+	Exists     bool      `json:"exists"`
+	// ReplaceToken identifica a versão atual do item que seria substituído (vazio se não existe). Quem autoriza a
+	// substituição devolve o token; se o item mudou nesse meio tempo, a gravação é recusada.
+	ReplaceToken string `json:"replace_token,omitempty"`
+}
+
+// ReceiveOpts controla a substituição. Sem nenhuma opção, colisão é erro.
+type ReceiveOpts struct {
+	ReplaceAt string // token de ReceivePreview: substitui só se o item ainda for exatamente aquele
+	Replace   bool   // substitui o que estiver lá (uso explícito, ex.: --overwrite na CLI)
+}
+
+func (d *Data) planReceive(text, project, envName, nameOverride string) (*share.Payload, *ReceivePreview, string, error) {
 	if len(d.Settings.ShareKey) != 32 {
-		return nil, "", errors.New("você ainda não tem um endereço de recebimento")
+		return nil, nil, "", errors.New("você ainda não tem um endereço de recebimento")
 	}
 	p, err := share.Open(d.Settings.ShareKey, text)
 	if err != nil {
-		return nil, "", err
+		return nil, nil, "", err
 	}
 	name := strings.TrimSpace(nameOverride)
 	if name == "" {
 		name = p.Name
 	}
+	pv := &ReceivePreview{SenderName: p.Name, At: p.At, HasNote: p.Note != "", Project: project, Env: envName}
+	pv.NewProject = d.Projects[project] == nil
+	var cur *Secret
 	if envName != "" {
-		if err := d.SetVar(project, envName, strings.ToUpper(strings.NewReplacer("-", "_", " ", "_", ".", "_").Replace(name)), p.Value); err != nil {
+		name = strings.ToUpper(strings.NewReplacer("-", "_", " ", "_", ".", "_").Replace(name))
+		if !keyRe.MatchString(name) {
+			return nil, nil, "", fmt.Errorf("nome de variável inválido %q", name)
+		}
+		pv.Kind = "var"
+		if pr := d.Projects[project]; pr != nil && pr.Envs[envName] != nil {
+			cur = pr.Envs[envName].Vars[name]
+		}
+	} else {
+		name = safeSecretName(name)
+		if err := checkName("segredo", name); err != nil {
+			return nil, nil, "", err
+		}
+		pv.Kind = "secret"
+		if pr := d.Projects[project]; pr != nil {
+			cur = pr.Secrets[name]
+		}
+	}
+	pv.Name = name
+	if cur != nil {
+		pv.Exists, pv.ReplaceToken = true, cur.UpdatedAt.UTC().Format(time.RFC3339Nano)
+	}
+	return p, pv, name, nil
+}
+
+// PreviewSealed abre a mensagem e diz onde seria gravada, sem gravar.
+func (d *Data) PreviewSealed(text, project, envName, nameOverride string) (*ReceivePreview, error) {
+	_, pv, _, err := d.planReceive(text, project, envName, nameOverride)
+	return pv, err
+}
+
+// ReceiveSealed opens a sealed secret and stores it as a project secret (or, if envName is set, as a variable).
+// A colisão é revalidada aqui, no momento da escrita (dentro da mesma atualização do cofre): se o nome já existe e a
+// substituição não foi autorizada para exatamente a versão atual, devolve ErrReceiveCollision e não grava nada.
+func (d *Data) ReceiveSealed(text, project, envName, nameOverride string, opt ReceiveOpts) (*share.Payload, string, error) {
+	p, pv, name, err := d.planReceive(text, project, envName, nameOverride)
+	if err != nil {
+		return nil, "", err
+	}
+	switch {
+	case pv.Exists && !opt.Replace && opt.ReplaceAt != pv.ReplaceToken:
+		return nil, "", fmt.Errorf("%w (%q em %q): renomeie ou autorize a substituição", ErrReceiveCollision, name, project)
+	case !pv.Exists && opt.ReplaceAt != "":
+		return nil, "", fmt.Errorf("%w: o item mudou desde a pré-visualização", ErrReceiveCollision)
+	}
+	if envName != "" {
+		if err := d.SetVar(project, envName, name, p.Value); err != nil {
 			return nil, "", err
 		}
 		d.addAudit("share.receive", project+"/"+envName)
 		return p, name, nil
 	}
-	name = safeSecretName(name)
 	if err := d.SetSecret(project, name, p.Value); err != nil {
 		return nil, "", err
 	}

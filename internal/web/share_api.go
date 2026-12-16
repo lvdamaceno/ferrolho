@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 
@@ -86,8 +87,29 @@ func (s *Server) shareSend(w http.ResponseWriter, r *http.Request, v *vault.Vaul
 	writeJSON(w, map[string]any{"text": text, "fingerprint": fp, "generated": in.Generate != nil, "saved": saved})
 }
 
-func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+// sharePreview abre a mensagem e informa nome e destino, sem gravar nada e sem devolver o valor nem a observação.
+func (s *Server) sharePreview(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
 	var in struct{ Text, Project, Env, Name string }
+	r.Body = http.MaxBytesReader(w, r.Body, int64(2*share.MaxArmoredSize))
+	if r.Method != "POST" || readJSON(r, &in) != nil {
+		jsonErr(w, 400, "requisição inválida ou arquivo cifrado grande demais")
+		return
+	}
+	var pv *vault.ReceivePreview
+	err := v.View(func(d *vault.Data) (err error) {
+		pv, err = d.PreviewSealed(in.Text, in.Project, in.Env, in.Name)
+		return
+	})
+	if err != nil {
+		jsonErr(w, 400, err.Error())
+		return
+	}
+	writeJSON(w, pv)
+}
+
+func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.Vault) {
+	// ReplaceAt: token devolvido pela pré-visualização; só com ele um item existente é substituído (e só se não mudou).
+	var in struct{ Text, Project, Env, Name, ReplaceAt string }
 	// O JSON escapa aspas e quebras de linha; 2x cobre o texto cifrado com folga.
 	r.Body = http.MaxBytesReader(w, r.Body, int64(2*share.MaxArmoredSize))
 	if r.Method != "POST" || readJSON(r, &in) != nil {
@@ -97,9 +119,13 @@ func (s *Server) shareReceive(w http.ResponseWriter, r *http.Request, v *vault.V
 	var p *share.Payload
 	var saved string
 	err := v.Update(func(d *vault.Data) (err error) {
-		p, saved, err = d.ReceiveSealed(in.Text, in.Project, in.Env, in.Name)
+		p, saved, err = d.ReceiveSealed(in.Text, in.Project, in.Env, in.Name, vault.ReceiveOpts{ReplaceAt: in.ReplaceAt})
 		return
 	})
+	if errors.Is(err, vault.ErrReceiveCollision) {
+		jsonErr(w, 409, err.Error())
+		return
+	}
 	if err != nil {
 		jsonErr(w, 400, err.Error())
 		return

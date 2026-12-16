@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: lvdamaceno.Ferrolho
+PackageVersion: 0.10.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: cli\ferrolho.exe
+    PortableCommandAlias: ferrolho
+Commands:
+  - ferrolho
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/lvdamaceno/ferrolho/releases/download/v0.10.0/ferrolho-windows-amd64.zip
+    InstallerSha256: 21D69704A26E188BEB067321839FE72EA3BDBA754AA1E3B7B2924324C959F66C
+  - Architecture: arm64
+    InstallerUrl: https://github.com/lvdamaceno/ferrolho/releases/download/v0.10.0/ferrolho-windows-arm64.zip
+    InstallerSha256: F5EB656AB7F6D92D66932A3DDD9A762A4B782466F446E61290E9751108D0B190
+ManifestType: installer
+ManifestVersion: 1.6.0

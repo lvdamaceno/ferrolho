@@ -698,6 +698,7 @@ function renderContent() {
   if (!els.content) return;
   S.redrawRows = null;
   if (S.page === 'guide') return els.content.replaceChildren(guideView());
+  if (S.page === 'share') return els.content.replaceChildren(shareView());
   if (!S.tree.length) return els.content.replaceChildren(welcome());
   if (!S.sel) return els.content.replaceChildren(homeView());
   const p = curProject();
@@ -1814,10 +1815,25 @@ function openContact() {
   });
 }
 
+// Troca segura é uma página (não uma janela): Receber de um lado, Enviar do outro. A página é montada uma vez por abertura
+// e reaproveitada nos redesenhos (ex.: após gravar), para não perder o que está na tela.
 async function openShare() {
-  const section = (title, ...kids) => h('section', { class: 'section' }, h('h4', { class: 'section-title' }, title), kids);
   const a = await api('share/address').catch((e) => { toast(e.message, true); return null; });
   if (!a) return;
+  S.shareEl = buildSharePage(a); S.page = 'share'; S.sel = null; S.detail = null; S.vals.clear();
+  renderDetail(); renderContent();
+  if (els.content) els.content.scrollTop = 0;
+}
+
+function shareView() {
+  if (!S.shareEl) return homeView();
+  const dl = S.shareEl.querySelector('#sh-projects');
+  if (dl) dl.replaceChildren(...S.tree.map((p) => h('option', { value: p.name })));
+  return S.shareEl;
+}
+
+function buildSharePage(a) {
+  const section = (title, ...kids) => h('section', { class: 'section' }, h('h4', { class: 'section-title' }, title), kids);
   const addrBox = h('input', { class: 'input mono', readonly: true, value: a.address });
   addrBox.value = a.address;
   // receive
@@ -1906,20 +1922,26 @@ async function openShare() {
       sval.value = '';
     } catch (e) { serr.textContent = e.message; }
   };
-  modal({ title: t('shareTitle'), wide: true, center: true,
-    body: h('div', {},
-      h('p', { class: 'help' }, t('shareHelp')),
-      section(t('shMy'), h('p', { class: 'help' }, t('shMyHint')), addrBox,
-        h('div', { class: 'row-flex', style: 'margin-top:8px' }, btn(t('copy'), { ic: 'copy', onclick: () => copyText(a.address) }), h('span', { class: 'faint' }, t('shFp') + ': ' + a.fingerprint))),
-      section(t('shRecv'), h('p', { class: 'help' }, t('shRecvHint')), paste, file,
-        h('div', { class: 'form-grid', style: 'margin-top:8px' }, proj, rname, btn(t('shFile'), { ic: 'download', onclick: () => file.click() })), projList, rerr, rok, pbox,
-        h('div', { style: 'margin-top:8px' }, btn(t('shReceive'), { cls: 'primary', onclick: doReceive }))),
-      section(t('shSend'), h('p', { class: 'help' }, t('shSendHint')), to,
-        h('div', { style: 'margin-top:8px' }, sname), valBox,
-        h('label', { class: 'row-flex', style: 'margin-top:8px' }, genOn, t('shGen')), h('p', { class: 'help' }, t('shGenHint')), genBox, keepBox,
-        h('div', { style: 'margin-top:8px' }, snote), serr,
-        h('div', { style: 'margin-top:8px' }, btn(t('shSeal'), { cls: 'primary', onclick: doSeal })), out)),
-    actions: (close) => [btn(t('close'), { onclick: close })] });
+  const recvCol = h('div', { class: 'share-col' }, h('h2', {}, icon('download', 16), t('shRecv')),
+    h('p', { class: 'help' }, t('shRecvHint')), paste, file,
+    h('div', { class: 'form-grid2', style: 'margin-top:10px' }, proj, rname), projList,
+    h('div', { class: 'row-flex', style: 'margin-top:10px' }, btn(t('shFile'), { ic: 'download', onclick: () => file.click() }), btn(t('shReceive'), { cls: 'primary', onclick: doReceive })),
+    rerr, rok, pbox);
+  const sendCol = h('div', { class: 'share-col' }, h('h2', {}, icon('share', 16), t('shSend')),
+    h('p', { class: 'help' }, t('shSendHint')), to,
+    h('div', { style: 'margin-top:8px' }, sname), valBox,
+    h('label', { class: 'row-flex', style: 'margin-top:8px' }, genOn, t('shGen')), h('p', { class: 'help' }, t('shGenHint')), genBox, keepBox,
+    h('div', { style: 'margin-top:8px' }, snote), serr,
+    h('div', { style: 'margin-top:10px' }, btn(t('shSeal'), { cls: 'primary', onclick: doSeal })), out);
+  return h('div', { class: 'page share-page' },
+    h('div', { class: 'crumbs' },
+      h('a', { href: '#', class: 'crumb', onclick: (ev) => { ev.preventDefault(); select(null); } }, icon('layers', 13), t('projects')),
+      h('span', { class: 'sep' }, '›'), h('b', {}, t('shareTitle'))),
+    h('div', { class: 'page-head' }, h('div', { class: 'title' }, h('h1', {}, t('shareTitle')))),
+    h('p', { class: 'help' }, t('shareHelp')),
+    h('div', { class: 'share-addr' }, h('h4', { class: 'section-title' }, t('shMy')), h('p', { class: 'help' }, t('shMyHint')), addrBox,
+      h('div', { class: 'row-flex', style: 'margin-top:8px' }, btn(t('copy'), { ic: 'copy', onclick: () => copyText(a.address) }), h('span', { class: 'faint' }, t('shFp') + ': ' + a.fingerprint))),
+    h('div', { class: 'share-cols' }, sendCol, recvCol));
 }
 
 async function openRenderSettings() {

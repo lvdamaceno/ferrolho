@@ -4,7 +4,7 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
-## Next version
+## 0.13.0 (2026-12-15)
 - **Secure swap page (website)**: **Send** and **Receive** are the two main buttons; **Create my address** left the tabs and sits right below the security notice, for people who don't have an address yet.
 - **Secure swap is now a page**: instead of a floating window with everything together, it is its own screen, with your address on top, **Send** on the left and **Receive** on the right (stacked on narrow screens). The check-before-saving flow is unchanged.
 - **Receive with a check, and no accidental overwrite**: when receiving a secret (app and `ferrolho receive`), Ferrolho first shows the **name and destination** and warns that the **author is not verified**; it only saves after you confirm. If an item with the same name exists, nothing is replaced without your say-so: you can **rename**, **replace** (the old value goes to its history) or **cancel**. The collision is checked again at write time, so a change made in between is also blocked. In the terminal, in scripts, a collision is an error unless you use `--name` or `--overwrite`; `--yes` skips the question. New route `/api/share/preview` and a `replaceat` option on `/api/share/receive` (409 on collision).

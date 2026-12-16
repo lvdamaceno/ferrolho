@@ -1,0 +1,64 @@
+name: share-bundle
+
+# Gera o pacote offline da Troca segura (ferrolho-troca-segura.zip) a cada release e registra um ATESTADO
+# de procedência (Sigstore, via GitHub): prova que o arquivo saiu deste workflow, deste repositório, sem
+# nenhuma chave privada guardada por alguém. Quem baixa confere com:
+#   gh attestation verify ferrolho-troca-segura.zip --repo lvdamaceno/ferrolho \
+#       --signer-workflow lvdamaceno/ferrolho/.github/workflows/share-bundle.yml
+# Execução manual sem tag: só gera, atesta e guarda como artefato do workflow (teste), sem mexer em release.
+# Custo: um job de ~1 minuto por release (gratuito em repositório público).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release onde anexar o pacote (vazio = só teste, guarda como artefato)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: share-bundle
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write      # anexar o pacote à release
+      id-token: write      # identidade do workflow para o atestado
+      attestations: write  # gravar o atestado
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Testes do pacote
+        run: python3 -W ignore scripts/test_share_bundle.py
+      - name: Gera o pacote
+        run: |
+          V="${TAG#v}"; [ -n "$V" ] || V="$(cat VERSION)"
+          python3 scripts/share_bundle.py --out out --version "$V"
+          sha256sum out/ferrolho-troca-segura.zip
+      - name: Atesta a procedência
+        id: attest
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: out/ferrolho-troca-segura.zip
+      - name: Anexa à release
+        if: env.TAG != ''
+        run: |
+          cp "${{ steps.attest.outputs.bundle-path }}" out/ferrolho-troca-segura.zip.sigstore.json
+          gh release upload "$TAG" out/ferrolho-troca-segura.zip out/ferrolho-troca-segura.zip.sigstore.json --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Guarda como artefato (teste)
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ferrolho-troca-segura
+          path: out/

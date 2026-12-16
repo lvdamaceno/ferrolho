@@ -5,6 +5,7 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
 ## Next version
+- **Secure swap, offline package with verifiable provenance**: each release now carries `ferrolho-troca-segura.zip` (the swap page and its scripts) built by the `share-bundle.yml` workflow with a GitHub (Sigstore) provenance attestation, with no private key kept by anyone. You can check it with `gh attestation verify` and open it straight from disk, with no network; changing any byte breaks the verification. The steps are in the package's `LEIA-ME.txt` and in the guide.
 - **Homebrew**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` now also installs the `ferrolho` terminal command (the cask depends on the formula), in one command. To update: `brew upgrade ferrolho` (terminal) and `brew upgrade --cask ferrolho-app` (app).
 
 ## 0.12.0 (2026-12-15)

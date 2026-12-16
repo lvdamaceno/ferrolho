@@ -53,6 +53,7 @@ jobs:
         run: |
           python3 -c "import json; json.load(open('bucket/ferrolho.json')); json.load(open('packaging/npm/package.json')); json.load(open('packaging/npm/checksums.json'))"
           python3 -m py_compile scripts/update_packaging.py
+          python3 -W ignore scripts/test_share_bundle.py
           node --check packaging/npm/bin/ferrolho.js
       - name: guia gerado está em dia
         run: |

@@ -739,6 +739,8 @@ Qualquer pessoa com seu endereço público pode criar uma mensagem válida para 
 
 A [página de troca pelo navegador](https://lvdamaceno.github.io/ferrolho/share.html) é carregada do GitHub Pages e cifra e decifra localmente. Se você gerar uma identidade nela, o arquivo de chave privada oferecido para download é texto puro. Quem tiver essa chave poderá abrir mensagens guardadas para aquele endereço.
 
+**Verificação independente da página de troca:** a página hospedada entrega a política (CSP) e os hashes SRI dos scripts no mesmo HTML que eles protegem. Para conferir sem depender do site, cada release traz `ferrolho-troca-segura.zip` (a página e seus scripts), gerado pelo workflow `share-bundle.yml` com um atestado de procedência (Sigstore) do GitHub, sem chave privada guardada por ninguém. Confira com `gh attestation verify ferrolho-troca-segura.zip --repo lvdamaceno/ferrolho --signer-workflow lvdamaceno/ferrolho/.github/workflows/share-bundle.yml` e abra o `share.html` do disco, sem rede. O passo a passo está no `LEIA-ME.txt` do pacote.
+
 ## Touch ID (macOS)
 ```bash
 ferrolho touchid on       # confirma a senha mestra uma vez e a guarda no Keychain

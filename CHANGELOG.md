@@ -11,6 +11,7 @@ novidades (primeira abertura de cada versão) e para o Histórico de versões; `
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
 ## Próxima versão
+- **Troca segura, pacote offline com procedência verificável**: cada release passa a trazer `ferrolho-troca-segura.zip` (a página de troca e seus scripts) gerado pelo workflow `share-bundle.yml` com um atestado de procedência do GitHub (Sigstore), sem chave privada guardada por ninguém. Dá para conferir com `gh attestation verify` e abrir direto do disco, sem rede; mudar qualquer byte invalida a verificação. O passo a passo está no `LEIA-ME.txt` do pacote e no guia.
 - **Homebrew**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` agora instala também o comando `ferrolho` do terminal (o cask depende da fórmula), num comando só. Para atualizar: `brew upgrade ferrolho` (terminal) e `brew upgrade --cask ferrolho-app` (app).
 
 ## 0.12.0 (2026-12-15)

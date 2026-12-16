@@ -9,7 +9,7 @@ e abre o share.html direto do disco.
 Uso:  python3 scripts/share_bundle.py [--out dist] [--version X.Y.Z]
 
 Gera, em --out, ferrolho-troca-segura.zip: pasta ferrolho-troca-segura/ com share.html, share.js,
-share-crypto.js, SHA256SUMS e LEIA-ME.txt. O conteúdo é determinístico (mesma entrada = mesmos arquivos e mesmo SHA256SUMS). O share.html do
+share-kdf.js, share-crypto.js, SHA256SUMS e LEIA-ME.txt. O conteúdo é determinístico (mesma entrada = mesmos arquivos e mesmo SHA256SUMS). O share.html do
 pacote difere do hospedado só no que impede abrir de file:// (SRI/crossorigin, manifest e o script
 inline); a política CSP é a mesma.
 
@@ -22,13 +22,13 @@ import argparse, base64, hashlib, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 FOLDER = "ferrolho-troca-segura"
-FILES = ["share.html", "share-crypto.js", "share.js", "icon.png"]  # icon.png: a página o usa (<img> e ícone da aba)
+FILES = ["share.html", "share-kdf.js", "share-crypto.js", "share.js", "icon.png"]  # icon.png: a página o usa (<img> e ícone da aba)
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)  # data fixa: o zip é reprodutível
 
 README = """FERROLHO · TROCA SEGURA · PACOTE OFFLINE v{v}
 =========================================================
 
-Este pacote tem a página de Troca segura (share.html) e os dois scripts que ela usa.
+Este pacote tem a página de Troca segura (share.html) e os três scripts que ela usa.
 Serve para você conferir, de forma independente do site, que o código foi gerado pelo
 projeto, e para usar a troca sem rede.
 
@@ -60,7 +60,7 @@ IMPORTANTE
 
 FERROLHO · SECURE SWAP · OFFLINE PACKAGE v{v}
 
-This package holds the Secure swap page (share.html) and the two scripts it uses. Use it to
+This package holds the Secure swap page (share.html) and the three scripts it uses. Use it to
 check, independently of the website, that the code was built by the project, and to use the swap
 with no network.
 
@@ -111,7 +111,7 @@ def build(out, version):
             blobs[f] = fh.read()
     # o pacote só vale se a página ainda referencia os hashes SRI corretos dos scripts
     html = blobs["share.html"].decode()
-    for f in ("share-crypto.js", "share.js"):
+    for f in ("share-kdf.js", "share-crypto.js", "share.js"):
         want = "sha384-" + base64.b64encode(hashlib.sha384(blobs[f]).digest()).decode()
         m = re.search(r'<script src="%s" integrity="([^"]+)"' % re.escape(f), html)
         if not m or m.group(1) != want:

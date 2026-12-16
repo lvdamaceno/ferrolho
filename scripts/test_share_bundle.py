@@ -22,9 +22,9 @@ class Bundle(unittest.TestCase):
     def test_contents_and_sums(self):
         with zipfile.ZipFile(self.z) as z:
             names = sorted(z.namelist())
-            self.assertEqual(names, sorted(f"{sb.FOLDER}/{n}" for n in ["LEIA-ME.txt", "SHA256SUMS", "icon.png", "share-crypto.js", "share.html", "share.js"]))
+            self.assertEqual(names, sorted(f"{sb.FOLDER}/{n}" for n in ["LEIA-ME.txt", "SHA256SUMS", "icon.png", "share-crypto.js", "share-kdf.js", "share.html", "share.js"]))
             lines = [l for l in z.read(f"{sb.FOLDER}/SHA256SUMS").decode().split("\n") if l]
-            self.assertEqual(len(lines), 4)
+            self.assertEqual(len(lines), 5)
             for line in lines:
                 h, f = line.split("  ")
                 self.assertEqual(h, hashlib.sha256(z.read(f"{sb.FOLDER}/{f}")).hexdigest(), f)

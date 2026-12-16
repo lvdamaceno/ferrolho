@@ -69,6 +69,7 @@ const fileBig = (() => { const p = path.join(os.tmpdir(), `fl-big-${process.pid}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Segredos fictícios, todos distintos
+const BPW = 'FICT-senha-backup-8c1d7e';
 const S1 = 'FICT-segredo-alfa-7f3a9c', S2 = 'FICT-segredo-beta-2d8e41', NOTE = 'FICT-nota-gama-5b6c10';
 
 // ---- cenário: abre a URL, exercita a página e confere os vazamentos
@@ -104,8 +105,39 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     }
 
     // identidades A e B
-    await ev(click('gen')); const addrA = await ev(get('g-addr')), skA = await ev(get('g-sk'));
-    await ev(click('gen')); const addrB = await ev(get('g-addr')), skB = await ev(get('g-sk'));
+    await ev(`(function(){var o=URL.createObjectURL;window.__dl=[];URL.createObjectURL=function(b){window.__dl.push(b);return o.call(URL,b)}})()`);
+    await ev(click('gen')); const addrA = await ev(get('g-addr'));
+    const hiddenA = (await ev(get('g-sk'))) === '';
+    await ev(click('g-show')); const skA = await ev(get('g-sk'));
+    await ev(click('gen')); const addrB = await ev(get('g-addr'));
+    await ev(click('g-show')); const skB = await ev(get('g-sk'));
+    check(`${label}: a chave secreta recém-gerada fica oculta até «Mostrar chave»`, hiddenA && /^ferrolhosk1/.test(skA));
+    await ev(click('g-show'));
+    check(`${label}: «Ocultar chave» apaga a chave da tela`, (await ev(get('g-sk'))) === '');
+    check(`${label}: a exportação em texto puro traz o aviso do alcance da exposição`, (await ev(`document.getElementById('g-plain').textContent`)).includes('Alcance da exposição'));
+    // backup protegido por senha (caminho padrão) e restauração
+    const dl = async () => ev(`(async()=>{var b=window.__dl.pop();return b?await b.text():''})()`);
+    await ev(set('g-bpw', 'curta') + set('g-bpw2', 'curta') + click('g-bdl')); await sleep(600);
+    check(`${label}: senha de backup curta é recusada (nada é baixado)`, /curta demais|too short/i.test(await ev(txt('m-bk'))) && (await dl()) === '');
+    await ev(set('g-bpw', BPW) + set('g-bpw2', BPW + 'x') + click('g-bdl')); await sleep(600);
+    check(`${label}: senhas diferentes são recusadas (nada é baixado)`, /não conferem|not match/i.test(await ev(txt('m-bk'))) && (await dl()) === '');
+    await ev(set('g-bpw', 'abc12345678') + `document.getElementById('g-bpw').dispatchEvent(new Event('input'))`);
+    check(`${label}: senha previsível recebe aviso de fraca`, /Fraca/.test(await ev(txt('g-bstr'))), await ev(txt('g-bstr')));
+    await ev(click('g-bgen'));
+    const gp = await ev(get('g-bpw'));
+    check(`${label}: «Gerar senha forte» preenche as duas senhas com 24 caracteres aleatórios (120 bits)`, /^([a-km-np-z2-9]{6}-){3}[a-km-np-z2-9]{6}$/.test(gp) && gp === await ev(get('g-bpw2')), gp.length + '');
+    await ev(click('g-bgen')); check(`${label}: cada geração é diferente`, (await ev(get('g-bpw'))) !== gp);
+    await ev(set('g-bpw', BPW) + set('g-bpw2', BPW) + click('g-bdl')); await sleep(6000);
+    const backup = await dl();
+    check(`${label}: o backup protegido (Argon2id) é gerado, sem a chave nem a senha em texto`, backup.includes('BEGIN FERROLHO KEY BACKUP') && !backup.includes(skB) && !backup.includes(BPW), backup.slice(0, 60));
+    await ev(set('o-sk', '') + set('o-bk', backup) + set('o-bpw', BPW + 'errada') + click('o-brestore')); await sleep(6000);
+    check(`${label}: restaurar com senha errada falha e não preenche a chave`, /errada|Wrong/i.test(await ev(txt('m-rbk'))) && (await ev(get('o-sk'))) === '');
+    const cut = backup.indexOf('-----BEGIN FERROLHO KEY BACKUP-----\n') + 36 + 40, flip = backup.slice(0, cut) + (backup[cut] === 'A' ? 'B' : 'A') + backup.slice(cut + 1); // um caractere do corpo cifrado
+    await ev(set('o-bk', flip) + set('o-bpw', BPW) + click('o-brestore')); await sleep(6000);
+    check(`${label}: backup adulterado é recusado`, /errada|alterado|Wrong|tampered|corrompid|Corrupt/i.test(await ev(txt('m-rbk'))) && (await ev(get('o-sk'))) === '');
+    await ev(set('o-bk', backup) + set('o-bpw', BPW) + click('o-brestore')); await sleep(6000);
+    check(`${label}: restaurar com a senha certa devolve exatamente a chave original`, (await ev(get('o-sk'))) === skB && (await ev(get('o-bpw'))) === '', await ev(txt('m-rbk')));
+    await ev(set('o-sk', ''));
     check(`${label}: gera identidades distintas`, /^ferrolho1/.test(addrA) && /^ferrolhosk1/.test(skA) && addrA !== addrB && skA !== skB);
     // criptografa S1 para A e S2 para B
     await ev(set('s-addr', addrA) + set('s-name', 'CONTA_A') + set('s-val', S1) + set('s-note', NOTE) + click('seal'));
@@ -164,7 +196,7 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
     // «limpar»: os valores somem da página
     await ev(click('clear'));
     const left = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('input,textarea')].map(e=>e.value).concat([document.body.innerText]))`));
-    const secrets = [S1, S2, NOTE, skA, skB];
+    const secrets = [S1, S2, NOTE, skA, skB, BPW];
     check(`${label}: após «limpar» o segredo aberto, a chave e o texto cifrado somem dos campos`, !(await ev(get('r-val'))) && !(await ev(get('o-sk'))) && !(await ev(get('o-text'))) && !left.some((t) => t.includes(S1) || t.includes(S2)));
     const residue = await ev(`document.getElementById('r-name').textContent+document.getElementById('r-note').textContent`);
     check(`${label}: após «limpar» nome e nota do segredo aberto também somem do texto da página`, !residue.includes('CONTA_A') && !residue.includes(NOTE), JSON.stringify(residue).slice(0, 80));
@@ -196,7 +228,7 @@ async function scenario(label, url, { origin, expectScripts = true } = {}) {
 
 // ---- 1) hashes SRI declarados batem com os scripts distribuídos
 const html = fs.readFileSync(path.join(DOCS, 'share.html'), 'utf8');
-for (const f of ['share-crypto.js', 'share.js']) {
+for (const f of ['share-kdf.js', 'share-crypto.js', 'share.js']) {
   const m = html.match(new RegExp(`<script src="${f}" integrity="sha384-([^"]+)"`));
   const want = crypto.createHash('sha384').update(fs.readFileSync(path.join(DOCS, f))).digest('base64');
   check(`SRI declarado de ${f} bate com o arquivo`, !!m && m[1] === want);

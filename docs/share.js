@@ -78,14 +78,93 @@
   function download(name, text) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }
   function guard(id, fn) { return function () { try { fn(); } catch (e) { msg(id, e.message, false); } }; }
 
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.tab; }); clearOpened(); $('s-val').value = ''; $('s-note').value = ''; }; });
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.id !== b.dataset.tab; }); clearOpened(); $('s-val').value = ''; $('s-note').value = ''; genShown = false; paintGen(); ['g-bpw', 'g-bpw2', 'o-bk', 'o-bpw'].forEach(function (i) { $(i).value = ''; }); $('g-bpw').type = $('g-bpw2').type = 'password'; $('g-bstr').textContent = ''; }; });
+
+  // ---- Backup da chave secreta protegido por senha: Argon2id (share-kdf.js) + XChaCha20-Poly1305.
+  // Formato FKB1: "FKB1" | salt(16) | t(1) | memória em KiB(4, BE) | p(1) | nonce(24) | texto cifrado; o cabeçalho (até p) é autenticado.
+  // Argon2id exige memória por tentativa, o que encarece ataques offline com GPU (o PBKDF2 não exige).
+  var KB_BEGIN = '-----BEGIN FERROLHO KEY BACKUP-----', KB_END = '-----END FERROLHO KEY BACKUP-----';
+  var KB_T = 3, KB_M = 65536, KB_P = 1, KB_MIN_PW = 10; // 64 MiB, 3 passes (RFC 9106, 2ª opção recomendada)
+  var KB_LIM = { tMin: 2, tMax: 10, mMin: 19456, mMax: 262144, pMin: 1, pMax: 4 }; // rejeita backups com parâmetros fracos ou abusivos
+  function kdf(pw, salt, t, m, p) {
+    return FerrolhoKDF.argon2idAsync(enc.encode(pw), salt, { t: t, m: m, p: p, dkLen: 32, asyncTick: 10 });
+  }
+  function makeKeyBackup(secret, address, pw) {
+    decodeKey(SK, secret, 'Chave secreta');
+    if (pw.length < KB_MIN_PW) return Promise.reject(new Error('Senha curta demais (mínimo ' + KB_MIN_PW + ') / Password too short (minimum ' + KB_MIN_PW + ')'));
+    var salt = rnd(16), hdr = cat(enc.encode('FKB1'), salt, new Uint8Array([KB_T, KB_M >>> 24, (KB_M >>> 16) & 255, (KB_M >>> 8) & 255, KB_M & 255, KB_P]));
+    return kdf(pw, salt, KB_T, KB_M, KB_P).then(function (key) {
+      var nonce = rnd(24), ct = C.xchacha20poly1305(key, nonce, hdr).encrypt(enc.encode(secret));
+      return 'Ferrolho · backup da chave secreta (protegido por senha) / secret key backup (password-protected)\nEndereço / Address: ' + address + '\n\n' +
+        KB_BEGIN + '\n' + toB64(cat(hdr, nonce, ct)).match(/.{1,64}/g).join('\n') + '\n' + KB_END + '\n';
+    });
+  }
+  function restoreKeyBackup(text, pw) {
+    var bad = 'Não parece um backup de chave do Ferrolho / Not a Ferrolho key backup';
+    var i = text.indexOf(KB_BEGIN), j = text.indexOf(KB_END);
+    if (text.length > 4096 || i < 0 || j < i) return Promise.reject(new Error(bad));
+    var blob; try { blob = Uint8Array.from(atob(text.slice(i + KB_BEGIN.length, j).replace(/\s+/g, '')), function (c) { return c.charCodeAt(0); }); } catch (e) { return Promise.reject(new Error('Texto corrompido / Corrupted text')); }
+    if (blob.length < 26 + 24 + 16 || dec.decode(blob.slice(0, 4)) !== 'FKB1') return Promise.reject(new Error(bad));
+    var salt = blob.slice(4, 20), t = blob[20], m = ((blob[21] << 24) | (blob[22] << 16) | (blob[23] << 8) | blob[24]) >>> 0, p = blob[25], hdr = blob.slice(0, 26), nonce = blob.slice(26, 50), ct = blob.slice(50);
+    if (t < KB_LIM.tMin || t > KB_LIM.tMax || m < KB_LIM.mMin || m > KB_LIM.mMax || p < KB_LIM.pMin || p > KB_LIM.pMax) return Promise.reject(new Error('Backup com parâmetros inválidos / Backup with invalid parameters'));
+    return kdf(pw, salt, t, m, p).then(function (key) {
+      var plain; try { plain = dec.decode(C.xchacha20poly1305(key, nonce, hdr).decrypt(ct)); } catch (e) { throw new Error('Senha errada ou backup alterado / Wrong password or tampered backup'); }
+      decodeKey(SK, plain, 'Chave secreta');
+      return plain;
+    });
+  }
+
+  // Senha forte gerada aqui (crypto.getRandomValues): 24 caracteres de um alfabeto de 32 símbolos sem ambiguidade = 120 bits.
+  var PW_ALPHA = 'abcdefghijkmnpqrstuvwxyz23456789'; // 32 símbolos (sem l, o, 0, 1): `& 31` não tem viés
+  function genPassword() {
+    var raw = rnd(24), out = [];
+    for (var i = 0; i < raw.length; i++) out.push(PW_ALPHA[raw[i] & 31]);
+    return out.join('').match(/.{1,6}/g).join('-');
+  }
+  // Estimativa grosseira (só orienta; a regra é o mínimo de 10): tamanho × classes de caracteres, sem contar repetições.
+  function pwBits(pw) {
+    var n = 0; if (/[a-z]/.test(pw)) n += 26; if (/[A-Z]/.test(pw)) n += 26; if (/[0-9]/.test(pw)) n += 10; if (/[^A-Za-z0-9]/.test(pw)) n += 20;
+    var uniq = {}; for (var i = 0; i < pw.length; i++) uniq[pw[i]] = 1;
+    return n ? Math.min(pw.length, Object.keys(uniq).length * 2) * Math.log2(n) : 0;
+  }
+  function pwLabel(pw) {
+    if (!pw) return '';
+    var b = pwBits(pw);
+    return b < 64 ? 'Fraca: um atacante com o arquivo poderia descobri-la. Use «Gerar senha forte». / Weak: someone with the file could guess it. Use «Generate strong password».'
+      : b < 90 ? 'Razoável. Para um backup que pode ficar guardado por anos, prefira «Gerar senha forte». / Fair. For a backup kept for years, prefer «Generate strong password».' : 'Forte. / Strong.';
+  }
+  $('g-bpw').oninput = function () { $('g-bstr').textContent = pwLabel(this.value); };
+  $('g-bgen').onclick = function () {
+    var pw = genPassword(); $('g-bpw').type = $('g-bpw2').type = 'text'; $('g-bpw').value = $('g-bpw2').value = pw;
+    $('g-bstr').textContent = 'Senha gerada (120 bits). Anote-a ou guarde no seu gerenciador de senhas ANTES de baixar o backup: sem ela o arquivo não abre. / Generated (120 bits). Save it in your password manager BEFORE downloading the backup: without it the file does not open.';
+  };
+
+  // A chave secreta recém-gerada fica só nesta variável: só aparece na tela por ação explícita («Mostrar chave»).
+  var genSk = '', genShown = false;
+  function paintGen() { $('g-sk').value = genShown ? genSk : ''; $('g-show').firstChild.textContent = genShown ? 'Ocultar chave' : 'Mostrar chave'; $('g-show').lastChild.textContent = genShown ? 'Hide key' : 'Show key'; }
+  $('g-show').onclick = function () { if (!genSk) return; genShown = !genShown; paintGen(); };
+  $('g-bdl').onclick = function () {
+    var pw = $('g-bpw').value;
+    if (!genSk) return;
+    if (pw !== $('g-bpw2').value) { msg('m-bk', 'As senhas não conferem / Passwords do not match', false); return; }
+    msg('m-bk', 'Protegendo (Argon2id, alguns segundos)… / Protecting (Argon2id, a few seconds)…', true);
+    makeKeyBackup(genSk, $('g-addr').value, pw).then(function (t) { download('ferrolho-chave-protegida.txt', t); $('g-bpw').value = $('g-bpw2').value = ''; $('g-bpw').type = $('g-bpw2').type = 'password'; $('g-bstr').textContent = ''; msg('m-bk', 'Backup baixado. Teste a restauração na aba Abrir. / Backup downloaded. Test the restore in the Open tab.', true); }, function (e) { msg('m-bk', e.message, false); });
+  };
+  $('o-bkfile').onchange = function () { var f = this.files[0]; if (!f) return; if (f.size > 4096) { this.value = ''; msg('m-rbk', 'Arquivo grande demais para um backup de chave / File too large for a key backup', false); return; } f.text().then(function (t) { $('o-bk').value = t; msg('m-rbk', ''); }); };
+  $('o-brestore').onclick = function () {
+    msg('m-rbk', 'Restaurando (Argon2id, alguns segundos)… / Restoring (Argon2id, a few seconds)…', true);
+    restoreKeyBackup($('o-bk').value, $('o-bpw').value).then(function (sk) {
+      $('o-sk').value = sk; $('o-bk').value = ''; $('o-bpw').value = '';
+      msg('m-rbk', 'Chave restaurada (impressão digital ' + fingerprint(C.x25519.getPublicKey(decodeKey(SK, sk, 'Chave secreta'))) + '). Confira com a original. / Key restored. Check it against the original.', true);
+    }, function (e) { msg('m-rbk', e.message, false); });
+  };
 
   $('gen').onclick = guard('m-gen', function () {
-    var id = newIdentity(); $('g-addr').value = id.address; $('g-sk').value = id.secret; $('g-fp').textContent = id.fingerprint; $('g-out').hidden = false; msg('m-gen', '');
+    var id = newIdentity(); $('g-addr').value = id.address; genSk = id.secret; genShown = false; paintGen(); $('g-bpw').value = $('g-bpw2').value = ''; msg('m-bk', ''); $('g-fp').textContent = id.fingerprint; $('g-out').hidden = false; msg('m-gen', '');
   });
   $('g-copy-addr').onclick = function () { copy($('g-addr').value, this); };
-  $('g-copy-sk').onclick = function () { copy($('g-sk').value, this); };
-  $('g-dl').onclick = function () { download('ferrolho-chave-secreta.txt', 'Ferrolho — CHAVE SECRETA (não compartilhe / do not share)\n' + $('g-sk').value + '\n\nEndereço / Address (pode compartilhar / safe to share)\n' + $('g-addr').value + '\nImpressão digital / Fingerprint: ' + $('g-fp').textContent + '\n'); };
+  $('g-copy-sk').onclick = function () { if (genSk) copy(genSk, this); };
+  $('g-dl').onclick = function () { if (genSk) download('ferrolho-chave-secreta.txt', 'Ferrolho — CHAVE SECRETA (não compartilhe / do not share)\n' + genSk + '\n\nEndereço / Address (pode compartilhar / safe to share)\n' + $('g-addr').value + '\nImpressão digital / Fingerprint: ' + $('g-fp').textContent + '\n'); };
 
   $('s-addr').oninput = function () { try { $('s-fp').textContent = FerrolhoShare.fingerprint(this.value); $('s-fp').className = 'fp'; } catch (e) { $('s-fp').textContent = this.value.trim() ? e.message : ''; $('s-fp').className = 'fp bad'; } };
   $('seal').onclick = guard('m-seal', function () {

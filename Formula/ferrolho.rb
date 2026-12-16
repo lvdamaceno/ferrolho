@@ -1,18 +1,18 @@
 class Ferrolho < Formula
   desc "Local, encrypted, open-source vault for secrets and environment variables"
   homepage "https://lvdamaceno.github.io/ferrolho/"
-  url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.10.0/Ferrolho-macos.zip"
-  sha256 "a78a3d4bc725c9315824550ca468ffbb12f6a0b1012d788ff634a299033ebe89"
+  url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.11.0/Ferrolho-macos.zip"
+  sha256 "69693396419d0d12119d0b6a5b57298eb0adad51f043a53644459af11f9971d6"
   license "Apache-2.0"
 
   on_linux do
     on_arm do
-      url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.10.0/ferrolho-linux-arm64.tar.gz"
-      sha256 "e55d579cd660b9e8199f406e27659434ccac4ac46237a4326de122ed675f68b6"
+      url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.11.0/ferrolho-linux-arm64.tar.gz"
+      sha256 "988db21d6c85069d89c451daeea7f893224759c2e1b33151a9faa65a7e910c16"
     end
     on_intel do
-      url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.10.0/ferrolho-linux-amd64.tar.gz"
-      sha256 "785431ffd1a7bcd3d14c7e0ac68a29a7b88c708ea03a2b8ded9afe92e452a66e"
+      url "https://github.com/lvdamaceno/ferrolho/releases/download/v0.11.0/ferrolho-linux-amd64.tar.gz"
+      sha256 "ee27d852e52673aa4827bd7cabdea3791b72fdda1566ae5bde9e1568142cfd46"
     end
   end
 

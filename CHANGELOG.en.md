@@ -4,6 +4,9 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Homebrew**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` now also installs the `ferrolho` terminal command (the cask depends on the formula), in one command. To update: `brew upgrade ferrolho` (terminal) and `brew upgrade --cask ferrolho-app` (app).
+
 ## 0.12.0 (2026-12-15)
 - **Backups, terminal**: `ferrolho backup rehearse FILE [QUERY] [--recovery]` rehearses recovering a backup from the terminal: it opens the file in memory only, shows the counts and the names matching the query (never values) and writes or restores nothing.
 - **Update notice**: if Ferrolho is updated on disk (brew, npm, in-app update) while an old window stays open, a bar asks you to close and open it again.

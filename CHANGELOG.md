@@ -10,6 +10,9 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
+## Próxima versão
+- **Homebrew**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` agora instala também o comando `ferrolho` do terminal (o cask depende da fórmula), num comando só. Para atualizar: `brew upgrade ferrolho` (terminal) e `brew upgrade --cask ferrolho-app` (app).
+
 ## 0.12.0 (2026-12-15)
 - **Backups, terminal**: `ferrolho backup rehearse ARQUIVO [BUSCA] [--recovery]` ensaia a recuperação de um backup pelo terminal: abre o arquivo só na memória, mostra as contagens e os nomes que casam com a busca (nunca valores) e não escreve nem restaura nada.
 - **Aviso de atualização**: se o Ferrolho for atualizado em disco (brew, npm, atualização do app) enquanto uma janela antiga continua aberta, aparece uma faixa pedindo para fechar e abrir de novo.

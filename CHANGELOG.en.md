@@ -4,6 +4,11 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## 0.12.0 (2026-12-15)
+- **Backups, terminal**: `ferrolho backup rehearse FILE [QUERY] [--recovery]` rehearses recovering a backup from the terminal: it opens the file in memory only, shows the counts and the names matching the query (never values) and writes or restores nothing.
+- **Update notice**: if Ferrolho is updated on disk (brew, npm, in-app update) while an old window stays open, a bar asks you to close and open it again.
+- **Homebrew Cask**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` installs the Mac app (the same zip as the release). The app is not signed yet, so macOS warns on first open; the vault in `~/.ferrolho` is never deleted on uninstall.
+
 ## 0.11.0 (2026-12-15)
 - **Extension**: new **Update password after changing it on the site** button. The extension reads the page password fields, tells current, new and confirmation apart (it asks you to pick the field when it cannot be sure), shows the site and lets you **choose the account** to update; the site's other accounts do not change. If the current password typed is not the one stored for that account, it warns before saving. Needs the new `ferrolho-extension.zip`.
 - **2FA recovery codes**: each account can keep the site's list of single-use codes in the encrypted vault. Import by pasting the list, see how many are left and reveal **one at a time** (asks for your password again). Showing or copying does **not use up** a code: only **Mark as used**, once the site accepts it, removes it from the next pick (undo is possible). The values never appear in the tree, in the item reveal or in the audit log.

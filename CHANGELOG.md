@@ -10,6 +10,11 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
+## 0.12.0 (2026-12-15)
+- **Backups, terminal**: `ferrolho backup rehearse ARQUIVO [BUSCA] [--recovery]` ensaia a recuperação de um backup pelo terminal: abre o arquivo só na memória, mostra as contagens e os nomes que casam com a busca (nunca valores) e não escreve nem restaura nada.
+- **Aviso de atualização**: se o Ferrolho for atualizado em disco (brew, npm, atualização do app) enquanto uma janela antiga continua aberta, aparece uma faixa pedindo para fechar e abrir de novo.
+- **Homebrew Cask**: `brew install --cask lvdamaceno/ferrolho/ferrolho-app` instala o app do Mac (o mesmo zip da release). O app ainda não é assinado, então o macOS avisa na primeira abertura; o cofre em `~/.ferrolho` nunca é apagado ao desinstalar.
+
 ## 0.11.0 (2026-12-15)
 - **Extensão**: novo botão **Atualizar senha depois de trocar no site**. A extensão lê os campos de senha da página, distingue senha atual, nova e confirmação (pede que você escolha o campo quando não der para ter certeza), mostra o site e deixa você **escolher a conta** a atualizar; as outras contas do site não mudam. Se a senha atual digitada não for a guardada naquela conta, avisa antes de salvar. Exige reabrir a extensão: vem com o novo `ferrolho-extension.zip`.
 - **Códigos de recuperação de 2FA**: cada conta pode guardar a lista de códigos de uso único do site, no cofre cifrado. Importe colando a lista, veja quantos restam e revele **um por vez** (pede a senha de novo). Mostrar ou copiar **não consome** o código: só **Marcar como usado**, depois que o site aceitá-lo, o tira da próxima seleção (dá para desfazer). Os valores nunca aparecem na árvore, na revelação do item nem na auditoria.

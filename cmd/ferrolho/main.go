@@ -91,7 +91,7 @@ Outros:
   gen [TAMANHO] [--no-symbols]  gera senha forte
   touchid on|off|status         destravar com Touch ID (macOS; guarda a senha no Keychain)
   passwd                        troca a senha mestra
-  backup ARQUIVO | now | list | verify ARQUIVO   cópia do cofre (já criptografada); backups automáticos ficam em ~/.ferrolho/backups
+  backup ARQUIVO | now | list | verify ARQUIVO | rehearse ARQUIVO [BUSCA] [--recovery]   cópia do cofre (já criptografada); backups automáticos ficam em ~/.ferrolho/backups
   audit                         histórico de ações (sem valores)
   version
 

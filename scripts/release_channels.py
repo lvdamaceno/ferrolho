@@ -49,7 +49,7 @@ sh(["python3", "scripts/update_packaging.py", V])
 print("2) números da landing")
 sh(["python3", "scripts/update_stats.py"], check=False)
 print("3) commit e push em main")
-sh(["git", "add", "Formula", "bucket", "flake.nix", "packaging", "docs/stats.json"])
+sh(["git", "add", "Formula", "Casks", "bucket", "flake.nix", "packaging", "docs/stats.json"])
 if sh(["git", "status", "--porcelain"], show=False):
     sh(["git", "commit", "-q", "-m", f"Canais de instalação: manifestos da versão {V}\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"])
     sh(["git", "push", "-q", "origin", "main"])

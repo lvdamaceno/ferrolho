@@ -308,6 +308,8 @@ func cmdBackup(v *vault.Vault, args []string) error {
 				}
 			}
 			return err
+		case "rehearse":
+			return cmdBackupRehearse(args[1:])
 		case "verify":
 			if len(args) != 2 {
 				return errors.New("uso: ferrolho backup verify ARQUIVO")
@@ -329,7 +331,7 @@ func cmdBackup(v *vault.Vault, args []string) error {
 		}
 	}
 	if len(args) != 1 {
-		return errors.New("uso: ferrolho backup ARQUIVO | now | list | verify ARQUIVO")
+		return errors.New("uso: ferrolho backup ARQUIVO | now | list | verify ARQUIVO | rehearse ARQUIVO [BUSCA] [--recovery]")
 	}
 	if _, err := os.Stat(args[0]); err == nil {
 		return errors.New("o arquivo de destino já existe")
@@ -433,5 +435,70 @@ func cmdTOTP(v *vault.Vault, args []string) error {
 		return err
 	}
 	fmt.Printf("%s  (expira em %ds)\n", code, left)
+	return nil
+}
+
+// cmdBackupRehearse ensaia a recuperação de um backup: abre o arquivo só na memória (nada é escrito nem
+// substituído), mostra as contagens e, se houver BUSCA, os nomes que casam (nunca os valores).
+// Com --recovery, pede a chave de recuperação em vez da senha mestra.
+func cmdBackupRehearse(args []string) error {
+	var file, query string
+	recovery := false
+	for _, a := range args {
+		switch {
+		case a == "--recovery":
+			recovery = true
+		case file == "":
+			file = a
+		case query == "":
+			query = a
+		default:
+			return errors.New("uso: ferrolho backup rehearse ARQUIVO [BUSCA] [--recovery]")
+		}
+	}
+	if file == "" {
+		return errors.New("uso: ferrolho backup rehearse ARQUIVO [BUSCA] [--recovery]")
+	}
+	needKF, hasRec, err := vault.BackupFileInfo(file)
+	if err != nil {
+		return err
+	}
+	var c vault.RehearsalCreds
+	if recovery {
+		if !hasRec {
+			return errors.New("este backup não tem chave de recuperação")
+		}
+		if c.RecoveryKey, err = readSecret("Chave de recuperação do backup: "); err != nil {
+			return err
+		}
+	} else {
+		if c.Password, err = readSecret("Senha mestra do backup: "); err != nil {
+			return err
+		}
+		if needKF {
+			if c.KeyFile, err = readKeyFile(); err != nil {
+				return err
+			}
+			if c.KeyFile == nil {
+				return errors.New("este backup exige o arquivo-chave: use --keyfile ou $FERROLHO_KEYFILE")
+			}
+		}
+	}
+	r, err := vault.RehearseBackup(file, c, query)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("OK: o backup abre. %d projetos, %d ambientes, %d variáveis, %d segredos.\n", r.Projects, r.Envs, r.Vars, r.Secrets)
+	if r.Searched {
+		fmt.Printf("Busca %q: %d resultado(s).\n", query, r.MatchesN)
+		for _, m := range r.Matches {
+			loc := m.Project
+			if m.Env != "" {
+				loc += "/" + m.Env
+			}
+			fmt.Printf("  %s  %s (%s)\n", loc, m.Name, m.Kind)
+		}
+	}
+	fmt.Println("Nada foi escrito nem restaurado: o cofre ativo continua como estava.")
 	return nil
 }

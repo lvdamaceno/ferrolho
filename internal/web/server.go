@@ -26,9 +26,10 @@ import (
 var staticFS embed.FS
 
 type Server struct {
-	ext     extState // browser extension pairing (guarded by mu)
-	Path    string   // vault path
-	Version string   // app version, shown in the UI
+	exe     *exeStamp // arquivo do executável na partida (aviso de atualização)
+	ext     extState  // browser extension pairing (guarded by mu)
+	Path    string    // vault path
+	Version string    // app version, shown in the UI
 	Idle    time.Duration
 	KDF     vault.KDFParams
 	// StaticDir, when set, serves the UI from disk instead of the embedded copy
@@ -67,7 +68,11 @@ type Server struct {
 }
 
 func New(path string, idle time.Duration) *Server {
-	return &Server{Path: path, Idle: idle, KDF: vault.DefaultKDF, Reauth: 5 * time.Minute, LANPort: 47822}
+	s := &Server{Path: path, Idle: idle, KDF: vault.DefaultKDF, Reauth: 5 * time.Minute, LANPort: 47822}
+	if exe, err := os.Executable(); err == nil {
+		s.exe = stampExe(exe)
+	}
+	return s
 }
 
 // Listen binds 127.0.0.1 (port 0 = random) and returns the listener.

@@ -26,7 +26,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	// Pelo celular (acesso restrito) não há Touch ID, Windows Hello nem chave de segurança: são do computador.
 	restricted := s.restricted(r)
 	writeJSON(w, map[string]any{"exists": vault.Exists(s.Path), "unlocked": s.v != nil, "touchid": touchid.Enabled(s.Path) && !restricted, "hello": winhello.Enabled(s.Path) && !restricted, "hello_ok": winhello.Supported() && !restricted, "fido": fidoEnabled(s.Path) && !restricted, "keyfile": kf,
-		"restricted": restricted, "app": s.AppMode, "quit": s.Quit != nil && !restricted, "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
+		"restricted": restricted, "app": s.AppMode, "quit": s.Quit != nil && !restricted, "stale": s.binaryReplaced(), "version": s.Version, "vault": strings.TrimSuffix(filepath.Base(s.Path), ".db"), "vaults": s.vaultNames()})
 }
 
 func (s *Server) startSession(w http.ResponseWriter, v *vault.Vault) {

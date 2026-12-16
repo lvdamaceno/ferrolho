@@ -4,6 +4,7 @@
 Fonte única de versão e hashes: o SHA256SUMS.txt da release vX.Y.Z (ou um arquivo local).
 Gera/atualiza:
   Formula/ferrolho.rb                      Homebrew (tap neste repositório)
+  Casks/ferrolho-app.rb                    Homebrew Cask (app de duplo clique; brew install --cask ferrolho-app)
   bucket/ferrolho.json                     Scoop (bucket neste repositório)
   flake.nix                                Nix (nix run github:lvdamaceno/ferrolho)
   packaging/winget/manifests/...           winget (para enviar ao microsoft/winget-pkgs)
@@ -92,6 +93,31 @@ w("Formula/ferrolho.rb", f'''class Ferrolho < Formula
   test do
     assert_match "ferrolho v#{{version}}", shell_output("#{{bin}}/ferrolho version")
   end
+end
+''')
+
+# Cask: o app de duplo clique (o mesmo zip da fórmula). Token «ferrolho-app» para não colidir com a fórmula.
+# Sem `zap`: nunca apagar ~/.ferrolho (é o cofre da pessoa). Sem remover a quarentena: o app ainda não é
+# assinado, então o Gatekeeper avisa; a decisão de contorná-lo fica com quem instala (ver caveats).
+w("Casks/ferrolho-app.rb", f'''cask "ferrolho-app" do
+  version "{V}"
+  sha256 "{H["Ferrolho-macos.zip"]}"
+
+  url "https://github.com/lvdamaceno/ferrolho/releases/download/v#{{version}}/Ferrolho-macos.zip"
+  name "Ferrolho"
+  desc "Local, encrypted, open-source vault for secrets and environment variables"
+  homepage "https://lvdamaceno.github.io/ferrolho/"
+
+  depends_on :macos
+
+  app "Ferrolho.app"
+
+  caveats <<~EOS
+    O app ainda não é assinado pela Apple: na primeira vez, clique com o botão direito
+    em Ferrolho.app > Abrir, ou rode:  xattr -dr com.apple.quarantine /Applications/Ferrolho.app
+    The app is not Apple-signed yet: the first time, right-click Ferrolho.app > Open, or run the command above.
+    Seu cofre fica em ~/.ferrolho e não é apagado ao desinstalar.
+  EOS
 end
 ''')
 

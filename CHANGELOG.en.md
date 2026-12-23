@@ -5,6 +5,8 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
 ## Next version
+- **New orange look**: the logo (app, extension, phone and website) moves from purple to an orange gradient, same artwork, and buttons and highlights in the app, guide and secure swap follow.
+- **Redesigned website**: built mobile first; on wide screens a fixed orange panel holds the introduction and menu while the content scrolls.
 - **Secure swap page (website) like the app's**: no tabs; the **My receiving address** block on top, **Send** on the left and **Receive** on the right (stacked on narrow screens). With no tabs, the received key and value go away with **Hide** or **Clear**.
 
 ## 0.13.0 (2026-12-15)

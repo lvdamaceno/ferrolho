@@ -437,11 +437,11 @@ function boltMark() {
   s.style.width = '100%'; s.style.height = '100%';
   const add = (d, fill, opacity) => { const e = document.createElementNS(SVGNS, 'path'); e.setAttribute('d', d); e.setAttribute('fill', fill); if (opacity) e.setAttribute('opacity', opacity); s.append(e); };
   add('M32 30 Q32 28 35 27 L46 23 Q48 22 48 25 V33 L56 30 V22 L64 19 L72 22 V30 L80 33 V25 Q80 22 83 24 L93 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 Q64 82 32 96 L40 55 L34 47 Q32 44 32 41 Z', '#fff');
-  add('M92 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 L87 92 L80 51 L92 42Z', '#6d5ae8', '.48');
-  add('M37 49 L64 40 L91 49 L88 54 L64 46 L40 54Z', '#312e81');
-  add('M64 57 A8 8 0 0 1 68.5 71.6 L71.5 83 Q72 85 70 85 H58 Q56 85 56.5 83 L59.5 71.6 A8 8 0 0 1 64 57Z', '#312e81');
-  add('M32 96 Q64 82 96 96 L107 106 Q64 89 21 106Z', '#312e81');
-  add('M19 106 Q64 78 109 106 Q64 90 19 106Z', '#6d5ae8');
+  add('M92 27 Q96 28 96 31 V43 Q96 46 94 49 L88 55 L96 96 L87 92 L80 51 L92 42Z', '#e95b21', '.48');
+  add('M37 49 L64 40 L91 49 L88 54 L64 46 L40 54Z', '#752e0c');
+  add('M64 57 A8 8 0 0 1 68.5 71.6 L71.5 83 Q72 85 70 85 H58 Q56 85 56.5 83 L59.5 71.6 A8 8 0 0 1 64 57Z', '#752e0c');
+  add('M32 96 Q64 82 96 96 L107 106 Q64 89 21 106Z', '#752e0c');
+  add('M19 106 Q64 78 109 106 Q64 90 19 106Z', '#e95b21');
   return s;
 }
 function logo() { return h('div', { class: 'logo' }, h('div', { class: 'logo-mark' }, boltMark()), 'Ferrolho'); }

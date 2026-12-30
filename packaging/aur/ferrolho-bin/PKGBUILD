@@ -1,6 +1,6 @@
 # Maintainer: lvdamaceno
 pkgname=ferrolho-bin
-pkgver=0.13.0
+pkgver=0.14.0
 pkgrel=1
 pkgdesc="Local, encrypted, open-source vault for environment variables, keys and passwords"
 arch=('x86_64' 'aarch64')
@@ -10,8 +10,8 @@ provides=('ferrolho')
 conflicts=('ferrolho')
 source_x86_64=("ferrolho-$pkgver-amd64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v$pkgver/ferrolho-linux-amd64.tar.gz")
 source_aarch64=("ferrolho-$pkgver-arm64.tar.gz::https://github.com/lvdamaceno/ferrolho/releases/download/v$pkgver/ferrolho-linux-arm64.tar.gz")
-sha256sums_x86_64=('f6cf08907bef9e71b268084c7342878bc45ef4114ff922df0eb1c25c630934ec')
-sha256sums_aarch64=('ab5114df42a2205d992f9612f0a6f76bbb4122ee5de1d3eb2d395ad03b18aae2')
+sha256sums_x86_64=('05242c6e65126b050c9d1da705609df5f32f2526e466bfe88eb61fa33f5d726d')
+sha256sums_aarch64=('75ef6b08cd16a0c9c0d29751a04e066b6c0f2dd1fe65e5e795bef958cf4a20ef')
 
 package() {
   install -Dm755 "$srcdir/ferrolho-v$pkgver/ferrolho" "$pkgdir/usr/bin/ferrolho"

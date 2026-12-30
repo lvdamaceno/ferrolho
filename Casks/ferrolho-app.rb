@@ -1,6 +1,6 @@
 cask "ferrolho-app" do
-  version "0.13.0"
-  sha256 "58d7ea882bc0ddc06f8320eabd6d23d012a73de59f6a96423b6a0051738d08b3"
+  version "0.14.0"
+  sha256 "1a915d026aa4015535fe66e79ba10165c3de4ae53b44f8091a24c86e7e43052a"
 
   url "https://github.com/lvdamaceno/ferrolho/releases/download/v#{version}/Ferrolho-macos.zip"
   name "Ferrolho"

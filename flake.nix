@@ -5,12 +5,12 @@
 
   outputs = { self, nixpkgs }:
     let
-      version = "0.13.0";
+      version = "0.14.0";
       sources = {
-        x86_64-linux = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.13.0/ferrolho-linux-amd64.tar.gz"; hash = "sha256-9s8IkHvvnnGyaAhMc0KHi8Re9BFP+SLfDrHCXGMJNOw="; };
-        aarch64-linux = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.13.0/ferrolho-linux-arm64.tar.gz"; hash = "sha256-q1EU30KiIF2ZL5YS8Kb3a7tBIu5d4dPrLTla0DsYquI="; };
-        aarch64-darwin = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.13.0/Ferrolho-macos.zip"; hash = "sha256-WNfqiCvA3cBvgyDqvW0j0BKnPeWfapZCO2oAUXONCLM="; };
-        x86_64-darwin = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.13.0/Ferrolho-macos.zip"; hash = "sha256-WNfqiCvA3cBvgyDqvW0j0BKnPeWfapZCO2oAUXONCLM="; };
+        x86_64-linux = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.14.0/ferrolho-linux-amd64.tar.gz"; hash = "sha256-BSQsbmUSawUMnR2nBWCd9fMvJSbkZr/ojrYfoz9dcm0="; };
+        aarch64-linux = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.14.0/ferrolho-linux-arm64.tar.gz"; hash = "sha256-de9rCM0WoMnA0pdRoE4Ga2wPLdH+ZeXnlb75WM9KIO8="; };
+        aarch64-darwin = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.14.0/Ferrolho-macos.zip"; hash = "sha256-GpFdAmqkAVU1/mbnm6EBZcPeSuU7RPgJGiTIbn5DBSo="; };
+        x86_64-darwin = { url = "https://github.com/lvdamaceno/ferrolho/releases/download/v0.14.0/Ferrolho-macos.zip"; hash = "sha256-GpFdAmqkAVU1/mbnm6EBZcPeSuU7RPgJGiTIbn5DBSo="; };
       };
       forAll = f: nixpkgs.lib.genAttrs (builtins.attrNames sources) (system: f nixpkgs.legacyPackages.${system} system);
     in {

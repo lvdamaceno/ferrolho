@@ -173,6 +173,9 @@ func cmdApp(path string) error {
 		return err
 	}
 	s.AppMode = true
+	// The menu bar icon must stay: on macOS the app does not quit by itself after
+	// hours without use (the vault still auto-locks).
+	s.KeepRunning = macapp.Available()
 	ln, err := s.Listen(port)
 	if err != nil {
 		if ln, err = s.Listen(0); err != nil {
@@ -189,7 +192,7 @@ func cmdApp(path string) error {
 		// the app again (Finder/Dock) reopens the interface instead of failing.
 		s.Quit = func() { stop(); macapp.Quit() }
 		go func() { _ = s.Serve(ctx, ln); macapp.Quit() }()
-		macapp.Run(func() { openBrowser(url) })
+		macapp.Run(appMenu(s, func() { openBrowser(url) }))
 		return nil
 	}
 	if wintray.Available() {

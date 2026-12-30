@@ -2598,8 +2598,10 @@ function guideView() {
 
 // When the app comes back to the foreground (phone PWA resumed, tab shown again, bfcache restore) the screen may be stale:
 // the vault could have been locked meanwhile (idle, sleep, locked on another device). Ask the server; the 401 shows the login.
-const recheckLock = () => { if (S.unlocked && !document.hidden) api('state').then((st) => { if (!st.unlocked && S.unlocked) showAuth({ msg: t('idle'), state: st }); }).catch(() => {}); };
+const recheckLock = () => { if (S.unlocked && !document.hidden) api('state').then((st) => { if (!st.unlocked && S.unlocked) showAuth({ msg: t('locked'), state: st }); }).catch(() => {}); };
 document.addEventListener('visibilitychange', recheckLock);
 window.addEventListener('pageshow', recheckLock);
 window.addEventListener('focus', recheckLock);
+// The Mac menu bar can lock while this tab is on screen without focus: no event fires, so ask now and then.
+setInterval(recheckLock, 2000);
 boot().catch((e) => $app.replaceChildren(h('p', { class: 'err', style: 'padding:24px' }, e.message)));

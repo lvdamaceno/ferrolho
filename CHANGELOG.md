@@ -10,7 +10,8 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
-## Próxima versão
+## 0.14.0 (2026-12-30)
+- **Ícone na barra de menus do Mac**: no app, a torre do Ferrolho (cheia com o cofre travado, só o contorno quando aberto) dá acesso a resumo (contagens e alertas, nunca valores), «Travar agora», «Gerar senha e copiar» (limpa em 45 s) e «Sair». O app no Mac deixa de encerrar sozinho após horas sem uso; o travamento automático continua. Quando o cofre é travado, a tela aberta no navegador fecha sozinha em até 2 segundos.
 - **Novo visual laranja**: o logotipo (app, extensão, celular e site) passa do roxo para um degradê laranja, com o mesmo desenho, e os botões e destaques do app, do guia e da Troca segura acompanham.
 - **Site com layout novo**: pensado primeiro para o celular; em telas largas, um painel laranja fixo mostra a apresentação e o menu enquanto o conteúdo rola.
 - **Página de Troca segura (site) igual à do app**: sem abas; o bloco **Meu endereço de recebimento** no topo, **Enviar** à esquerda e **Receber** à direita (empilhados em telas estreitas). Como não há mais abas, a chave e o valor recebidos somem com **Ocultar** ou **Limpar**.

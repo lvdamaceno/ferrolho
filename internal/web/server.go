@@ -60,6 +60,8 @@ type Server struct {
 	AppMode bool
 	Quit    func()
 	lastHit atomic.Int64 // unix seconds of the last request
+	// KeepRunning turns off that exit (macOS app, which has a menu bar icon).
+	KeepRunning bool
 
 	// Reauth is how long a fresh password/Touch ID confirmation allows revealing
 	// values (0 disables the extra confirmation).
@@ -128,7 +130,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 				expired := s.v != nil && s.Idle > 0 && now.Sub(s.lastSeen.Round(0)) > s.Idle
 				open := s.v != nil
 				s.mu.Unlock()
-				if s.AppMode && s.Quit != nil && now.Unix()-s.lastHit.Load() > 2*3600 && s.lastHit.Load() > 0 {
+				if s.AppMode && !s.KeepRunning && s.Quit != nil && now.Unix()-s.lastHit.Load() > 2*3600 && s.lastHit.Load() > 0 {
 					s.lock()
 					s.Quit()
 				}

@@ -93,7 +93,7 @@ Ferrolho was created for people who are tired of handing their data over to thir
 
 ### Ready-made app (no compiling)
 **Direct download:** [macOS](https://github.com/lvdamaceno/ferrolho/releases/latest/download/Ferrolho-macos.zip) · [Windows](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-amd64.zip) · [Linux](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-amd64.tar.gz) (all versions under [Releases](https://github.com/lvdamaceno/ferrolho/releases)). Or build the packages with `./scripts/package.sh <version>` (output in `dist/`):
-- **macOS:** `Ferrolho-macos.zip` → drag `Ferrolho.app` to *Applications* and double-click (universal: Apple Silicon and Intel). First time: right-click → *Open* (the app is not signed yet, see issue #1).
+- **macOS:** `Ferrolho-macos.zip` → drag `Ferrolho.app` to *Applications* and double-click (universal: Apple Silicon and Intel). The app is not signed yet: if macOS blocks it, go to *System Settings → Privacy & Security → Open Anyway* (see issue #1). **To avoid this warning, install from the terminal** (below).
 - **Windows:** `ferrolho-windows-amd64.zip` (or `arm64`) → double-click `Ferrolho.exe`, no terminal. If SmartScreen warns: *More info → Run anyway*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (or `arm64`) → run `./install.sh` to install into `~/.local/bin` and add the menu launcher.
 

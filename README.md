@@ -107,7 +107,7 @@ O Ferrolho foi criado para quem está cansado de entregar seus dados para sistem
 
 ### Programa pronto (sem compilar)
 **Baixe direto:** [macOS](https://github.com/lvdamaceno/ferrolho/releases/latest/download/Ferrolho-macos.zip) · [Windows](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-windows-amd64.zip) · [Linux](https://github.com/lvdamaceno/ferrolho/releases/latest/download/ferrolho-linux-amd64.tar.gz) (todas as versões em [Releases](https://github.com/lvdamaceno/ferrolho/releases)). Ou gere os pacotes com `./scripts/package.sh <versão>` (saem em `dist/`):
-- **macOS:** `Ferrolho-macos.zip` → arraste `Ferrolho.app` para *Aplicativos* e abra com duplo clique (universal: Apple Silicon e Intel). Na primeira vez: botão direito → *Abrir* (o app ainda não é assinado, veja a issue #1).
+- **macOS:** `Ferrolho-macos.zip` → arraste `Ferrolho.app` para *Aplicativos* e abra com duplo clique (universal: Apple Silicon e Intel). O app ainda não é assinado: se o macOS bloquear, vá em *Ajustes do Sistema → Privacidade e Segurança → Abrir mesmo assim* (veja a issue #1). **Para evitar esse aviso, instale pelo terminal** (abaixo).
 - **Windows:** `ferrolho-windows-amd64.zip` (ou `arm64`) → `Ferrolho.exe` abre com duplo clique, sem terminal. Se o SmartScreen avisar: *Mais informações → Executar assim mesmo*.
 - **Linux:** `ferrolho-linux-amd64.tar.gz` (ou `arm64`) → `./install.sh` instala em `~/.local/bin` e cria o atalho no menu.
 

@@ -14,9 +14,11 @@ cask "ferrolho-app" do
   app "Ferrolho.app"
 
   caveats <<~EOS
-    O app ainda não é assinado pela Apple: na primeira vez, clique com o botão direito
-    em Ferrolho.app > Abrir, ou rode:  xattr -dr com.apple.quarantine /Applications/Ferrolho.app
-    The app is not Apple-signed yet: the first time, right-click Ferrolho.app > Open, or run the command above.
+    O app ainda não é assinado pela Apple. Se o macOS bloquear a primeira abertura:
+    Ajustes do Sistema > Privacidade e Segurança > "Abrir mesmo assim", ou rode:
+      xattr -dr com.apple.quarantine /Applications/Ferrolho.app
+    The app is not Apple-signed yet. If macOS blocks the first launch:
+    System Settings > Privacy & Security > "Open Anyway", or run the command above.
     O comando `ferrolho` (terminal) vem junto, pela fórmula. / The `ferrolho` terminal command comes along, via the formula.
     Seu cofre fica em ~/.ferrolho e não é apagado ao desinstalar.
   EOS

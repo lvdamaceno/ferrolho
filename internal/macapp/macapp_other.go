@@ -4,5 +4,15 @@
 package macapp
 
 func Available() bool { return false }
-func Run(func())      {}
-func Quit()           {}
+
+// Menu mirrors the macOS menu bar actions; unused elsewhere.
+type Menu struct {
+	Open     func()
+	Lock     func()
+	Unlocked func() bool
+	Info     func() []string
+	Password func() string
+}
+
+func Run(Menu) {}
+func Quit()    {}

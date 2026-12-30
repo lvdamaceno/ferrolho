@@ -4,5 +4,5 @@
 package wintray
 
 func Available() bool { return false }
-func Run(_, _ func()) {}
+func Run(Menu)        {}
 func Quit()           {}

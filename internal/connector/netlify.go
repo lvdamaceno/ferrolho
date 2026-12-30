@@ -13,9 +13,10 @@ func NewNetlify(base string) Connector { return &netlify{newAPI(base, nil)} }
 
 func (netlify) Info() Info {
 	return Info{ID: "netlify", Name: "Netlify", Caps: Caps{true, true},
-		Description: "Variáveis de ambiente dos sites Netlify.",
-		TokenURL:    "https://app.netlify.com/user/applications#personal-access-tokens",
-		TokenHelp:   "Crie um Personal Access Token. Variáveis marcadas como secretas no Netlify não podem ser lidas de volta."}
+		Description:   "Variáveis de ambiente dos sites Netlify.",
+		DescriptionEN: "Environment variables of Netlify sites.",
+		TokenURL:      "https://app.netlify.com/user/applications#personal-access-tokens",
+		TokenHelp:     "Crie um Personal Access Token. Variáveis marcadas como secretas no Netlify não podem ser lidas de volta."}
 }
 
 func (n *netlify) Services(ctx context.Context, tok string) ([]Service, error) {

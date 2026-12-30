@@ -10,6 +10,11 @@ Um cofre criado em uma versão abre nas seguintes: o formato só cresce, nunca r
 novidades (primeira abertura de cada versão) e para o Histórico de versões; `scripts/package.sh` recusa lançar uma versão
 sem entrada datada aqui e em `CHANGELOG.en.md` (a tradução em inglês: mesmas versões, datas e número de itens, conferido por teste). O que ainda não foi lançado fica numa seção «Próxima versão» no topo (o app ignora essa seção); ao lançar, renomeie-a para `## X.Y.Z (data)`. Crie uma nova «Próxima versão» ao começar o próximo trabalho.
 
+## Próxima versão
+- **Menu na bandeja do Windows**: o ícone ganha a torre do Ferrolho (cheia com o cofre travado, só o contorno quando aberto), resumo do cofre (nunca valores), «Travar agora» e «Gerar senha e copiar» (limpa em 45 s e fica fora do histórico da área de transferência). O app no Windows deixa de encerrar sozinho após horas sem uso.
+- **Inglês**: as descrições dos conectores e o projeto sugerido na importação deixam de aparecer em português.
+- **Capturas de tela novas** no guia do app e no site.
+
 ## 0.14.0 (2026-12-30)
 - **Ícone na barra de menus do Mac**: no app, a torre do Ferrolho (cheia com o cofre travado, só o contorno quando aberto) dá acesso a resumo (contagens e alertas, nunca valores), «Travar agora», «Gerar senha e copiar» (limpa em 45 s) e «Sair». O app no Mac deixa de encerrar sozinho após horas sem uso; o travamento automático continua. Quando o cofre é travado, a tela aberta no navegador fecha sozinha em até 2 segundos.
 - **Novo visual laranja**: o logotipo (app, extensão, celular e site) passa do roxo para um degradê laranja, com o mesmo desenho, e os botões e destaques do app, do guia e da Troca segura acompanham.

@@ -25,7 +25,8 @@ func (s *Server) connectorsList(w http.ResponseWriter, r *http.Request, v *vault
 	out := []connOut{}
 	_ = v.View(func(d *vault.Data) error {
 		rn := connOut{Info: connector.Info{ID: "render", Name: "Render", Description: "Variáveis de ambiente dos serviços Render, com workspaces e projetos.",
-			TokenURL: "https://dashboard.render.com/u/settings?add-api-key", Caps: connector.Caps{Read: true, Write: true}},
+			DescriptionEN: "Environment variables of Render services, with workspaces and projects.",
+			TokenURL:      "https://dashboard.render.com/u/settings?add-api-key", Caps: connector.Caps{Read: true, Write: true}},
 			Enabled: d.ConnectorEnabled("render"), Accounts: []string{}, Builtin: true}
 		for _, k := range d.Settings.RenderKeys {
 			rn.Accounts = append(rn.Accounts, k.Label)

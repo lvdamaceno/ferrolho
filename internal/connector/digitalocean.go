@@ -13,9 +13,10 @@ func NewDigitalOcean(base string) Connector { return &digitalocean{newAPI(base, 
 
 func (digitalocean) Info() Info {
 	return Info{ID: "digitalocean", Name: "DigitalOcean App Platform", Caps: Caps{true, true},
-		Description: "Variáveis dos apps (e componentes) do App Platform.",
-		TokenURL:    "https://cloud.digitalocean.com/account/api/tokens",
-		TokenHelp:   "Crie um Personal Access Token com escopo de leitura e escrita em Apps. Variáveis do tipo SECRET não podem ser lidas de volta, e enviar variáveis dispara um novo deploy do app."}
+		Description:   "Variáveis dos apps (e componentes) do App Platform.",
+		DescriptionEN: "Variables of App Platform apps (and components).",
+		TokenURL:      "https://cloud.digitalocean.com/account/api/tokens",
+		TokenHelp:     "Crie um Personal Access Token com escopo de leitura e escrita em Apps. Variáveis do tipo SECRET não podem ser lidas de volta, e enviar variáveis dispara um novo deploy do app."}
 }
 
 var doKinds = []string{"services", "workers", "jobs", "static_sites", "functions"}

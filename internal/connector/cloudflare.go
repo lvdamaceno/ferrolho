@@ -13,9 +13,10 @@ func NewCloudflarePages(base string) Connector { return &cfPages{newAPI(base, ni
 
 func (cfPages) Info() Info {
 	return Info{ID: "cloudflare", Name: "Cloudflare Pages", Caps: Caps{true, true},
-		Description: "Variáveis dos projetos Cloudflare Pages (production e preview). Workers têm só secrets (não suportado).",
-		TokenURL:    "https://dash.cloudflare.com/profile/api-tokens",
-		TokenHelp:   "Crie um API Token com permissão Account → Cloudflare Pages → Edit. Variáveis do tipo secret não podem ser lidas de volta."}
+		Description:   "Variáveis dos projetos Cloudflare Pages (production e preview). Workers têm só secrets (não suportado).",
+		DescriptionEN: "Variables of Cloudflare Pages projects (production and preview). Workers only have secrets (not supported).",
+		TokenURL:      "https://dash.cloudflare.com/profile/api-tokens",
+		TokenHelp:     "Crie um API Token com permissão Account → Cloudflare Pages → Edit. Variáveis do tipo secret não podem ser lidas de volta."}
 }
 
 type cfResp struct {

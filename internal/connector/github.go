@@ -20,9 +20,10 @@ func NewGitHubActions(base string) Connector {
 
 func (ghActions) Info() Info {
 	return Info{ID: "github", Name: "GitHub Actions", Caps: Caps{false, true},
-		Description: "Secrets dos repositórios (Actions). O GitHub nunca devolve os valores: o Ferrolho só consegue enviar, já criptografados.",
-		TokenURL:    "https://github.com/settings/personal-access-tokens/new",
-		TokenHelp:   "Crie um fine-grained token com permissão Repository → Secrets: Read and write nos repositórios desejados (ou um classic com escopo repo)."}
+		Description:   "Secrets dos repositórios (Actions). O GitHub nunca devolve os valores: o Ferrolho só consegue enviar, já criptografados.",
+		DescriptionEN: "Repository secrets (Actions). GitHub never returns the values: Ferrolho can only send them, already encrypted.",
+		TokenURL:      "https://github.com/settings/personal-access-tokens/new",
+		TokenHelp:     "Crie um fine-grained token com permissão Repository → Secrets: Read and write nos repositórios desejados (ou um classic com escopo repo)."}
 }
 
 func (g *ghActions) Services(ctx context.Context, tok string) ([]Service, error) {

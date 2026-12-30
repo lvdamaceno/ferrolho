@@ -12,9 +12,10 @@ func NewVercel(base string) Connector { return &vercel{newAPI(base, nil)} }
 
 func (vercel) Info() Info {
 	return Info{ID: "vercel", Name: "Vercel", Caps: Caps{true, true},
-		Description: "Variáveis de ambiente dos projetos Vercel (production e preview).",
-		TokenURL:    "https://vercel.com/account/tokens",
-		TokenHelp:   "Crie um Access Token. Escolha o escopo (conta pessoal ou time) e prazo de validade. Variáveis marcadas como 'sensitive' no Vercel não podem ser lidas de volta."}
+		Description:   "Variáveis de ambiente dos projetos Vercel (production e preview).",
+		DescriptionEN: "Environment variables of Vercel projects (production and preview).",
+		TokenURL:      "https://vercel.com/account/tokens",
+		TokenHelp:     "Crie um Access Token. Escolha o escopo (conta pessoal ou time) e prazo de validade. Variáveis marcadas como 'sensitive' no Vercel não podem ser lidas de volta."}
 }
 
 func teamQ(team string) string {

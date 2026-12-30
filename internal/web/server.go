@@ -60,7 +60,7 @@ type Server struct {
 	AppMode bool
 	Quit    func()
 	lastHit atomic.Int64 // unix seconds of the last request
-	// KeepRunning turns off that exit (macOS app, which has a menu bar icon).
+	// KeepRunning turns off that exit (apps with a menu bar or tray icon).
 	KeepRunning bool
 
 	// Reauth is how long a fresh password/Touch ID confirmation allows revealing

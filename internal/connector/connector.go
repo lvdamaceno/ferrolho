@@ -35,12 +35,13 @@ type Caps struct {
 
 // Info describes a connector to the UI/CLI.
 type Info struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	TokenURL    string `json:"token_url"`
-	TokenHelp   string `json:"token_help"`
-	Caps        Caps   `json:"caps"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Description   string `json:"description"`
+	DescriptionEN string `json:"description_en"`
+	TokenURL      string `json:"token_url"`
+	TokenHelp     string `json:"token_help"`
+	Caps          Caps   `json:"caps"`
 }
 
 // ErrWriteOnly is returned when the platform never reveals values.

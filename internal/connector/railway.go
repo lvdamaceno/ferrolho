@@ -8,9 +8,10 @@ func NewRailway(base string) Connector { return &railway{newAPI(base, nil)} }
 
 func (railway) Info() Info {
 	return Info{ID: "railway", Name: "Railway", Caps: Caps{true, true},
-		Description: "Variáveis dos serviços Railway, por ambiente.",
-		TokenURL:    "https://railway.com/account/tokens",
-		TokenHelp:   "Crie um Account token (ou Workspace token) para enxergar todos os projetos. Um token de projeto só enxerga aquele projeto."}
+		Description:   "Variáveis dos serviços Railway, por ambiente.",
+		DescriptionEN: "Variables of Railway services, per environment.",
+		TokenURL:      "https://railway.com/account/tokens",
+		TokenHelp:     "Crie um Account token (ou Workspace token) para enxergar todos os projetos. Um token de projeto só enxerga aquele projeto."}
 }
 
 func (r *railway) Services(ctx context.Context, tok string) ([]Service, error) {

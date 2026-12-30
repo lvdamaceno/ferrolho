@@ -8,9 +8,10 @@ func NewFly(base string) Connector { return &fly{newAPI(base, nil)} }
 
 func (fly) Info() Info {
 	return Info{ID: "fly", Name: "Fly.io", Caps: Caps{false, true},
-		Description: "Secrets dos apps Fly.io. A Fly nunca devolve os valores: o Ferrolho só consegue enviar.",
-		TokenURL:    "https://fly.io/user/personal_access_tokens",
-		TokenHelp:   "Crie um Personal Access Token (ou `fly tokens create org`). Enviar secrets reinicia as máquinas do app."}
+		Description:   "Secrets dos apps Fly.io. A Fly nunca devolve os valores: o Ferrolho só consegue enviar.",
+		DescriptionEN: "Secrets of Fly.io apps. Fly never returns the values: Ferrolho can only send them.",
+		TokenURL:      "https://fly.io/user/personal_access_tokens",
+		TokenHelp:     "Crie um Personal Access Token (ou `fly tokens create org`). Enviar secrets reinicia as máquinas do app."}
 }
 
 func (f *fly) Services(ctx context.Context, tok string) ([]Service, error) {

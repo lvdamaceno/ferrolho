@@ -173,9 +173,9 @@ func cmdApp(path string) error {
 		return err
 	}
 	s.AppMode = true
-	// The menu bar icon must stay: on macOS the app does not quit by itself after
-	// hours without use (the vault still auto-locks).
-	s.KeepRunning = macapp.Available()
+	// The menu bar / tray icon must stay: there the app does not quit by itself
+	// after hours without use (the vault still auto-locks).
+	s.KeepRunning = macapp.Available() || wintray.Available()
 	ln, err := s.Listen(port)
 	if err != nil {
 		if ln, err = s.Listen(0); err != nil {
@@ -197,10 +197,10 @@ func cmdApp(path string) error {
 	}
 	if wintray.Available() {
 		// Windows: the app has no window, so show an icon in the notification
-		// area with "Open" and "Quit".
+		// area with the same menu as the Mac's.
 		s.Quit = func() { stop(); wintray.Quit() }
 		go func() { _ = s.Serve(ctx, ln); wintray.Quit() }()
-		wintray.Run(func() { openBrowser(url) }, stop)
+		wintray.Run(trayMenu(s, func() { openBrowser(url) }, stop))
 		return nil
 	}
 	return s.Serve(ctx, ln)

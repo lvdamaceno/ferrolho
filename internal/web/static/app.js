@@ -181,6 +181,8 @@ const t = (k, vars) => {
   return s;
 };
 
+const connDesc = (c) => (lang === 'en' && c.description_en) || c.description;
+
 function applyTheme() {
   const th = LS.get('theme', 'light');
   if (th === 'auto') document.documentElement.removeAttribute('data-theme');
@@ -1478,7 +1480,7 @@ async function openConnectors() {
     const cfg = btn(t('connConfig'), { cls: 'sm', onclick: () => (c.builtin ? openRenderSettings() : openConnector(c)) });
     return h('div', { class: 'conn-card' },
       h('div', { class: 'conn-main' }, h('div', { class: 'conn-name' }, icon('cloud'), c.name, c.caps.read ? null : h('span', { class: 'chip' }, t('connReadOnly'))),
-        h('div', { class: 'faint' }, c.description),
+        h('div', { class: 'faint' }, connDesc(c)),
         h('div', { class: 'faint' }, c.accounts.length ? c.accounts.join(' · ') : t('connNoAccounts'))),
       h('div', { class: 'conn-act' }, on, cfg));
   };
@@ -1529,7 +1531,7 @@ async function openConnector(info) {
       } catch (e) { report.replaceChildren(h('div', { class: 'callout danger' }, e.message)); }
     };
     body.replaceChildren(
-      h('p', { class: 'help' }, info.description), info.caps.read ? null : h('div', { class: 'callout warn' }, t('connReadOnly')),
+      h('p', { class: 'help' }, connDesc(info)), info.caps.read ? null : h('div', { class: 'callout warn' }, t('connReadOnly')),
       section(t('connCreateToken'), h('p', { class: 'help' }, info.token_help), btn(info.name, { ic: 'external', onclick: () => window.open(info.token_url, '_blank', 'noopener') })),
       section(t('connAccounts'), accounts),
       section(t('connAddAccount'), h('div', { class: 'form-grid' }, label, token, btn(t('connAddAccount'), { cls: 'primary', ic: 'plus', onclick: add })), err),
@@ -2491,7 +2493,7 @@ function openImportFrom() {
   const text = h('textarea', { class: 'textarea', placeholder: t('importPaste'), style: 'min-height:90px' });
   const file = h('input', { type: 'file', accept: '.json,.csv,.txt', style: 'display:none' });
   file.addEventListener('change', async () => { const f = file.files[0]; if (f) text.value = await readFile(f, true); });
-  const proj = h('input', { class: 'input', value: S.home === 'passwords' ? PW : 'Importados', placeholder: t('importProject') });
+  const proj = h('input', { class: 'input', value: S.home === 'passwords' ? PW : (lang === 'en' ? 'Imported' : 'Importados'), placeholder: t('importProject') });
   const cats = pwCats().map((c) => c.name);
   const cat = h('select', { class: 'input' }, h('option', { value: '' }, t('importNoCat')), ...cats.map((c) => h('option', { value: c }, c)));
   const catRow = h('label', { class: 'field' }, h('span', {}, t('importCat')), cat, h('span', { class: 'help' }, t('importCatHelp')));

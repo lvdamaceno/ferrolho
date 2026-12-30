@@ -4,6 +4,11 @@ English translation of `CHANGELOG.md`, which is the source text. The app shows t
 (release summary on first open and Version history). Keep the **same versions, dates and number of items** as `CHANGELOG.md`;
 a test and `scripts/package.sh` enforce it. What is not released yet stays under a "Next version" section at the top (the app ignores it); rename it to `## X.Y.Z (date)` on release.
 
+## Next version
+- **Windows tray menu**: the icon becomes the Ferrolho tower (solid when the vault is locked, outline when open), with a vault summary (never values), "Lock now" and "Generate and copy password" (cleared after 45 s and kept out of the clipboard history). The Windows app no longer quits by itself after hours without use.
+- **English**: connector descriptions and the suggested import project no longer show up in Portuguese.
+- **New screenshots** in the in-app guide and on the website.
+
 ## 0.14.0 (2026-12-30)
 - **Mac menu bar icon**: in the app, the Ferrolho tower (solid when the vault is locked, outline when open) gives a summary (counts and alerts, never values), "Lock now", "Generate and copy password" (cleared after 45 s) and "Quit". The Mac app no longer quits by itself after hours without use; auto-lock is unchanged. When the vault is locked, the screen open in the browser closes by itself within 2 seconds.
 - **New orange look**: the logo (app, extension, phone and website) moves from purple to an orange gradient, same artwork, and buttons and highlights in the app, guide and secure swap follow.

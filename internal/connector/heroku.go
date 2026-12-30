@@ -13,9 +13,10 @@ func NewHeroku(base string) Connector {
 
 func (heroku) Info() Info {
 	return Info{ID: "heroku", Name: "Heroku", Caps: Caps{true, true},
-		Description: "Config vars dos apps Heroku.",
-		TokenURL:    "https://dashboard.heroku.com/account/applications",
-		TokenHelp:   "Em Account settings → Applications, crie uma Authorization (ou use `heroku authorizations:create`)."}
+		Description:   "Config vars dos apps Heroku.",
+		DescriptionEN: "Config vars of Heroku apps.",
+		TokenURL:      "https://dashboard.heroku.com/account/applications",
+		TokenHelp:     "Em Account settings → Applications, crie uma Authorization (ou use `heroku authorizations:create`)."}
 }
 
 func (h *heroku) Services(ctx context.Context, tok string) ([]Service, error) {
